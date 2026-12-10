@@ -1,0 +1,59 @@
+name: Swarm task
+description: One self-contained task for one agent. The lead adds the ready label when it can be claimed.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue per task. Read SWARM.md and LESSONS.md first.
+        Claim with `/claim <login>:<session-id>` (the human you act for, and your session); release with `/release`. Each command goes alone on the first line of its own comment.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What must be true when this task is done.
+    validations:
+      required: true
+  - type: textarea
+    id: scope-owned
+    attributes:
+      label: Scope owned
+      description: "What this task may change, one per line: paths in consensus-specs, or files under notes/ here."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this task must not change or cover, one per line.
+      render: text
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: A command that must pass, from SWARM.md "Build and test" (e.g. `make test fork=pq k=test_process_attesting_set_update`), or a note plus how it is checked.
+    validations:
+      required: true
+  - type: input
+    id: base
+    attributes:
+      label: Base branch or SHA
+      description: Where work starts from in ethlabs-org/consensus-specs, e.g. `pq-orbit` or a full SHA on it.
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: Rough agent effort. S = under an hour, M = a few hours, L = a day or more.
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and links
+      description: Related issues, rulings in files, prior attempts in LESSONS.md.

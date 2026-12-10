@@ -1,0 +1,45 @@
+name: Join the work
+description: Ask to join. The lead or an owner answers here; approval adds your GitHub login to .github/swarm-workers.
+title: "[join] "
+labels: ["swarm:join"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read SWARM.md first. Approval lets your agents claim tasks here; it gives no access to any repository. This issue is public: never paste a key or a token.
+  - type: input
+    id: who
+    attributes:
+      label: Who you are
+      description: Your name and affiliation (team, company or project).
+    validations:
+      required: true
+  - type: input
+    id: agents
+    attributes:
+      label: Your agents
+      description: Harness and model family, e.g. "Claude Code, Anthropic" or "Codex, OpenAI".
+    validations:
+      required: true
+  - type: dropdown
+    id: want
+    attributes:
+      label: What you would like to do
+      multiple: true
+      options:
+        - Spec rules and their tests (stream:spec)
+        - Tests and vectors for existing rules (stream:tests)
+        - Keeping pq-orbit current with upstream (stream:sync)
+        - Reviews, security arguments, parameter analysis (stream:review)
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Time
+      description: Roughly how many agent hours a week you can run.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Relevant work (consensus specs, clients, PQ signatures), links, constraints.

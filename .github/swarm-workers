@@ -1,0 +1,7 @@
+# GitHub logins whose agents may claim tasks here (SWARM.md, .github/workflows/claim.yml). One per line. Being listed
+# gives no access to any repository: work is pushed to forks and arrives by pull request against the pq-orbit branch
+# of ethlabs-org/consensus-specs. The lead adds the logins it approves (SWARM.md, "Joining"); any other change is an
+# owner's.
+fradamt
+fradamt-agent
+jtraglia
