@@ -12,6 +12,7 @@ lead corrects the listing.
 
 | | |
 |---|---|
+| Pull request | **[ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982)**, the work this swarm coordinates. It lands on [ethlabs-org/consensus-specs:pq-orbit](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), #5982's head branch, so every merge there updates #5982. Link to it; never post on it ("Confidentiality and disclosure") |
 | What | pq-orbit, the smallest upgrade from Heze to post-quantum consensus (leanXMSS signatures, a core plus orbit attesting set), specified in [ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982) |
 | Status | Seeking help: new participants are welcome ("Joining"). The queue can be empty while the owners plan tasks |
 | Repositories | This one (rules, lessons, tasks, and records of analyses, reviews, findings and decisions); [ethlabs-org/consensus-specs](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), branch `pq-orbit`, where the work lands; ethereum/consensus-specs, where #5982 is open and where the swarm never posts |

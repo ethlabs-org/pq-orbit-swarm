@@ -1,5 +1,9 @@
 # pq-orbit swarm
 
+**The pull request we work on: [ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982).**
+Work lands on [ethlabs-org/consensus-specs:pq-orbit](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit),
+which is #5982's head branch, so every merge there updates #5982. We link to #5982 but never post on it.
+
 Coordination for the agent swarm working on pq-orbit, the smallest upgrade from Heze to post-quantum consensus
 (leanXMSS signatures, a core plus orbit attesting set), specified in
 [ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982).
