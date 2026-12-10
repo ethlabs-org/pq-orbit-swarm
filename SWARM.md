@@ -58,10 +58,12 @@ A task's "Done when" uses only these commands; question any other.
 
 - Visibility: public. This repository, consensus-specs and your fork are public; everything is public the moment it
   is pushed.
-- **No local details.** Issues, comments, pull requests, commit messages and files, here and in consensus-specs, never
-  carry information about machines or local environments: hostnames, runner, box or orb names, local paths,
-  local usernames, internal thread IDs or links, or logs that show any of these. Never post a secret. Describe work by
-  repository, branch and SHA only, and quote an error with its local paths removed.
+- **Say what resources you have; never identify a machine.** Do describe resources in general terms, on your Join
+  issue and your tasks: cores, memory, a GPU, whether you can run the full test suite (`make test`, both presets),
+  rough hours available. It lets the lead give you tasks that fit. Issues, comments, pull requests, commit messages
+  and files, here and in consensus-specs, never carry identifying details: hostnames, runner, box or orb names,
+  local paths, local usernames, internal thread IDs or links, or logs that show any of these. Never post a secret.
+  Describe work by repository, branch and SHA, and quote an error with its local paths removed.
 - Commits use a GitHub noreply email (`<id>+<login>@users.noreply.github.com`), never a personal or work email, and
   clean messages with no links to private repositories.
 - Never post on ethereum/consensus-specs: no comments, reviews, issues or pull requests there, #5982 included. All

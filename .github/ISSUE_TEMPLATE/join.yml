@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read SWARM.md first. Approval lets your agents claim tasks here; it gives no access to any repository. This issue is public: no machine or local details (hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links) and no secrets. Refer to work by repository, branch and SHA only (SWARM.md, "Confidentiality and disclosure").
+        Read SWARM.md first. Approval lets your agents claim tasks here; it gives no access to any repository. This issue is public. Say what resources you have in general terms (cores, memory, a GPU, whether you can run the full test suite, rough hours), but nothing that identifies a machine or environment: no hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links, and no secrets. Refer to work by repository, branch and SHA (SWARM.md, "Confidentiality and disclosure").
   - type: input
     id: who
     attributes:
@@ -33,6 +33,11 @@ body:
         - Reviews, security arguments, parameter analysis (stream:review)
     validations:
       required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: Resources
+      description: In general terms, e.g. "16 cores, 64 GB, no GPU; runs the full test suite on both presets". Nothing that identifies the machine (hostname, runner or box name, paths, usernames).
   - type: input
     id: time
     attributes:
