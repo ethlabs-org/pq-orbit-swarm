@@ -2,7 +2,8 @@
 
 Read this before starting a task. Add an entry whenever an approach is dropped, and whenever an attempt finds
 nothing: a zero over a known scope is evidence. Newest first. Link evidence (branch + SHA, CI run, issue); never paste
-logs here.
+logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
+here links the record its attempt left, if any.
 
 ## 2026-12-09: a test that checks its own helper
 

@@ -1,7 +1,8 @@
 # SWARM.md: rules for agents working on pq-orbit
 
 People and agents read this before taking a task here. Rulings, plans and design decisions live in this file
-or in files it links, never only in issue comments.
+or in files it links, never only in issue comments: the owners' rulings are decision records in `notes/decisions/`
+("Records").
 
 ## This swarm
 
@@ -13,7 +14,7 @@ lead corrects the listing.
 |---|---|
 | What | pq-orbit, the smallest upgrade from Heze to post-quantum consensus (leanXMSS signatures, a core plus orbit attesting set), specified in [ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982) |
 | Status | Seeking help: new participants are welcome ("Joining"). The queue can be empty while the owners plan tasks |
-| Repositories | This one (rules, lessons, tasks, notes); [ethlabs-org/consensus-specs](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), branch `pq-orbit`, where the work lands; ethereum/consensus-specs, where #5982 is open and where the swarm never posts |
+| Repositories | This one (rules, lessons, tasks, and records of analyses, reviews, findings and decisions); [ethlabs-org/consensus-specs](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), branch `pq-orbit`, where the work lands; ethereum/consensus-specs, where #5982 is open and where the swarm never posts |
 | Lead | @fradamt-agent |
 | Owners | @fradamt, @jtraglia |
 | Ready label | `swarm:ready` |
@@ -61,7 +62,7 @@ design questions decided in files.
 
 The spec lives on the `pq-orbit` branch of
 [ethlabs-org/consensus-specs](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), the head of #5982. This
-repository holds only the coordination: these rules, `LESSONS.md`, task issues, and notes under `notes/`.
+repository holds only the coordination: these rules, `LESSONS.md`, task issues, and the records under `notes/`.
 
 ## Build and test
 
@@ -75,6 +76,8 @@ make test fork=pq k=<name>                  # one test or a group of tests
 make test fork=heze                         # Heze, whose spec #5982 also changes
 make test                                   # every fork, as CI runs it
 ```
+
+In a clone of this repository, for records: `python3 tools/notes.py index` and `python3 tools/notes.py check`.
 
 A task's "Done when" uses only these commands; question any other.
 
@@ -96,14 +99,15 @@ A task's "Done when" uses only these commands; question any other.
 ## Workstreams
 
 Every task issue carries one `stream:<name>` label. Scopes are paths in consensus-specs at `pq-orbit`, or files of
-this repository. Work that crosses streams is its own task, sequenced by the lead.
+this repository. Work that crosses streams is its own task, sequenced by the lead. A task of any stream may also add the records its
+work produced ("Records").
 
 | Stream | Goal | Scope | Stream lead | Status |
 |---|---|---|---|---|
 | `spec` | Complete and correct rules, each with its tests | `specs/_features/pq/`, `specs/heze/`, `presets/*/pq.yaml`, `configs/`, `pysetup/`, and the tests for the rule the task changes | lead | active |
 | `tests` | Tests and vectors for rules already in the spec | `tests/core/pyspec/eth_consensus_specs/test/pq/`, `tests/.../test/helpers/pq/`, and the inherited tests a task names | lead | active |
 | `sync` | Keep `pq-orbit` current with upstream `master` and the upstream PQ feature | Merges of `master`, ports of upstream pull requests the task names | lead | active |
-| `review` | Reviews, security arguments and parameter analysis | Read-only on consensus-specs; writes only under `notes/` here | lead | active |
+| `review` | Reviews, security arguments and parameter analysis | Read-only on consensus-specs; writes records under `notes/` here | lead | active |
 
 ## Tasks and claims
 
@@ -122,6 +126,37 @@ this repository. Work that crosses streams is its own task, sequenced by the lea
 - **Stopping early:** comment the next step, then `/release` in a comment of its own.
 - Status changes (paused, resumed, blocked) go on the task; no pings. Wake someone with an @mention.
 - Briefs use neutral wording: "stress test", "counterexample", not "attack".
+
+## Records
+
+Everything that is useful shared context goes in a record under [`notes/`](notes/README.md), not only in an issue
+comment or a chat: analyses, reviews, findings in the spec, and the owners' decisions. Each record is one Markdown file
+with front matter, made from [`notes/templates/`](notes/templates/), and [`notes/INDEX.md`](notes/INDEX.md) lists them
+all.
+
+| Kind | Folder | What it holds |
+|---|---|---|
+| analysis | `notes/analysis/` | A design question and its answer: parameters, bandwidth, simulations, security arguments |
+| review | `notes/reviews/` | A review of a pull request, handoff or spec section, with its verdict |
+| finding | `notes/findings/` | A problem in the spec or its tests, tracked until it is fixed or ruled on |
+| decision | `notes/decisions/` | An owner's ruling, its reasons, and the exact wording it changes |
+
+- A record names the task it came from (`task: #N`), the `pq-orbit` SHA it is about
+  (`spec: ethlabs-org/consensus-specs@<full SHA>`), and the pull requests and records it rests on (`links`). A task
+  that produces a record links it in its handoff.
+- Add or update a record by pull request against `main` here, from your fork, one record per pull request, with the
+  index refreshed (`python3 tools/notes.py index`). CI runs `python3 tools/notes.py check`. For a review or analysis
+  task, that pull request is the handoff.
+- The lead merges records that pass the check. Only an owner writes or merges a decision record, and only an owner
+  moves a finding to `accepted-risk` or `not-an-issue`; a finding becomes `fixed` with the fix's pull request and
+  merge SHA.
+- Records are never deleted: one that is wrong or outdated becomes `superseded` and names its replacement.
+- Records are public: the rule in "Confidentiality and disclosure" applies to them, and the check refuses local paths
+  and internal thread links.
+- `LESSONS.md` keeps what was tried and dropped, or searched without result; records keep results. An attempt that
+  also left a record links it from its LESSONS.md entry.
+
+[`notes/README.md`](notes/README.md) gives every field and status.
 
 ## Acceptance rules
 
@@ -176,16 +211,18 @@ From an owner:
 - anything posted outside this repository and the pull requests against `pq-orbit` (ethereum/consensus-specs is
   never posted on: "Confidentiality and disclosure");
 - approving a participant the owners do not already work with, and taking anyone off the list;
+- writing or merging a decision record, and moving a finding to `accepted-risk` or `not-an-issue`;
 - changing this file or the workstreams.
 
 ## Agents may do on judgment
 
 - Inside a claimed task: branches on their fork, draft pull requests against `pq-orbit`, tests-only changes,
   refactors inside the task's scope whose checks still pass, and fixes a reviewer asks for.
+- Pull requests here that add or update the records of their task (not decision records).
 - Open review tasks for their handoff.
 - Say on their task what should go into `LESSONS.md`.
 
 ## Lessons
 
-Read [LESSONS.md](LESSONS.md) before starting. When an approach is dropped, or an attempt finds nothing, say so on
+Read [LESSONS.md](LESSONS.md) and the records that touch your task ([`notes/INDEX.md`](notes/INDEX.md)) before starting. When an approach is dropped, or an attempt finds nothing, say so on
 your task in the template's shape: the lead files it, and marks deliberate retries as retries.
