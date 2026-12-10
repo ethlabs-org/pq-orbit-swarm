@@ -5,6 +5,339 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-10: the orbit's target votes in FFG
+- Tried: justification weighing core and orbit target votes against the attesting set's stake.
+- Scope: specs/_features/pq/beacon-chain.md, weak-subjectivity.md, fork-choice.md (fast confirmation).
+- Yield: a cross-epoch safety term C/3 + X − (R_a + R_b)/3, a redraw alone could flip justification, RANDAO bias of FFG weight, and a weak subjectivity formula that did not hold (true period 2.3 days against 4.9 in the bad case), for 0.2% of finality weight.
+- Retry of: no
+- Killed by: analysis; owner decision (fradamt) for core-only FFG, ethlabs-org/consensus-specs@613c2731b1b628b2378683d36da1854f73db39fd.
+- Worth retrying: only if the orbit becomes a large share of stake, and then with a churn-limited orbit.
+- Evidence: notes/analysis/2026-12-10-core-only-finality.md
+
+## 2026-12-10: orbit votes in fork choice while justification is on time
+- Tried: counting latest messages of J's and J+1's attesting sets from the justified state while J+1 is at least the current epoch, J's core otherwise, plus a core-only mode while J is before the upgrade.
+- Scope: specs/_features/pq/fork-choice.md; ethlabs-org/consensus-specs@b8aec8595bdd56ed534af60e3d4f9534b0b26acb, ethlabs-org/consensus-specs@77470ef41068cf5eaacebfc69e3334333aa192fd.
+- Yield: sound, but three counting modes and a boost-denominator gap for about 0.2% of weight.
+- Retry of: no
+- Killed by: owner decision to simplify (fradamt), ethlabs-org/consensus-specs@b9cc5af44ab45b7ab5765ef34f42bac7a51295ad.
+- Worth retrying: maybe, if aggregation makes the orbit heavy.
+- Evidence: notes/analysis/2026-12-10-core-only-finality.md
+
+## 2026-12-10: fast confirmation with the orbit's weight as margin
+- Tried (on paper): keep the attesting set in the FFG estimate and require 3·support ≥ 2·total + orbit weight.
+- Scope: two `will_*` overrides in fork-choice.md.
+- Yield: sound and two lines, but gives up the orbit's share of margin and needs a proof sentence.
+- Retry of: no
+- Killed by: preference for counting the same set as justification.
+- Worth retrying: yes, as a simplification if clients find the exact overrides costly.
+- Evidence: notes/analysis/2026-12-10-core-only-finality.md
+
+## 2026-12-10: a scaled inactivity leak for the orbit
+- Tried: multiplying the orbit's inactivity score changes and penalty by candidates / orbit size, with a drawn miss charged on its score less the extra raise.
+- Scope: rewards and inactivity in beacon-chain.md; ethlabs-org/consensus-specs@968fe4d994b3c914702c9f47aaa6f0a014361ded.
+- Yield: matches the core's loss in expectation but lumpy (the unluckiest 1% lose 1.9–4.4× a core validator's loss in a week-long stall); plain scaling made one missed draw cost r² core misses; liveness gain 0.01 days at a 0.2% orbit share.
+- Retry of: no
+- Killed by: core-only finality: the orbit cannot stall finality, so the leak has nothing to heal there.
+- Worth retrying: only together with orbit-in-FFG.
+- Evidence: notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-rewards-and-issuance.md
+
+## 2026-12-10: dropping pre-upgrade latest messages at the upgrade's first tick
+- Tried: discarding Heze latest messages when epoch F starts.
+- Scope: fork choice while the justified checkpoint is before F.
+- Yield: removes phantom weight, not missing voters; lets F's first proposer orphan an honest F−1 block holding every vote.
+- Retry of: no
+- Killed by: pyspec runs on minimal.
+- Worth retrying: kept from F's second slot inside every fork-choice weighting trial.
+- Evidence: notes/analysis/2026-12-10-upgrade-boundary.md
+
+## 2026-12-10: proposer boost alone during the upgrade epoch
+- Tried (on paper): ignoring votes in F and letting proposer boost decide.
+- Scope: fork choice while the justified checkpoint is before F.
+- Yield: every F slot reorgable by its proposer.
+- Retry of: no
+- Killed by: analysis of earlier runs.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-upgrade-boundary.md
+
+## 2026-12-10: weighing upgrade-epoch votes by their target checkpoint state
+- Tried: F votes count with the core and balance of their own target state.
+- Scope: ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8.
+- Yield: follows the chain on honest cases, but a sibling-only merge or registrant inflates one branch (head taken at F's second slot in runs).
+- Retry of: no
+- Killed by: independent replay.
+- Worth retrying: no; superseded by target membership at justified balances.
+- Evidence: notes/analysis/2026-12-10-upgrade-boundary.md
+
+## 2026-12-10: the intersection rule for upgrade-epoch votes
+- Tried: count only validators in both the justified core and the target's core, at the justified balance.
+- Scope: ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952.
+- Yield: closes inflation, but opens branch loss (one 60 ETH vote took the head), committee redraws, and a phantom lock when the justified core leaves.
+- Retry of: yes, of the target-state rule
+- Killed by: independent replay.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-upgrade-boundary.md
+
+## 2026-12-10: ranking the core of the epoch after the upgrade anew
+- Tried: computing F+1's core fresh at the upgrade from its own candidates, with no entry budget.
+- Scope: compute_upgrade_attesting_set in fork.md.
+- Yield: F+1 activators took seats without the budget (11 to 24 of 24 runs, depending on ties).
+- Retry of: no
+- Killed by: pyspec runs; replaced by ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc and ethlabs-org/consensus-specs@0067c1d0b230c8ff7331807c8918615a0167fd30.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-core-entry-and-churn.md
+
+## 2026-12-10: restarting the consolidation queue at the upgrade
+- Tried: resetting both exit and consolidation queues, as at Electra.
+- Scope: upgrade_to_pq; ethlabs-org/consensus-specs@aa323d486d26045a5cc906a0b6e465b4eae69064.
+- Yield: a post-upgrade consolidation became withdrawable before an unregistered source and was swept, moving nothing.
+- Retry of: no
+- Killed by: review; reverted for the consolidation queue in ethlabs-org/consensus-specs@8044f561268c099f66e5a1c2068cbc721a00da29.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-upgrade-boundary.md
+
+## 2026-12-10: core ties broken by validator index
+- Tried: ranking equal effective balances by lower index.
+- Scope: get_core_rank, compute_upgrade_attesting_set.
+- Yield: lowest indices first for every freed seat; a tied core closed to everyone else at its balance.
+- Retry of: no
+- Killed by: the orbit-seed tiebreak, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-core-entry-and-churn.md
+
+## 2026-12-10: no core entry during a leak, without exception
+- Tried: blocking all entrants during an inactivity leak.
+- Scope: update_core.
+- Yield: a core emptied by the leak would justify with no votes (its total floors at one increment).
+- Retry of: no
+- Killed by: ethlabs-org/consensus-specs@fb9dcbd93c0e8ef0cc79ff45448fc05afc2089df.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-core-entry-and-churn.md
+
+## 2026-12-10: a 0x02 switch request that raises the stored cap to 8,192
+- Tried: an EIP-7251 source = target request from a 0x02 validator writes MAX_EFFECTIVE_BALANCE_PQ into credential bytes 1–2.
+- Scope: switch_to_compounding_validator in beacon-chain.md.
+- Yield: the only way to grow an existing 0x02 validator in place after the fork; about 51 Python lines.
+- Retry of: no
+- Killed by: non-owners can send the request for 276.7k ETH (StakeWise v4 validators managers, EigenPod proof submitters), and a repeated 0x01 switch lands at 8,192; owner decision.
+- Worth retrying: only gated to the withdrawal address's owner, if in-place growth is asked for.
+- Evidence: notes/analysis/2026-12-10-maxeb-8192.md, ethlabs-org/consensus-specs@d1489dc92eec10e29cee6a36396e52656879ae1b
+
+## 2026-12-10: a stored cap range down to 32 ETH
+- Tried: honouring stored maximums in [32, 8,192].
+- Scope: get_max_effective_balance.
+- Yield: lets a deposit choose a low sweep threshold.
+- Retry of: no
+- Killed by: Heze ignores the bytes, so a validator at 2,048 with a low stored value would have its excess swept without exit churn at the fork.
+- Worth retrying: no; lower thresholds belong to EIP-8148.
+- Evidence: notes/analysis/2026-12-10-maxeb-8192.md, ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
+
+## 2026-12-10: a uniform MaxEB of 8,192 for every 0x02 validator
+- Tried: raising the cap for all compounding validators.
+- Scope: MaxEB mechanism.
+- Yield: the smallest change (about 5 lines), no credential changes.
+- Retry of: no
+- Killed by: about 4.2M ETH of 0x02 stake would stop being skimmed at 2,048 without asking; runs against EIP-8148.
+- Worth retrying: yes, as the fallback if the smallest diff matters more.
+- Evidence: notes/analysis/2026-12-10-maxeb-8192.md
+
+## 2026-12-10: EIP-8148 or a sticky cap as the way to raise MaxEB
+- Tried: costing both mechanisms.
+- Scope: MaxEB mechanism.
+- Yield: EIP-8148 shares the storage; the sticky cap makes "consolidate past 2,048" automatic.
+- Retry of: no
+- Killed by: EIP-8148 needs an EL system contract and a new request type, and clamps at 2,048; the sticky cap writes credentials on deposits and consolidations (which breaks per-epoch deposit precomputation) and was dropped from EIP-7251 in 2024.
+- Worth retrying: EIP-8148 yes if Hegotá schedules it (widen its clamp); the sticky cap no.
+- Evidence: notes/analysis/2026-12-10-maxeb-8192.md
+
+## 2026-12-10: MaxEB 4,096 with a 6,144-seat core
+- Tried: comparing 4,096 against 8,192 on the core plus orbit.
+- Scope: MAX_EFFECTIVE_BALANCE_PQ.
+- Yield: more equal committees (effective committee size 194 against 141).
+- Retry of: no
+- Killed by: the core can hold only 57.6% of stake; at equal stake, theft, griefing and reorgs are much worse, the core freezes and churn is 25–36% slower.
+- Worth retrying: only with a core of 8,192 and an orbit of 1,024, and still worse at the plateau.
+- Evidence: notes/analysis/2026-12-10-maxeb-8192.md
+
+## 2026-12-10: comparing caps with the attacker at equal vote share
+- Tried: comparing MaxEB 4,096 and 8,192 with the attacker's share as a share of the vote.
+- Scope: reorg study and set-design comparison.
+- Yield: 4,096 looked 8× safer.
+- Retry of: no
+- Killed by: at 4,096 a quarter of the vote is a much smaller attacker in stake; at equal stake 4,096 is 2.4–78× worse.
+- Worth retrying: no; compare at equal stake.
+- Evidence: notes/analysis/2026-12-10-committee-security.md
+
+## 2026-12-10: drawing slot committees by stake
+- Tried: balanced and stake-weighted slot draws, with and without replacement.
+- Scope: committee sampling model only (no spec).
+- Yield: weighted draws make per-slot risk independent of MaxEB (ex-post reorgs at a third: about 6,100 to about 1 a year at MaxEB 16,384 on a 4,096 core).
+- Retry of: no
+- Killed by: not adopted; theft, griefing and ex-ante reorgs follow vote share and do not change.
+- Worth retrying: yes, if MaxEB above 8,192 or a smaller core is wanted.
+- Evidence: notes/analysis/2026-12-10-committee-security.md
+
+## 2026-12-10: 64 attestation subnets with every validator node subscribed to all
+- Tried: keep 64 subnets, no aggregation, and force subscribe-all so every node with validators sees every vote.
+- Scope: attestation subnets in p2p-interface.md.
+- Yield: the same bytes as one topic; 64 meshes each busy one slot an epoch; with small sets half the subnets stay empty and one client's mesh-delivery penalty hits every peer; nodes without validators see about 3% of votes.
+- Retry of: no
+- Killed by: comparison of layouts and client scoring code; replaced by one subnet, ethlabs-org/consensus-specs@5fac263895bd28b68420eeada66c3fb91f806e44.
+- Worth retrying: no, unless aggregation returns.
+- Evidence: notes/analysis/2026-12-10-networking-and-block-limits.md
+
+## 2026-12-10: verifying BLS deposit signatures under PQ
+- Tried: keeping the BLS deposit-signature check for BLS-named new validators.
+- Scope: apply_pending_deposit, process_builder_deposit_request.
+- Yield: protected nothing against the threat; with 36-byte signing roots it failed every honest signature and dropped pending deposits' funds.
+- Retry of: no
+- Killed by: follow-upstream rule; ethlabs-org/consensus-specs@2f7a0fe3575a70c84f05786593cbd05a8f6520b9.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-keys-and-registration.md
+
+## 2026-12-10: Altair weights with the sync share unpaid
+- Tried: 14/26/14/2/8 with SYNC_REWARD_WEIGHT kept and unpaid.
+- Scope: incentivization weights.
+- Yield: issuance at 432/448 (about 61.7/64) of the curve; proposers at 54/448 instead of 8/64.
+- Retry of: no
+- Killed by: owners chose 15/27/14/8, ethlabs-org/consensus-specs@cf229747eaf8424d2b26a0a2f5a34e2b04272f9e.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-rewards-and-issuance.md
+
+## 2026-12-10: flag shares against the current epoch's attesting set
+- Tried: the inherited get_flag_index_deltas denominator.
+- Scope: get_flag_index_deltas.
+- Yield: participation share above 1 after an orbit redraw; full participation missed the curve by up to +4.08% from epoch to epoch.
+- Retry of: no
+- Killed by: issuance replay; fixed in ethlabs-org/consensus-specs@6a1619b433320f25002455f1b5e4faad15f01ecb.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-rewards-and-issuance.md
+
+## 2026-12-10: dual dynasty on the core plus orbit
+- Tried: a stake-drawn attesting set switched on finality, with two thirds of both dynasties needed to justify across a switch.
+- Scope: estimate only, about 520–650 spec lines replacing about 420.
+- Yield: each switch drops 9–46% of fork-choice weight about 37 times a day; a third of a dynasty backs 10–72% less ETH than a third of the core; no stall rule.
+- Retry of: no
+- Killed by: size, client risk, and no gain over core-only FFG.
+- Worth retrying: with EIP-8453 at a later fork.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md
+
+## 2026-12-10: plain stake-weighted sampling instead of core plus orbit
+- Tried: one set of about 8,192 drawn by stake each epoch, with no core and no orbit.
+- Scope: model at several MaxEB values and populations.
+- Yield: 60–90 lines shorter; 0.2–0.8M ETH less slashable stake at MaxEB 8,192; at 4,096 the worst-pair bound falls to 0.6M.
+- Retry of: yes (of the 2026-12-08 sampling entry)
+- Killed by: finality would depend on consolidation.
+- Worth retrying: at a later fork, if the draw threshold at 8,192 signers is observed below about 3,000 ETH.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md
+
+## 2026-12-09: top N with a paid reserve and attester records
+- Tried: the top 2^14 by effective balance sign; everyone else stays active and is paid 9/10 of attestation pay; per-validator attester records with pruning.
+- Scope: the spec line before core plus orbit (about 310 spec lines of set and reserve code).
+- Yield: idle holders earned about 78% of a signer's consensus pay with no duty; the reserve held 21.5% of stake at the Hegotá forecast; an effective-balance freeze, refunds and closed activations existed only to protect reserve pay.
+- Retry of: no
+- Killed by: criticism of pay for no work; the uniform orbit pays for work at the same expected rate, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-keys-and-registration.md
+
+## 2026-12-09: late registration after the fork
+- Tried: keeping unregistered validators active and letting them register later, with a finality gate on candidacy and proposing.
+- Scope: specs/_features/pq/fork.md, registration processing in beacon-chain.md.
+- Yield: three self-contained pieces; not restored.
+- Retry of: no
+- Killed by: owners' decision to end registration at the fork and exit unregistered validators, as EIP-8530 does.
+- Worth retrying: yes, if the registration window proves too short for a large class of stakers.
+- Evidence: notes/analysis/2026-12-10-keys-and-registration.md
+
+## 2026-12-09: merging validators that share an XMSS key (shared-key rule)
+- Tried: Heze accepts a key already registered by a validator with the same credentials; the fork merges validators with that key.
+- Scope: Heze registration check, PQ fork merge (branch pq-fast/heze-shared-pq-key).
+- Yield: no EL contract change needed.
+- Retry of: no
+- Killed by: upstream #5976 does the same without a shared proof of possession at leaf 0 and lets 0x01 sources merge; owner decision to follow upstream.
+- Worth retrying: yes, as the fallback if #5976's contract change misses the Heze freeze.
+- Evidence: notes/analysis/2026-12-10-maxeb-8192.md
+
+## 2026-12-09: uniform dynasties
+- Tried: 8,192 validators drawn uniformly, redrawn at each finalization, pay scaled by validators over seats.
+- Scope: model on the snapshot; spec size estimated.
+- Yield: exact incentives, but slashable stake 1.2M (100k validators) / 0.38M (310k) against 13.5M / 11.3M; effective slot committee 16 / 6; draws that cannot finalize cannot be replaced.
+- Retry of: no
+- Killed by: economic finality and slot security.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md
+
+## 2026-12-09: core plus orbit on attester records
+- Tried: the core and orbit built on the existing attester records, with reserve pay removed.
+- Scope: one branch, pq-fast/gloas-min-orbit-v2.
+- Yield: works, but its orbit admitted unfinalized late registrants (two-key equivocation), and the records machinery stayed.
+- Retry of: no
+- Killed by: the fixed ring of per-epoch sets with an accumulating entry budget (about 265 fewer lines, estimate).
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md, ethlabs-org/consensus-specs@f5eee22652ef471bddc96d899d7d4c77276da4d9
+
+## 2026-12-09: fixed orbit schedule and slower orbit rotation
+- Tried: one turn per period from a hash (±20 lines), and holding each orbit for k epochs.
+- Scope: one sketch branch with the full minimal suite; analysis for slower rotation.
+- Yield: a fixed schedule removes 2–6% pay variance but lets nodes sleep between turns; slower rotation gains no safety and raises variance by √k.
+- Retry of: no
+- Killed by: weaker deterrent to going offline; no gain.
+- Worth retrying: a fixed schedule only if missed proposals become penalized.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md, ethlabs-org/consensus-specs@161ab5022b8976e32557ad4a497678f070bdfe23
+
+## 2026-12-09: free refill of freed core seats
+- Tried: seats freed by exits or slashings refill at no charge; only displacement metered.
+- Scope: update_core, get_core_entry_churn_limit.
+- Yield: a 32-ETH exit could seat up to 8,192 ETH outside the weak subjectivity accounting.
+- Retry of: no
+- Killed by: ethlabs-org/consensus-specs@413a4c0762daefa632f9af453c5b374b7d0954e7 (fund freed seats with the balance that left).
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-core-entry-and-churn.md
+
+## 2026-12-09: banking every departed balance during a leak
+- Tried: keeping all departed core balance in the entry budget through a leak.
+- Scope: update_core.
+- Yield: the first healthy epoch could admit everything that left over the leak.
+- Retry of: no
+- Killed by: ethlabs-org/consensus-specs@ded0319a712e475e2fe21a33473ff10299a91ce5 (cap the bank at MAX_EFFECTIVE_BALANCE_PQ).
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-core-entry-and-churn.md
+
+## 2026-12-09: block caps other than 1,024 signatures
+- Tried: 1,536 and 2,048 (more catch-up), and 896 and 832 (smaller blocks).
+- Scope: MAX_ATTESTATION_SIGNATURES_PER_BLOCK.
+- Yield: larger caps give 2.9–3.9 MB blocks beyond the simulated pass and no FFG gain past four slots a block; smaller caps change slow-node p99 by less than run-to-run noise at 1,894 B.
+- Retry of: no
+- Killed by: inclusion model and propagation simulation.
+- Worth retrying: 896 or 832 as a fallback if devnets show pressure.
+- Evidence: notes/analysis/2026-12-10-networking-and-block-limits.md
+
+## 2026-12-09: naming the two meanings of "active" apart
+- Tried: separate accessors for the attesting set and for proposer candidates.
+- Scope: accessors in beacon-chain.md.
+- Yield: dropped for redefining get_active_validator_indices as the attesting set, so inherited callers change with no edits; inline predicates in clients remain a risk.
+- Retry of: no
+- Killed by: the smaller diff.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-client-traps-at-the-fork.md
+
+## 2026-12-09: modelling PTC capture as Bin(128, W) over the slot committee's attacker share W
+- Tried: mixing a binomial over the committee's attacker weight.
+- Scope: committee-security figures for the PTC.
+- Yield: 3,400 PTC majorities a year for a third of stake at 8,192.
+- Retry of: no
+- Killed by: independent re-check: compute_ptc walks the committee in order with acceptance b/8,192, so seats follow Bin(128, v); about 106 a year.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-committee-security.md
+
+## 2026-12-09: a slot-committee majority as the "local reorg" event
+- Tried: counting slot majorities as reorgs (the model of an earlier public MaxEB note).
+- Scope: reorg rates by MaxEB.
+- Yield: 8 a year for a third of stake at 8,192.
+- Retry of: no
+- Killed by: the ex-ante reorg needs only about a third of the vote and succeeds about half the time at 33% in any design.
+- Worth retrying: no; use ex-ante and ex-post events.
+- Evidence: notes/analysis/2026-12-10-committee-security.md
+
 ## 2026-12-09: a test that checks its own helper
 
 - Tried: a fork-choice test of the rule that ignores attestations with a target before the upgrade.
@@ -35,3 +368,57 @@ here links the record its attempt left, if any.
 - Killed by: `make test fork=pq preset=mainnet`.
 - Worth retrying: no; check the queue fields on mainnet, or run such a test on minimal only.
 - Evidence: ethlabs-org/consensus-specs@ddf39c097129e99a78da81349f2981f2f4095d66
+
+## 2026-12-08: stake-weighted seats in slow dynasties
+- Tried: 10,000 stake-weighted seats, 1/128 replaced per finalization, seats voting in FFG and fork choice.
+- Scope: a full branch stack on the earlier PQ base (+551 spec lines for the seat layer).
+- Yield: fits the signature budget; seat weight differs from stake, so fork choice, fast confirmation and builder payments need overrides; worst-case weak subjectivity about 1.5 days; reward rules either charge 1.4–1.5 ETH per dark tenure or let offline keys keep 82–98% of income.
+- Retry of: no
+- Killed by: owners' decision for top N (2026-12-08).
+- Worth retrying: with EIP-8453 dynasties at a later fork.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md, ethlabs-org/consensus-specs@a38431bc77fa069b20ffd3a39b82b4684f80c4db
+
+## 2026-12-08: per-epoch stake-weighted and τ-weighted sampling
+- Tried: drawing signers each epoch with p = b/T, counted at their own stake or at max(b, τ).
+- Scope: model on the snapshot; no branch.
+- Yield: slashable floor 9% (own stake) or about 11–12% (τ) of stake at the Hegotá forecast, against 26% for top N.
+- Retry of: no
+- Killed by: owners' decision (counting by seats pays stakers who lower economic finality; own-stake sampling gives them no influence).
+- Worth retrying: own-stake sampling only, at a later fork with observed consolidation (see the 2026-12-10 entry).
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md
+
+## 2026-12-08: the reserve stored as not yet active, and per-validator attester epoch lists
+- Tried: two encodings of top N's attesting set: reserve validators as never activated, and two per-validator epoch lists.
+- Scope: two branches (+110/−3 and +49 over the record design).
+- Yield: the first could not let the reserve propose or be slashed; the second read better but was larger.
+- Retry of: no
+- Killed by: the attester record list, later replaced by core plus orbit.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md, ethlabs-org/consensus-specs@56f16e2a6ca5b0cbb8ccffbe60ff75b4cb8410db
+
+## 2026-12-07: top N with rotation through churn
+- Tried: each epoch the longest-serving signer swaps with the next reserve validator, charged to spare consolidation churn.
+- Scope: one function, process_registry_updates (+46/−2 spec lines), plus a simulation on the snapshot.
+- Yield: median first turn 3–14 months; signing stake about 55% lower over two years; former idle validators up to 90–100% of active stake.
+- Retry of: no
+- Killed by: owners' rejection (too slow, halves signing stake).
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md, ethlabs-org/consensus-specs@567e23bdcf7d52bac113e2a2ca583ea9c1fd5775
+
+## 2026-12-07: one voting committee per slot
+- Tried: only committee 0 of each slot votes; finality weighed against each epoch's voters.
+- Scope: a branch on Heze, +661/−155 spec lines.
+- Yield: works, but not accountable across epochs; a 25% attacker in 2,048-ETH keys holds a third of voters about 310 epochs a year.
+- Retry of: no
+- Killed by: owners chose an accountable capped set.
+- Worth retrying: only if accountable finality is given up.
+- Evidence: notes/analysis/2026-12-10-attesting-set-alternatives.md, ethlabs-org/consensus-specs@56a40f703fec133d574ec97095ea7b31deb4f0a6
+
+## 2026-12-07: concatenating aggregators on upstream's subnets
+- Tried: upstream's 16 subnets with aggregators whose "aggregate" is the committee's raw XMSS signatures concatenated.
+- Scope: networking layout without leanVM.
+- Yield: no compression; each extra aggregator per committee adds a full copy (6.5 MB a node a slot with 2, 12.6 MB with 4, against 3.0–3.8 MB on one topic).
+- Retry of: no
+- Killed by: byte model with simulated gossip copy factors.
+- Worth retrying: only with real aggregation (leanVM).
+- Evidence: notes/analysis/2026-12-10-networking-and-block-limits.md

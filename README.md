@@ -14,4 +14,7 @@ the swarm's definition and rules ([SWARM.md](SWARM.md), the source of truth), wh
 ([LESSONS.md](LESSONS.md)), the records of analyses, reviews, findings and decisions
 ([notes/](notes/README.md)), and one issue per task. It depends on nothing outside this repository.
 
+New to the design? Start with [the design overview](notes/analysis/2026-12-10-design-overview.md): what pq-orbit
+is, why it looks the way it does, the designs that lost, and links to every analysis behind it.
+
 To join, read SWARM.md and open an issue with the **Join** form.
