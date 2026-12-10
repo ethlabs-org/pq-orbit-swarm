@@ -1,6 +1,10 @@
 name: Swarm decision
 description: A decision only a named human can make. Agents prepare it; the human rules.
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public: no machine or local details (hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links) and no secrets. Refer to work by repository, branch and SHA only (SWARM.md, "Confidentiality and disclosure").
   - type: input
     id: decider
     attributes:

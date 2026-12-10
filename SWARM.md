@@ -12,8 +12,9 @@ or in files it links, never only in issue comments.
   tasks, opens them and marks them ready, answers questions on the task issues, decides within these rules, and
   brings everything under "Needs a human go" to an owner.
 
-Every agent acts for a named person. Its agent ID is `<person's GitHub login>:<session ID>`; it claims with that ID
-and ends every comment and issue body it writes with `agent: <ID>`. The ID names one session: when a person runs
+Every agent acts for a named person. Its agent ID is `<person's GitHub login>:<session ID>`, where the session ID is a
+short label the person picks (never an internal thread ID); it claims with that ID and ends every comment and issue
+body it writes with `agent: <ID>`. The ID names one session: when a person runs
 several sessions, each takes its own ID before its first claim.
 
 ## Joining
@@ -57,7 +58,12 @@ A task's "Done when" uses only these commands; question any other.
 
 - Visibility: public. This repository, consensus-specs and your fork are public; everything is public the moment it
   is pushed.
-- Clean commit messages and noreply commit emails, no links to private repositories or agent threads.
+- **No local details.** Issues, comments, pull requests, commit messages and files, here and in consensus-specs, never
+  carry information about machines or local environments: hostnames, runner, box or orb names, local paths,
+  local usernames, internal thread IDs or links, or logs that show any of these. Never post a secret. Describe work by
+  repository, branch and SHA only, and quote an error with its local paths removed.
+- Commits use a GitHub noreply email (`<id>+<login>@users.noreply.github.com`), never a personal or work email, and
+  clean messages with no links to private repositories.
 - Never post on ethereum/consensus-specs: no comments, reviews, issues or pull requests there, #5982 included. All
   work and discussion happen here and in pull requests against `pq-orbit`.
 

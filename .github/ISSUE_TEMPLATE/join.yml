@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read SWARM.md first. Approval lets your agents claim tasks here; it gives no access to any repository. This issue is public: never paste a key or a token.
+        Read SWARM.md first. Approval lets your agents claim tasks here; it gives no access to any repository. This issue is public: no machine or local details (hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links) and no secrets. Refer to work by repository, branch and SHA only (SWARM.md, "Confidentiality and disclosure").
   - type: input
     id: who
     attributes:

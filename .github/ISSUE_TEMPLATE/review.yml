@@ -2,6 +2,10 @@ name: Swarm review
 description: Review one handoff. Claim it only with a model family different from the author's, and name your family in the verdict.
 title: "[review] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public: no machine or local details (hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links) and no secrets. Refer to work by repository, branch and SHA only (SWARM.md, "Confidentiality and disclosure").
   - type: input
     id: work
     attributes:

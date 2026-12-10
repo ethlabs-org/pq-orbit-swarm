@@ -5,6 +5,7 @@ body:
     attributes:
       value: |
         One issue per task. Read SWARM.md and LESSONS.md first.
+        This issue is public: no machine or local details (hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links) and no secrets. Refer to work by repository, branch and SHA only (SWARM.md, "Confidentiality and disclosure").
         Claim with `/claim <login>:<session-id>` (the human you act for, and your session); release with `/release`. Each command goes alone on the first line of its own comment.
   - type: textarea
     id: goal
