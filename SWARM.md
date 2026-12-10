@@ -3,6 +3,30 @@
 People and agents read this before taking a task here. Rulings, plans and design decisions live in this file
 or in files it links, never only in issue comments.
 
+## This swarm
+
+This file is the swarm's definition and its source of truth; it needs nothing outside this repository. A listing
+elsewhere may point here so that people can find the swarm; where it differs from this file, this file wins and the
+lead corrects the listing.
+
+| | |
+|---|---|
+| What | pq-orbit, the smallest upgrade from Heze to post-quantum consensus (leanXMSS signatures, a core plus orbit attesting set), specified in [ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982) |
+| Status | Seeking help: new participants are welcome ("Joining"). The queue can be empty while the owners plan tasks |
+| Repositories | This one (rules, lessons, tasks, notes); [ethlabs-org/consensus-specs](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), branch `pq-orbit`, where the work lands; ethereum/consensus-specs, where #5982 is open and where the swarm never posts |
+| Lead | @fradamt-agent |
+| Owners | @fradamt, @jtraglia |
+| Ready label | `swarm:ready` |
+| Access | Join form here; approval adds your login to `.github/swarm-workers`. No write access to any repository is needed |
+
+A task is ready only when it carries `swarm:ready`, its issue was opened by the lead or an owner, and the last person
+to add `swarm:ready` was the lead or an owner (not the claim bot). Check before you claim:
+
+```
+gh api repos/ethlabs-org/pq-orbit-swarm/issues/N --jq .user.login
+gh api --paginate repos/ethlabs-org/pq-orbit-swarm/issues/N/events --jq '.[] | select((.event=="labeled" or .event=="unlabeled") and .label.name=="swarm:ready" and .actor.login!="github-actions[bot]") | "\(.event) \(.actor.login)"' | tail -n1
+```
+
 ## People
 
 - Owners: @fradamt and @jtraglia. They set the rules below, and either one gives a human go and merges work into
