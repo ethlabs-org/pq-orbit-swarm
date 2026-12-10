@@ -100,7 +100,12 @@ that initiates an exit or a consolidation: on the snapshot that is 34,630 valida
 are brought forward to the fork.
 
 Stake exited at the fork depends on which holder classes have a working registration path by then, not on how far
-consolidation has gone (snapshot slot 15,836,224, `active_ongoing` validators):
+consolidation has gone (snapshot slot 15,836,224, `active_ongoing` validators). The counts are validator records as
+they are today: the classes that can register hold 686,148. The populations of
+[rewards-and-issuance](2026-12-10-rewards-and-issuance.md) start from the same records and merge each owner's `0x02`
+stake at the fork, which leaves 668,965 candidates with no further conversion; the "today" figures of
+[attesting-set-alternatives](2026-12-10-attesting-set-alternatives.md) and
+[core-only-finality](2026-12-10-core-only-finality.md) count all 720,543 validators of the 2026-12-05 snapshot.
 
 | Class | Validators | ETH | Path to register by the fork (December 2026 reading) |
 | --- | ---: | ---: | --- |
@@ -182,7 +187,7 @@ an XMSS proof of possession.
 
 | Alternative | What it was good at | What killed it | Could it come back? |
 | --- | --- | --- | --- |
-| Keep unregistered validators active in a paid reserve: 9/10 of an attester's attestation pay, frozen effective balance, registration open after the fork (`pq-fast/gloas-min`, the previous design) | Missing the deadline cost income, not stake: 0.27M ETH exited (only `0x00`) instead of 0.32M to 14.04M | Paid duty-free stake needed a frozen effective balance and closed entry, or it became a risk-free staking product (about 70% of an attester's income with no key and no slashing exposure). Late registration needed a finality gate before a late key could sign, new state and code. It conflicted with the goal that every candidate signs sometimes. EIP-8530 exits unregistered validators. Replaced on 2026-12-09 together with top N ([`d7bf14425`](https://github.com/ethlabs-org/consensus-specs/commit/d7bf14425f2fdc3c8660312a5f0c42647027f1e9)) | Only as a later fork's recovery path if a large class misses the fork; it would bring back the freeze and the gate |
+| Keep unregistered validators active in a paid reserve: 9/10 of an attester's attestation pay, frozen effective balance, registration open after the fork (`pq-fast/gloas-min`, the previous design) | Missing the deadline cost income, not stake: 0.27M ETH exited (only `0x00`) instead of 0.32M to 14.04M | Paid duty-free stake needed a frozen effective balance and closed entry, or it became a risk-free staking product (9/10 of the 56/64 that attestation flags carry, 78.75% of an attester's consensus-layer income, with no key and no slashing exposure). Late registration needed a finality gate before a late key could sign, new state and code. It conflicted with the goal that every candidate signs sometimes. EIP-8530 exits unregistered validators. Replaced on 2026-12-09 together with top N ([`d7bf14425`](https://github.com/ethlabs-org/consensus-specs/commit/d7bf14425f2fdc3c8660312a5f0c42647027f1e9)) | Only as a later fork's recovery path if a large class misses the fork; it would bring back the freeze and the gate |
 | Late registration with no deadline, without a reserve | Same protection for slow contracts | Needs the upgrade to keep unregistered validators active, a post-fork registration path, and a finality gate on candidacy and proposing, so that a key is the same on every branch before it signs. Not restored | Yes, as about three self-contained pieces, if the registration window proves too short |
 | Shared-key rule: validators with identical `0x02` credentials register one key and merge at the fork (`pq-fast/heze-shared-pq-key` @ `156660f3c`) | Key merge without an EL contract change | Upstream #5976 consolidation entries do the same with an explicit target; the owners chose upstream on 2026-12-09. See [maxeb-8192](2026-12-10-maxeb-8192.md) | Only as the fallback if #5976 misses the Heze freeze |
 | Any leaf from a counter, no reserved range (the upstream PQ draft in early December 2026) | Fewer constants; no fixed leaves to track | A counter that starts at 0 re-signs the public proof of possession at leaf 0; messages for system contracts are made by other tools than the validator client | Fixed leaves could go if the proof of possession moved off the key's leaves; the shared-key reason for them is already gone |
@@ -217,8 +222,8 @@ an XMSS proof of possession.
 - No builder joins after the fork at this SHA: builders do not preregister, and a new builder exits at once. Builder
   entry with EIP-8205 builder preregistrations landed on `pq-orbit` after this SHA
   ([b98ed259c](https://github.com/ethlabs-org/consensus-specs/commit/b98ed259cbebf51954a08db3216d89f891a5e791) to
-  [cfb86f3eb](https://github.com/ethlabs-org/consensus-specs/commit/cfb86f3eb2c59451fc9bc8b2818ace62d58b0789)); this
-  record does not describe it yet.
+  [bda788d40](https://github.com/ethlabs-org/consensus-specs/commit/bda788d4083c74cf06d86acf4c46eed105f319e9), the
+  head of `pq-orbit` on 2026-12-10); this record does not describe it yet.
 - Should front-running of deposits without a stored preregistration stay accepted, given that a binding can itself be
   front-run in the same payload?
 - Fixed reserved leaves could be dropped if the proof of possession no longer used leaf 0 of the signing key.

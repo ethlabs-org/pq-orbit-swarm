@@ -29,9 +29,11 @@ if they count for neither?
   own effective balance, and its head votes counted in fork choice.
 - Stake figures come from a model of the beacon state at mainnet slot 15,805,056 (2026-12-05), with key merge to an
   8,192 ETH cap and every leftover 0x01 validator registering. Four populations: the plateau (about 100k validators,
-  93% of stake consolidated), the Hegotá forecast (310k, 77.5%), today's credentials unchanged, and a combined bad case
-  (cap 2,048, Lido and EigenPods unregistered). The orbit's expected weight R and the overlap X of two orbits come
-  from the same model; "worst pair" is the pair of epochs in a year with the least overlap and heaviest orbits, at 6σ.
+  93% of stake consolidated), the Hegotá forecast (310k, 77.5%), today's credentials unchanged (all 720,543 validators
+  of the snapshot as they are, at the 2,048 cap, so 714,399 candidates outside the core and r = 349 of them per orbit
+  seat), and a combined bad case (cap 2,048, Lido and EigenPods unregistered). The orbit's expected weight R and the
+  overlap X of two orbits come from the same model; "worst pair" is the pair of epochs in a year with the least
+  overlap and heaviest orbits, at 6σ.
 - The core-only change was first built as a sketch on the earlier design and tested: two epoch-processing tests and a
   fast-confirmation test, each checked to fail on mutants of the rule, plus the full minimal `pq` suite, which failed
   the same inherited test IDs before and after. The leak figures come from a 100,000-trial simulation of one
@@ -143,11 +145,11 @@ denominator and the counted set, and the orbit's role in fast confirmation's tol
 | --- | --- |
 | Rewards | All three flags pay, scaled by candidates / orbit size, so a registered validator outside the core earns an attester's pay in expectation; the proposer's inclusion reward for an orbit vote is scaled the same way. See [rewards and issuance](2026-12-10-rewards-and-issuance.md) |
 | Penalties | Missed source and target are penalized at the same scale; head has no penalty. The inactivity penalty is unscaled (above) |
-| Committees, PTC | Orbit members sit in beacon committees, and the payload timeliness committee is drawn from the whole attesting set |
+| Committees, PTC | Orbit members sit in beacon committees, and the payload timeliness committee is drawn from the slot's beacon committees, orbit members included |
 | Builder payments | A same-slot head vote from an orbit member adds its effective balance to the builder's payment weight, and the quorum is a fraction of the attesting set's stake |
 | Slashing | Orbit attestations carry source and target, so double votes and surround votes are slashable as before |
 | Totals | The churn limits and the proportional slashing penalty are computed on the attesting set's stake, orbit included |
-| Liveness | No consensus rule reads orbit participation. The leak keys on finality, which the core alone decides; an orbit validator's own score moves only when drawn. Orbit votes are evidence that a staker is online only for its own pay |
+| Liveness | No finality, fork-choice or leak rule reads orbit participation (rewards and builder payments, above, do). The leak keys on finality, which the core alone decides; an orbit validator's own score moves only when drawn. Orbit votes are evidence that a staker is online only for its own pay |
 | Fork choice, FFG, fast confirmation | Nothing |
 
 Proposals are not an orbit role: every candidate proposes by stake, in the attesting set or not.

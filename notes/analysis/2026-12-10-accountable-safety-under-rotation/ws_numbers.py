@@ -5,7 +5,8 @@ ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8 (mainnet co
 Inputs per population: the core's stake C (6,144 largest registered validators by
 effective balance) and the expected stake of a uniformly drawn 2,048-validator
 orbit R. They come from a model of the beacon state at mainnet slot 15,805,056
-(2026-12-05) with key merge at an 8,192 ETH cap; see the record for the scenarios.
+(2026-12-05): today's credentials as they are (all validators, cap 2,048), and the
+two forecasts with key merge at an 8,192 ETH cap; see the record for the scenarios.
 Run: python3 ws_numbers.py
 """
 

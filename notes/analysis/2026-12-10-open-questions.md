@@ -31,7 +31,7 @@ to, and the line here is removed.
 | Which upgrade-boundary trials to land | Fast-confirmation code guard; PTC IGNORE guard for votes cut from Heze's window; PTC equivocation handling; attester and proposer seed domains; keeping Heze's proposers for F; ignoring builder bids for F; skipping weighting at the end of F; slashed members staying seated | [upgrade-boundary](2026-12-10-upgrade-boundary.md), [client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md) |
 | Whether departed core balance should fund only freed seats, with consolidation weighted 4/3 in the weak subjectivity period | Lowers the stated period by about 0.3 days and makes it a true bound | [accountable-safety-under-rotation](2026-12-10-accountable-safety-under-rotation.md) |
 | Which stake the weak subjectivity period protects when slashed core seats refill outside churn | The spec assumes all stake slashed in the period counts; keeping slashed members seated until exit is the alternative | [accountable-safety-under-rotation](2026-12-10-accountable-safety-under-rotation.md), [core-entry-and-churn](2026-12-10-core-entry-and-churn.md) |
-| A separate slashing limit per block | 128 signatures and 64 slashings within the 1,024 cap, decided in principle and on a trial branch, not in the spec; at one slashing a block, slashing a third of the set by unique-data pairs takes about 9 hours | [networking-and-block-limits](2026-12-10-networking-and-block-limits.md) |
+| A separate slashing limit per block | 128 signatures and 64 slashings within the 1,024 cap, decided in principle and on a trial branch, not in the spec; at one slashing a block, slashing a third of the core by unique-data pairs takes about 7 hours | [networking-and-block-limits](2026-12-10-networking-and-block-limits.md) |
 | `AttestationData` items per block | Keep the inherited 8, raise to 32 for four-slot catch-up blocks, or follow upstream's 16 | [networking-and-block-limits](2026-12-10-networking-and-block-limits.md) |
 | Whether `process_slashings` measures against the core | One line; a third of the core would then be slashed in full | [core-only-finality](2026-12-10-core-only-finality.md) |
 | Deposit front-running after the fork | Keep it an accepted risk under EIP-8205 preregistrations, or adopt an address-match-or-refund rule | [keys-and-registration](2026-12-10-keys-and-registration.md) |
@@ -70,9 +70,10 @@ to, and the line here is removed.
 - **Chunked block propagation and mesh degree 4.** The propagation simulations that pass the 1,024-signature worst
   block assume both; neither is specified anywhere.
 - **New builders after the fork.** At 30c8fc45e no builder can join after the fork. Builder entry with EIP-8205
-  builder preregistrations landed on `pq-orbit` afterwards
-  ([cfb86f3eb](https://github.com/ethlabs-org/consensus-specs/commit/cfb86f3eb2c59451fc9bc8b2818ace62d58b0789)); it
-  is not yet covered by these records.
+  builder preregistrations landed on `pq-orbit` afterwards, from
+  [b98ed259c](https://github.com/ethlabs-org/consensus-specs/commit/b98ed259cbebf51954a08db3216d89f891a5e791) to
+  [bda788d40](https://github.com/ethlabs-org/consensus-specs/commit/bda788d4083c74cf06d86acf4c46eed105f319e9), the
+  head of `pq-orbit` on 2026-12-10; it is not yet covered by these records.
 
 ### More analysis needed
 
@@ -85,7 +86,8 @@ to, and the line here is removed.
   grouping, all unmodelled and each raising reorg rates; the PTC walk on fork-day populations of the core plus orbit.
 - Nakamoto cells where the core's cut falls inside a tie, recomputed with the orbit-seed tiebreak; fresher entity
   labels.
-- Whether the fork-day population reaches the forecasts; at today's distribution the core holds 12.3M ETH.
+- Whether the fork-day population reaches the forecasts; with today's credentials at the 2,048 cap the core holds
+  12.3M ETH.
 - Whether orbit seats known an epoch ahead let pool nodes sleep between seats, and whether one subnet without
   validators (about 0.52 MB a slot for every node) holds up, which was not simulated on its own.
 - Whether to tell pools and smoothing pools about the monthly income spread of small validators (8–22%).

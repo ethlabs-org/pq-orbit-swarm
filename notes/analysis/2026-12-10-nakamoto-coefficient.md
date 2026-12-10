@@ -1,6 +1,6 @@
 ---
 kind: analysis
-title: At MaxEB 8,192 the core's Nakamoto coefficient at a third is 2 with Lido as one entity and 3–5 by operator, and core size from 4,096 to 16,384 moves it by at most one; 6,144 seats avoid the one case where Lido alone holds a third
+title: At MaxEB 8,192 the core's Nakamoto coefficient at a third is 2 with Lido as one entity and 2–5 by operator (3–5 if Lido's vault registers), and core size from 4,096 to 16,384 moves it by at most one; 6,144 seats avoid the one case where Lido alone holds a third
 status: final
 authors: fradamt:distill
 task: -
@@ -77,9 +77,10 @@ Entities holding more than a third / a half / two thirds of core stake. Each cel
 | 16,384 | 2/4/10 → 4/10/26 | 3/6/16 → 5/12/33 | 2/4/10 → 4/10/25 | 2/3/8 → 4/9/23 | 2/5/15 → 2/4/8 |
 | All candidates | 3/7/18 → 5/14/39 | same | same | same | 5/11/61 → 3/8/24 |
 
-- **With Lido as one, two entities hold a third in almost every case:** Lido (22–34% of core stake whenever it
-  merges) and BitMine (11–18%). By operator it takes 4–5 where every owner merges, 3–4 otherwise, and 2 if Lido's
-  vault misses the fork (then BitMine, 22–25%, and Binance, 15–18%).
+- **With Lido as one, two entities hold a third in almost every case:** Lido (22–34% of core stake whenever it merges in
+  the fixed scenarios, up to 43% in some-merge draws at 4,096 seats) and BitMine (11–18%). By operator it takes 4–5
+  where every owner merges, 3–4 otherwise, and 2 if Lido's vault misses the fork (then BitMine, 22–25%, and Binance,
+  15–18%).
 - **From 4,096 to 16,384 seats the coefficient at a third moves by at most one** in every scenario and view.
   With full merging, every 8,192-ETH validator is in the core already at 4,096 seats (3,328 at Hegotá, 3,823 at
   the plateau). More seats add smaller validators from thousands of owners, and the leaders' shares fall by 2–4
@@ -124,8 +125,9 @@ Under core-only finality, breaking finality accountably takes a third of the cor
 With full merging, going from 4,096 to 6,144 seats adds 0.7M (Hegotá) to 1.9M (plateau) slashable ETH; beyond
 6,144 the gain is under 0.35M. With half of owners merging, a small core loses much more: 5.21M at 4,096 against
 6.61M at 6,144 and 10.96M at 16,384. Cores of 12,288 and 16,384 need 448 and 576 signatures a slot, above the
-256 that network simulations found comfortable and the 512 they found marginal (see
-[2026-12-10-networking-and-block-limits.md](2026-12-10-networking-and-block-limits.md)).
+256 that network simulations found comfortable; 576 is also above the 512 they found marginal (see
+[2026-12-10-networking-and-block-limits.md](2026-12-10-networking-and-block-limits.md)). A 16,384 core plus the
+2,048 orbit would also exceed `ATTESTING_SET_LIMIT` (16,384), which would have to be raised.
 
 ## What it means for the spec
 

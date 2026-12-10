@@ -27,11 +27,14 @@ inactivity leak charge a validator outside the core?
   epoch, comparing issuance at full participation with the base-reward formula.
 - Income figures computed here from the formulas, at 42.58M ETH of active stake (mainnet slot 15,836,224 on
   2026-12-09, less the stake that cannot register) and three candidate populations from our earlier consolidation
-  forecast: 668,965 candidates (today's credentials), 304,367 (77.5% of stake in `0x02`, the Hegotá forecast) and
-  97,684 (93%, the plateau). Consensus-layer issuance only; execution-layer fees are left out.
+  forecast, with every class that can register registered and owners' `0x02` stake merged to 8,192 ETH at the fork:
+  668,965 candidates (today's credentials, no further conversion), 304,367 (77.5% of stake in `0x02`, the Hegotá
+  forecast) and 97,684 (93%, the plateau). Consensus-layer issuance only; execution-layer fees are left out.
 - A Monte Carlo model of the inactivity leak for one validator outside the core (100,000 trials per case), drawn
   with probability K/C each epoch, where K = 2,048 and C is the number of candidates outside the core, at C/K = 46,
-  148, 349 and 7. Altair inactivity with Bellatrix's quotient.
+  148, 349 and 7: the plateau and Hegotá forecast of the 2026-12-05 snapshot (about 100k and 310k validators), all
+  720,543 validators of that snapshot as they are, and a combined bad case. Altair inactivity with Bellatrix's
+  quotient.
 
 ## Result
 
@@ -120,7 +123,7 @@ model, a week-long stall with the validator offline from its start, 32 ETH:
 | | Core | Outside the core, C/K = 46 | C/K = 148 |
 | --- | ---: | ---: | ---: |
 | Inactivity leak | 2.37 ETH | 1.2 mETH | 0.13 mETH |
-| Flag penalties (scaled) | about 9.6 mETH | about 9.6 mETH | about 9.6 mETH |
+| Flag penalties (scaled) | about 10 mETH | about 10 mETH | about 10 mETH |
 
 The owners kept the leak unscaled. The spec's rewards note states the (K/C)^2 effect.
 
@@ -131,7 +134,7 @@ The owners kept the leak unscaled. The spec's rewards note states the (K/C)^2 ef
 | Keep Altair's weights and leave the sync share unpaid | No constant changes | Issuance at 61.7/64 of the curve and proposers off 8/64 | No |
 | 14 / 27 / 15 / 8 (tie toward head) | Head carries no penalty, so the missed-source penalty stays 14 | Same squared error; the owners chose source, keeping Altair's source and head symmetry | It is a coin flip; no evidence favours either |
 | 14 / 27 / 14 / 9 (spare unit to the proposer) | Simple | Flags sum to 55, so the proposer denominator and full-epoch issuance change | No |
-| Reserve pay: unregistered or unseated validators stay active at 9/10 of an attester's attestation pay, with no attestation duty (the previous design, `pq-fast/gloas-min`) | Missing the deadline cost about a fifth of consensus-layer income, not the stake | Duty-free pay at 70 to 80% of income made a risk-free product unless effective balances were frozen and entry closed. The orbit gives the same people full expected pay for real duties. Removed with the reserve on 2026-12-09 ([`d7bf14425`](https://github.com/ethlabs-org/consensus-specs/commit/d7bf14425f2fdc3c8660312a5f0c42647027f1e9)) | See [keys-and-registration](2026-12-10-keys-and-registration.md) |
+| Reserve pay: unregistered or unseated validators stay active at 9/10 of an attester's attestation pay, with no attestation duty (the previous design, `pq-fast/gloas-min`) | Missing the deadline cost about a fifth of consensus-layer income, not the stake | Duty-free pay at 9/10 of the 56/64 that attestation flags carry, 78.75% of an attester's consensus-layer income (91.25% for a registered reserve validator, which also proposed), made a risk-free product unless effective balances were frozen and entry closed. The orbit gives the same people full expected pay for real duties. Removed with the reserve on 2026-12-09 ([`d7bf14425`](https://github.com/ethlabs-org/consensus-specs/commit/d7bf14425f2fdc3c8660312a5f0c42647027f1e9)) | See [keys-and-registration](2026-12-10-keys-and-registration.md) |
 | Credit every validator every epoch as if it attested and charge misses per seat (a "credit everyone" rule from the earlier seats designs) | Smooth income; an absent validator still pays for its misses | It belonged to the seats designs, which the core and orbit replaced; scaling the orbit's own flag deltas gives the same expectation with inherited code | No |
 | Scale the orbit's leak by C/K: score changes and penalty both multiplied, and a drawn miss charged on its score less the extra raise (`pq-fast/gloas-min-ring-orbit-leak` on ethlabs-org/consensus-specs, about +12/−4 lines) | An offline validator outside the core loses what a core validator loses, in expectation; scores mean the same inside and outside the core | With core-only finality the orbit cannot stall finality, so scaling charges pool validators the core's quadratic leak for stake that cannot restore it. Its price is a lumpy loss: in a week-long stall the worst 1% of offline validators outside the core lose 1.9 to 4.4 times what a core validator loses. Scaling both sides plainly makes one missed draw cost C/K squared times a core miss (2.7 ETH for a 2,048-ETH validator at C/K = 148) | Yes, if the orbit ever carries finality weight |
 | Flag share against the current epoch's attesting set (inherited) | No change | Overpays when the orbit redraw lowers the current set's stake | No |
@@ -145,8 +148,8 @@ The owners kept the leak unscaled. The spec's rewards note states the (K/C)^2 ef
   previous epoch's attesting set for flag shares and all active stake for the base reward. See
   [client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md).
 - At the end of the fork epoch the previous epoch's attesting set is empty, so its total floors at one increment.
-  Nobody is paid for it because the upgrade carries no participation that counts; only a validator slashed in Heze
-  takes its usual penalty. See [upgrade-boundary](2026-12-10-upgrade-boundary.md).
+  Nobody is paid for it because the upgrade carries no participation that counts; only slashed validators, slashed in
+  Heze or during the fork epoch, take their usual penalty. See [upgrade-boundary](2026-12-10-upgrade-boundary.md).
 - The constants changed, so formal models of the reward arithmetic must be rerun with them. The largest flag
   numerator grows by 27/26 and stays about 3,400 times below 2^64.
 

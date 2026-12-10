@@ -27,7 +27,8 @@ Unless a row says otherwise, numbers come from one model:
 - **Stake:** the finalized mainnet beacon state at slot 15,805,056 (43.85M ETH, 720,543 validators).
 - **Populations after consolidation**, with key merge up to 8,192 ETH and every leftover validator
   registering: the *plateau* (93% of stake consolidated, about 100k validators) and the *Hegotá forecast*
-  (77.5%, about 310k). "Today" means the snapshot as is, with the 2,048 ETH cap.
+  (77.5%, about 310k). "Today" means the snapshot as is, with the 2,048 ETH cap, counting all 720,543 of its
+  validators as candidates.
 - **Slashable stake** is one third of the stake whose votes justify. **Signature budget** is 256 a slot
   (1,894 B each).
 - **Calibration** (owners' rule): small adversarial gains and attackers near 1/3 do not drive decisions; 25%
@@ -46,8 +47,8 @@ The spec's attesting set for an epoch is a **core** and an **orbit**
   without an XMSS registration and a deposit that registers no key exits its validator.
 - **Core:** the `CORE_SIZE` = 6,144 candidates with the largest effective balances. Members keep their seat
   while they are candidates; entrants displace the lowest-ranked member within an entry budget (half the
-  consolidation churn plus the balance that left), and nobody enters during an inactivity leak. Entry rules
-  are in [core-entry-and-churn](2026-12-10-core-entry-and-churn.md).
+  consolidation churn plus the balance that left), and nobody enters during an inactivity leak unless the leak
+  has emptied the core. Entry rules are in [core-entry-and-churn](2026-12-10-core-entry-and-churn.md).
 - **Orbit:** `ORBIT_SIZE` = 2,048 of the other candidates, drawn uniformly each epoch (`DOMAIN_ORBIT` seed),
   whatever their balance. Orbit votes count at the voter's own effective balance. Flag rewards and penalties of
   an orbit member are multiplied by (orbit candidates) / `ORBIT_SIZE`, so every candidate outside the core
@@ -58,8 +59,9 @@ The spec's attesting set for an epoch is a **core** and an **orbit**
 - **State:** three epoch-tagged sets (previous, current, next); the set of the epoch after next is fixed at the
   end of each epoch, when its seed is
   ([3a5bc1f0](https://github.com/ethlabs-org/consensus-specs/commit/3a5bc1f03791f60b4c4bc02a692290b5e90a85e3)).
-  `get_active_validator_indices` returns the set, so committees, the PTC, builder payments, rewards, the leak,
-  slashing totals and churn follow without overrides; only the base reward counts all active stake.
+  `get_active_validator_indices` returns the set, so committees, the PTC, builder payments, slashing totals and
+  churn follow without overrides. Rewards and the leak need three (`get_eligible_validator_indices`,
+  `get_flag_index_deltas`, `scale_orbit_deltas`), and the base reward counts all active stake.
 - **Justification and fork choice count only the core.** See
   [core-only-finality](2026-12-10-core-only-finality.md).
 
@@ -86,7 +88,7 @@ This replaced top N with a paid reserve on 2026-12-09
 | --- | --- | --- | --- |
 | **Everyone signs once an epoch** (upstream) | Simplest; all stake backs finality | 3,100 / 9,700 / 22,500 signatures a slot at 100k / 310k / today: 6 to 43 MB a slot | Yes, with leanVM aggregation; the end state of raising `CORE_SIZE` |
 | **Top N by effective balance, others unpaid** | Simplest capped design (about 50 lines fewer than the ring, estimate); concentrates finality in large validators | 7% to 23% of stake (plateau to Hegotá) earns only proposer pay; unfair to existing stakers and to new 32-ETH stakers | No while the orbit costs so little |
-| **Top N plus a paid reserve** (decided 2026-12-08, `MAX_ACTIVE_VALIDATORS` = 2^14) | Finality as top N; nobody forced out; built and reviewed | The reserve was paid 9/10 of attestation pay for no duty: an idle holder earned 1.91%/yr against 2.44% for a signer, 78% of consensus pay with no node and no slashing risk. At 2^14 the reserve was 21.5% of stake at Hegotá, 6.1% at the plateau. About 310 lines of set and reserve code, plus an effective-balance freeze, entry refunds and blocked activations that existed only to stop new money entering the paid reserve | No; the orbit gives the same pay for work |
+| **Top N plus a paid reserve** (decided 2026-12-08, `MAX_ACTIVE_VALIDATORS` = 2^14) | Finality as top N; nobody forced out; built and reviewed | The reserve was paid 9/10 of attestation pay for no duty: an idle holder earned 1.91%/yr against 2.44% for a signer, 9/10 of the 56/64 of consensus pay that attestation flags carry (78.75%), with no node and no slashing risk. At 2^14 the reserve was 21.5% of stake at Hegotá, 6.1% at the plateau. About 310 lines of set and reserve code, plus an effective-balance freeze, entry refunds and blocked activations that existed only to stop new money entering the paid reserve | No; the orbit gives the same pay for work |
 | **Top N with rotation through churn** ([567e23bd](https://github.com/ethlabs-org/consensus-specs/commit/567e23bdcf7d52bac113e2a2ca583ea9c1fd5775), +46/−2) | Gives reserve validators turns; weak subjectivity unchanged; no new state | Median first turn 3 to 14 months, full turnover 15 to 22 months; turns count validators, so signing stake averaged about 55% lower over two years (21.0M to 9.8M today); former idle validators would hold up to 90–100% of active stake at high consolidation. Rejected by the owners on 2026-12-07 | No |
 | **Stake-weighted seats in slow dynasties** (10,000 seats, 1/128 replaced per finalization; [`dynasty-single-quorum`](https://github.com/ethlabs-org/consensus-specs/commit/a38431bc77fa069b20ffd3a39b82b4684f80c4db)) | 255–286 signatures a slot; everyone's stake counts in expectation; quorum overlap of 1/3 − 1/128, checked exhaustively on small instances | Seat weight differs from the holder's stake, which forced overrides in fork choice, fast confirmation and builder payments (+551 lines on the earlier `pq` base, about 256 of them only because seats weigh differently from stake); a worst-case weak subjectivity period near 1.5 days; a seat discount needed to heal stalls; per-seat reward rules that either charged a dark 32-ETH holder about 1.4–1.5 ETH per tenure or let a never-online validator keep 82–98% of income | In a later fork with EIP-8453's dynasties, not here |
 | **Uniform dynasties** (8,192 drawn uniformly, redrawn at each finalization, pay ×V/K) | Incentives exact with one constant (×12.2 at 100k, income CV 3%/yr); one class of validator | A dynasty holds p of all stake: slashable stake 1.2M ETH at 100k and 0.38M at 310k against 13.5M / 11.3M for top 2^13, and about 0.1M across a switch without a dual quorum; effective slot committee 16 / 6 against 173 / 143; a draw that cannot finalize cannot be replaced (a 25% attacker gets one 47–88 times a year at 310k); weak subjectivity 1.6 days | No |
@@ -128,9 +130,11 @@ ring gives up 1–2% of slashable stake against top 8,192 and pays everyone outs
 | Slashable, today (cap 2,048) | 5.34M | 4.08M | 5.34M |
 | Signatures a slot | 256 | 256 | 288 |
 
-What a validator outside the core sees under 6,144 + 2,048, at 100k / 310k / today: an orbit seat every 4.9 h /
-16 h / 37 h, a pay multiplier of 46 / 148 / 349 for that epoch, yearly income CV of 2.3% / 4.2% / 6.5%, and
-0.0003 / 0.0009 / 0.0021 ETH lost for one missed seat at 32 ETH.
+What a validator outside the core sees under 6,144 + 2,048, at 100k / 310k / today (today counting all 720,543
+validators of the snapshot; [rewards-and-issuance](2026-12-10-rewards-and-issuance.md) uses the 668,965 registered
+candidates of a later snapshot, which gives 324 and 1.44 days): an orbit seat every 4.9 h / 16 h / 37 h, a pay
+multiplier of 46 / 148 / 349 for that epoch, yearly income CV of 2.3% / 4.2% / 6.5%, and 0.0003 / 0.0009 /
+0.0022 ETH lost for one missed seat at 32 ETH.
 
 The reserve pay went because the orbit made it unnecessary, not by a separate cut. A validator drawn with
 probability p and paid 1/p of an attester's flag rewards earns, in expectation, exactly an attester's pay, and
@@ -161,7 +165,7 @@ against the fixed schedule (it depends on hosting costs and sync time we could n
 
 - `CORE_SIZE` and `ORBIT_SIZE` are tied to the MaxEB decision. They are right at 8,192 with key merge
   ([maxeb-8192](2026-12-10-maxeb-8192.md)); if consolidation falls far short, 8,192 + 1,024 is the fallback.
-  Both are presets, so a later fork can change them, but `update_core` never shrinks the core, so lowering
+  Both are configs, so a later fork can change them, but `update_core` never shrinks the core, so lowering
   `CORE_SIZE` needs a trim in that fork's upgrade.
 - The path to aggregation is to raise `CORE_SIZE` until it covers every candidate, then delete the orbit and
   its pay scaling. No other design state needs migrating.
@@ -169,8 +173,8 @@ against the fixed schedule (it depends on hosting costs and sync time we could n
 
 ## Open questions
 
-- Whether the fork-day population reaches the plateau assumed here. At today's distribution the core holds
-  12.3M ETH and slashable stake is about 4.1M, whatever the split.
+- Whether the fork-day population reaches the plateau assumed here. At today's distribution (cap 2,048) a
+  6,144 core holds 12.3M ETH and slashable stake is about 4.1M; the 8,192 + 1,024 split would raise it to 5.34M.
 - Whether orbit seats announced at least one epoch ahead let pool nodes sleep between seats and wake in time
   (about 6.4 minutes); this decides whether the random draw keeps proposers online.
 - Whether 288 signatures a slot (the 8,192 + 1,024 fallback) fits the networking budget as well as 256; it was

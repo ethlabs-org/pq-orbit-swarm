@@ -52,16 +52,17 @@ Terms used across the records:
   carry about 256 signatures a slot comfortably, so about 8,192 validators can sign each epoch, against roughly
   700k validators today and 100k–310k expected after consolidation
   ([networking-and-block-limits](2026-12-10-networking-and-block-limits.md)).
-- **Minimal staker disruption.** A registered validator keeps earning an attester's pay whether or not it signs that
-  epoch; an unregistered one is exited at the fork, and 0x00 stake stays locked until a later fork can recover it.
+- **Minimal staker disruption.** A registered validator earns an attester's pay in expectation: in the core every
+  epoch, outside it in the epochs it is drawn into the orbit. An unregistered one is exited at the fork, and 0x00
+  stake stays locked until a later fork can recover it.
 
 ### The design at 30c8fc45e
 
 | Piece | What the spec does | Why | Record |
 | --- | --- | --- | --- |
-| Keys | XMSS keys and VRF roots come from Heze's EIP-8483 registrations (0x01 and 0x02 since #5975); validators keep their BLS pubkeys as names; 144-bit leanXMSS, 36-byte keys | No `Validator` change; execution-layer requests keep their formats | [keys-and-registration](2026-12-10-keys-and-registration.md) |
+| Keys | XMSS keys and VRF roots of existing validators come from Heze's EIP-8483 registrations (0x01 and 0x02 since #5975), and those of validators created after F from their XMSS-prefixed deposit; validators keep their BLS pubkeys as names; 144-bit leanXMSS, 36-byte keys | No `Validator` change; execution-layer requests keep their formats | [keys-and-registration](2026-12-10-keys-and-registration.md) |
 | Unregistered stake | Exited at F with no churn, withdrawable 2^14 epochs later | No key, so it cannot sign; a paid reserve for it was dropped | [keys-and-registration](2026-12-10-keys-and-registration.md), [attesting-set-alternatives](2026-12-10-attesting-set-alternatives.md) |
-| MaxEB | `MAX_EFFECTIVE_BALANCE_PQ` = 8,192 ETH, reached by a churn-free key merge at F (#5976-style consolidation entries) or a stored cap of 2,048–8,192 in new 0x02 deposits; everyone else stays at 2,048 with today's sweep | 6,144 seats can then hold all consolidated stake | [maxeb-8192](2026-12-10-maxeb-8192.md) |
+| MaxEB | `MAX_EFFECTIVE_BALANCE_PQ` = 8,192 ETH, reached by a churn-free key merge at F (#5976-style consolidation entries) or a stored cap of 2,048–8,192 in new 0x02 deposits; every other 0x02 validator stays at 2,048 with today's sweep, 0x01 at 32 | 6,144 seats can then hold all consolidated stake | [maxeb-8192](2026-12-10-maxeb-8192.md) |
 | Attesting set | Core of the 6,144 largest candidates plus an orbit of 2,048 drawn uniformly each epoch; three epoch-tagged sets in the state, fixed two epochs ahead | Concentrates finality in the largest validators within the signature budget, while every candidate signs sometimes | [attesting-set-alternatives](2026-12-10-attesting-set-alternatives.md) |
 | Core entry | Leavers drop; entrants enter largest first within half the consolidation churn plus the balance that left; no entry during a leak unless the core emptied; ties at the cut broken by a hash of the epoch's orbit seed | Churn-bounded change keeps the weak subjectivity period at about 5 days; ties rotate instead of favouring low indices | [core-entry-and-churn](2026-12-10-core-entry-and-churn.md) |
 | Finality and fork choice | Only the core's votes count, for justification, fork choice, proposer boost and fast confirmation | Accountable safety becomes a third of the core with no orbit term; a redraw cannot flip justification | [core-only-finality](2026-12-10-core-only-finality.md) |
@@ -78,11 +79,18 @@ Terms used across the records:
 | Weak subjectivity period at 30c8fc45e | 4.80 days | 5.10 | 5.13 |
 | A candidate outside the core is drawn into the orbit every | 1.44 days | 0.65 | 0.20 |
 
+The first three rows use the 2026-12-05 snapshot: "today's credentials" keeps all 720,543 validators as they are,
+at the 2,048 cap, and the forecasts apply key merge to 8,192 ETH. The last row uses the registered candidates of a
+2026-12-09 snapshot (668,965 / 304,367 / 97,684), where owners' `0x02` stake is merged to 8,192 ETH at the fork in
+every column ([rewards-and-issuance](2026-12-10-rewards-and-issuance.md)); counting all 720,543 validators as
+candidates instead gives 349 epochs (1.55 days).
+
 - **Committee security.** At MaxEB 8,192 an attacker that packs its stake into 8,192-ETH validators holds a third of
-  one slot committee once a year with about 16% of the vote, whatever the set design; 8,192 is the ceiling for
-  count-sampled committees ([committee-security](2026-12-10-committee-security.md)).
-- **Decentralization.** The core's Nakamoto coefficient at a third is 2 with Lido as one entity and 3–5 by operator;
-  core size from 4,096 to 16,384 moves it by at most one
+  one slot committee once a year with about 16% of the vote at the Hegotá forecast, whatever the set design, and with
+  12–15% while honest validators stay unconsolidated; 8,192 is the ceiling for count-sampled committees
+  ([committee-security](2026-12-10-committee-security.md)).
+- **Decentralization.** The core's Nakamoto coefficient at a third is 2 with Lido as one entity and 2–5 by operator
+  (2 only if Lido's vault misses the fork); core size from 4,096 to 16,384 moves it by at most one
   ([nakamoto-coefficient](2026-12-10-nakamoto-coefficient.md)).
 - **Exits at the fork.** Between 0.32M ETH (every class that can register does) and 14.04M (only EOAs and wallets
   register) is exited at F, depending on whether pools such as Lido, EigenPods and Rocket Pool have a working

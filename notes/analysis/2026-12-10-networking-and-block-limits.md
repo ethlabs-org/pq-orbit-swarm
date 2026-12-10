@@ -82,8 +82,8 @@ With the copy factors of earlier gossipsub simulations, a node receives the vote
 D = 4 and 5.3–9.1 times at D = 8, so 1.8–2.3 MB or 2.8–4.7 MB a slot (inferred). A mainnet node today
 takes about 0.66 MB of unique attestation bytes a slot.
 
-Verification is cheap: 26–43 µs a signature in the clients measured, so a full block takes about
-30 ms on one core.
+Verification is cheap: 26–43 µs a signature in the clients measured, so a full block of 1,024
+signatures takes about 27–44 ms on one core.
 
 ### Simulated propagation at 1,894 B (measured)
 
@@ -167,8 +167,9 @@ validators (100k–720k) the formula expects 12–90 times the real traffic.
   what a vote's signature does. Fork choice still sees every vote on gossip, so heads are unaffected;
   inclusion and justification suffer.
 - **One slashing a block also bounds the pace.** If equivocators each sign different data, every
-  slashing covers one pair, and slashing a third of 8,192 attesters takes about 2,700 blocks, roughly
-  9 hours, while the chain counts their FFG votes until each is slashed (inferred from the limits).
+  slashing covers one pair. FFG counts only the 6,144-member core, so slashing a third of it takes
+  about 2,050 blocks, roughly 7 hours, while the chain counts their FFG votes until each is slashed
+  (inferred from the limits).
 - Modelled (core-only justification, packed evidence, a third of proposers silent; 1% / 23% of slots
   missed): with no slashing sub-limit, a third of the set is slashed within 8 / 11 slots and 1.90 /
   1.95 of 4 epochs justify late. With 128 slashing signatures and 64 slashings a block it takes 64 / 82

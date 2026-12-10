@@ -1,6 +1,6 @@
 ---
 kind: analysis
-title: At MaxEB 8,192 an attacker that packs its stake into 8,192-ETH validators holds a third of a slot committee once a year with about 16% of the vote, whatever the set design; the 128-member PTC follows the attacker's vote share, and the 40% payload margin's theft and griefing costs are accepted risks
+title: At MaxEB 8,192 an attacker that packs its stake into 8,192-ETH validators holds a third of a slot committee once a year with about 16% of the vote at the Hegotá forecast whatever the set design, and with 12–15% while honest validators stay unconsolidated; the 128-member PTC follows the attacker's vote share, and the 40% payload margin's theft and griefing costs are accepted risks
 status: final
 authors: fradamt:distill
 task: -
@@ -182,10 +182,10 @@ decide is how little stake reaches a third of the vote.
 **The walk follows the attacker's vote share.** Up to MaxEB 8,192, the 128 seats are close to a stake-weighted
 draw, so the attacker's seats follow Bin(128, v), with v its vote share. The committee's own composition hardly
 enters. The earlier model drew each seat from the committee with probability W, which overstated PTC capture: at
-8,192 on top N, a third of stake wins a PTC majority about 106 times a year, not 3,400, and the same as at 2,048
-(105). Above 8,192 the walk wraps and capture grows with MaxEB. On the core plus orbit at Hegotá a pass accepts
-about 125 members, and the walk matches Bin(128, v) in every checked cell (spread 25%: theft 0.098 against
-0.094).
+8,192 on top N, a third of stake wins a strict PTC majority (65 or more of 128 seats) about 106 times a year, not
+3,400, and the same as at 2,048 (105). Above 8,192 the walk wraps and capture grows with MaxEB. On the core plus
+orbit at Hegotá a pass accepts about 125 members, and the walk matches Bin(128, v) in every checked cell (spread
+25%: theft 0.098 against 0.094).
 
 **Size.** Gloas uses 512, upstream's PQ feature (ethereum/consensus-specs branch `pq` at 764c4c7ae) uses 32, and
 pq-orbit uses 128. PTC votes are raw XMSS signatures (1,894 bytes at 30c8fc45e) sent to every node. Theft odds
@@ -197,9 +197,12 @@ per own slot for spread stake, Bin(n, α), computed for this record:
 | **128** | **242 kB** | **0.0032 / 0.094 / 0.49 / 0.78** | 3.7e-14 / 1.1e-9 / 7.2e-5 |
 | 512 | 970 kB | 3.9e-8 / 0.0053 / 0.50 / 0.95 | about 0 |
 
-128 cuts PTC traffic to a quarter of Gloas's. Against 32 it keeps theft at or below 0.094 per own slot up to 25%
-of the vote, where 32 gives 0.26; from about 30% the sizes converge. The owners settled 128 on 2026-12-06. Against 256 the difference (a third of stake capturing the PTC about 190
-slots a year) did not count under the calibration rule below.
+128 cuts the PTC's message count to a quarter of Gloas's, but not its bytes: at about 1,944 B a message
+(signature plus data) 128 votes are about 249 kB a slot, against 512 × 146 B ≈ 75 kB in Gloas, about 3.3 times
+more. Against 32 it keeps theft at or below 0.094 per own slot up to 25% of the vote, where 32 gives 0.26; from
+about 30% the sizes converge. The owners settled 128 on 2026-12-06. Against 256 the difference (with spread stake,
+a third of stake holds at least half of a 128-member PTC, 64 or more seats, about 190 slots a year under
+Bin(128, 1/3), and well under once a year at 256) did not count under the calibration rule below.
 
 **The margin.** Blocks no longer carry PTC votes, so a member can show "no" to the next proposer and "yes" to
 everyone else. The margin protects an honest proposer that built on the empty payload: attesters overrule it only
@@ -218,11 +221,17 @@ confirmed it.
 | Ex-post boost reorgs at a third of stake, a year | 162 (0.01) | 0.12 |
 
 A coordinated set holding 25 / 30 / 33% of PTC positions that must also propose the next block drops a timely
-payload in about 2.4 / 15 / 25% of its slots. The **calibration rule** the owners set for this fork is that an
-adversary gaining a few percentage points, or attacks needing about 30% of stake, do not drive decisions. Under
-it these figures are accepted and stated, not fixed. Two pieces limit what can be limited: votes from members
-already slashed are not counted, and a member with two different votes counts as absent, with the second vote
-forwarded once in gossip.
+payload in about 0.094 / 0.49 / 0.78 of the slots it proposes (the table above), which is about 2.4 / 15 / 25% of
+all slots. The **calibration rule** the owners set for this fork is that an adversary gaining a few percentage
+points, or attacks needing about 30% of stake, do not drive decisions. Under it these figures are accepted and
+stated, not fixed. Two trial changes, not in the spec at 30c8fc45e, would limit what can be limited: not counting
+votes from members already slashed
+([db1c2e1e6](https://github.com/ethlabs-org/consensus-specs/commit/db1c2e1e6cf2958918063cd969223fea256ee819)), and
+counting a member with two different votes as absent, with the second vote forwarded once in gossip
+([6ab6ebfce](https://github.com/ethlabs-org/consensus-specs/commit/6ab6ebfce5f7ea80b17582a1d946ab33a8d034a3)). At
+30c8fc45e `on_payload_attestation_message` keeps a member's last vote with no slashed check, and gossip IGNOREs a
+second vote from the same member, so it is not forwarded. See
+[upgrade-boundary](2026-12-10-upgrade-boundary.md) §7.
 
 ## What it means for the spec
 

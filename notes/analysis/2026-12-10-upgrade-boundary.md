@@ -1,11 +1,11 @@
 ---
 kind: analysis
-title: At the upgrade epoch the spec fixes the attesting sets and queues and documents the stale justified core in fork choice; nine other fixes sit on unmerged trial branches
+title: At the upgrade epoch the spec fixes the attesting sets and queues and documents the stale justified core in fork choice; further fixes sit on unmerged trial branches
 status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@abc758c06e7b7675a366f160f42692a5a6a8773c, ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1, ethlabs-org/consensus-specs@8044f561268c099f66e5a1c2068cbc721a00da29, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@c7cd5894fb4e2425e8ba03b079c762d4bd75c883, ethlabs-org/consensus-specs@6f5b4e691eb1df8711cd62ee0f10efb0f7e9d52a, ethlabs-org/consensus-specs@717f023f29fbc15849b664a295b81075610ca673, ethlabs-org/consensus-specs@2321d061b33b79074dae93f848fcc5c549933107, ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952, ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8, ethlabs-org/consensus-specs@2e6e65eb5aa8ae3c71b7742009f97cc9873ce426, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-entry-and-churn.md
+links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@abc758c06e7b7675a366f160f42692a5a6a8773c, ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1, ethlabs-org/consensus-specs@8044f561268c099f66e5a1c2068cbc721a00da29, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@c7cd5894fb4e2425e8ba03b079c762d4bd75c883, ethlabs-org/consensus-specs@6f5b4e691eb1df8711cd62ee0f10efb0f7e9d52a, ethlabs-org/consensus-specs@bc3da1f9e931ef46b6aa9d6d42970265a7729ad9, ethlabs-org/consensus-specs@7751f961b0d6f975b4f127587d4bf01c702b80f7, ethlabs-org/consensus-specs@2321d061b33b79074dae93f848fcc5c549933107, ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952, ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8, ethlabs-org/consensus-specs@2e6e65eb5aa8ae3c71b7742009f97cc9873ce426, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-entry-and-churn.md
 updated: 2026-12-10
 ---
 
@@ -24,9 +24,10 @@ the spec at 30c8fc45e, on a trial branch, or still open?
   at 30c8fc45e, and the commit history behind them.
 - Read the trial branches that exist on ethlabs-org/consensus-specs (the `pq-fast/gloas-min-ring-v3-*` stack, built on
   an ancestor of 30c8fc45e and not merged) to say exactly what each proposes. "Trial" below means one of these.
-- Behavioural figures come from earlier pyspec runs on the minimal preset (64 validators, `CORE_SIZE` 32, F = 5, so
-  F−1 is slots 32–39 and F is slots 40–47) with mainnet arithmetic for bounds, and from client code runs where named.
-  They were run on ancestors of 30c8fc45e whose rules for the case in question are the same, unless stated.
+- Behavioural figures come from earlier pyspec runs on the minimal preset (64 validators, `CORE_SIZE` overridden to 32
+  in the tests, where `configs/minimal.yaml` sets 6,144; F = 5, so F−1 is slots 32–39 and F is slots 40–47) with mainnet
+  arithmetic for bounds, and from client code runs where named. They were run on ancestors of 30c8fc45e whose rules for
+  the case in question are the same, unless stated.
 
 ## Result
 
@@ -57,13 +58,13 @@ Heze's whole active set voted in it, with BLS.
 **Fix (in spec).** `upgrade_to_pq` writes an explicit empty attesting set for F−1. Committees of F−1 computed from an
 upgraded state are empty, so no attestation with a target before F can be included after the upgrade. F−1's votes count
 in justification only through Heze's processing of F−1; if F−1 is not justified then, it never is. At the end of F no
-validator is rewarded for F−1, and only validators slashed in Heze are penalized. An empty set in the state was chosen
-over special-casing epochs before `state.fork.epoch` in `get_attesting_set`, which would misread the previous epoch at
-the next fork's upgrade.
+validator is rewarded for F−1, and only slashed validators (slashed in Heze or during F) are penalized. An empty set in
+the state was chosen over special-casing epochs before `state.fork.epoch` in `get_attesting_set`, which would misread
+the previous epoch at the next fork's upgrade.
 
 **Left on trials.** The upgrade carries Heze's participation flags. The spec ignores them because F−1's set is empty,
 but a client that rebuilds totals from validator status or carries precomputed totals can justify F−1 and finalize F−2
-where the spec does not (reproduced in Lighthouse and Prysm harnesses, by reading in Teku). Two trial fixes exist: reset
+where the spec does not (reproduced in Lighthouse and Prysm harnesses and in runs of Teku). Two trial fixes exist: reset
 the flags at the upgrade ([e140ec164](https://github.com/ethlabs-org/consensus-specs/commit/e140ec164bba29b12423763f2d800f93fe225d5b)),
 or count no votes at the end of F, so F is first justified at the end of F+1
 ([894bfb901](https://github.com/ethlabs-org/consensus-specs/commit/894bfb9014910644e98e04c989bf7df00324fbc3)). Neither
@@ -75,7 +76,8 @@ carry the weight.
 
 **Problem.** The upgrade has no entry budget: it seats the 6,144 largest candidates at once. If F+1's core were also
 ranked anew, a validator activated at F+1, or one tied at the cut under F+1's seed, would take a seat without the budget.
-On an earlier commit that did this, an F+1 activator was seated in 14 to 24 of 24 runs, depending on the case.
+On an earlier commit that did this, a single F+1 activator tied at the cut was seated in 11 of 24 runs and one above
+the cut in 24 of 24; across the six activator cases of a later rerun's control, 14 to 24 of 24.
 
 **Fix (in spec).** `compute_upgrade_attesting_set` ranks F's candidates by effective balance, ties by a hash of F's
 orbit seed and the index. F+1 keeps F's core, less any validator that is no longer a candidate; validators activated at
@@ -94,8 +96,9 @@ before F is its block's state processed to that epoch and upgraded there, so whi
 that an upgrade at J would have formed. Weighing PQ votes against Heze's whole active set instead had given a 77%
 proposer boost against 40%.
 
-**Problem.** That core misses everything F−1's blocks after J's block changed: registrations (up to 1,024 a payload,
-enough to replace the whole core), exits, consolidation and withdrawal requests, slashings, top-ups and balance steps.
+**Problem.** That core misses everything F−1's blocks after J's block changed: registrations (up to 1,024 a payload, so
+one epoch's payloads can replace the whole core), exits, consolidation and withdrawal requests, slashings, top-ups and
+balance steps.
 Self-initiated moves alone reach about 1,318 of 6,144 seats in one F−1 epoch at mainnet. Two effects follow:
 
 - **Phantom votes:** a Heze latest message from a validator in J's core but not in the chain's F core keeps counting.
@@ -120,7 +123,7 @@ states ([173a4fe60](https://github.com/ethlabs-org/consensus-specs/commit/173a4f
 | Drop pre-F votes at F's first tick | Phantom weight | Missing voters stay; F's first proposer can orphan an honest F−1 block that holds every F−1 vote (run) | small | Rejected on its own; kept from F's second slot in every trial |
 | **Target-state weights**: an F vote counts by its target checkpoint state's core and balance ([6348a6344](https://github.com/ethlabs-org/consensus-specs/commit/6348a63442c063bf2d9da4d4975cc463e0ebceb8)) | Weighs every vote as the chain does from F's second slot (10 of 10 cases) | **Branch inflation:** a sibling-only consolidation raises a validator's weight on that branch only; in runs a 427 ETH merge or a 300 ETH sibling-only registrant took the head at slot 41, and F+1 orphaned F's blocks | +79 fork-choice lines | Trial, superseded |
 | **Intersection**: count only validators in both J's core and the target's core, at J's balance ([d05f24e2e](https://github.com/ethlabs-org/consensus-specs/commit/d05f24e2e344c54473b48b24816dd76e32cc8952)) | Both inflation routes | **Branch loss:** the honest branch's own late registrations push J-core members out of its core, and one 60 ETH vote then took the head at slot 41; a sibling can redraw its committees to move J-core members into a slot; the phantom lock returns when J's whole core leaves (root order decides) | one predicate, +28/−25 | Trial, superseded |
-| **Target membership, justified balances**, with boost and reorg thresholds from the same voters ([2321d061b](https://github.com/ethlabs-org/consensus-specs/commit/2321d061b33b79074dae93f848fcc5c549933107)) | Merge inflation and honest-registration loss (tests) | A sibling-only registrant still counts at its justified balance; it costs the attacker its own stake, and one late block carries at most one payload of registrations | +168/−14 fork-choice lines, mostly per-chain thresholds | **Trial; our latest recommendation; not decided** |
+| **Target membership, justified balances**, with boost and reorg thresholds from the same voters ([2321d061b](https://github.com/ethlabs-org/consensus-specs/commit/2321d061b33b79074dae93f848fcc5c549933107)) | Merge inflation and honest-registration loss (tests) | A sibling-only registrant still counts at its justified balance; it costs the attacker its own stake, and one late block carries at most one payload of registrations | +154/−14 fork-choice lines, mostly per-chain thresholds | **Trial; our latest recommendation; not decided** |
 | Fix F's set in advance (a lookahead for F) | All of the above | Needs a registration epoch in Heze's state or a contract freeze | Heze change | Not proposed |
 
 **Not closed by any rule:** if more than half of the last F−1 slot's core votes for a late sibling, the head moves to
@@ -165,13 +168,14 @@ equivocator's blocks are orphaned, so nothing is needed. With the at-F rule, the
 ### 7. The payload timeliness committee
 
 - **Window (in spec).** The PTC window for F and F+1 was drawn by Heze with 512 members. The upgrade keeps it and cuts
-  each committee to its first `PTC_SIZE_PQ` = 128 members, which are those `compute_ptc` would select. Seats of
-  unregistered validators are missed.
+  each committee to its first `PTC_SIZE_PQ` members (128 on mainnet, 8 on minimal). Those are the members Heze's
+  selection would have drawn for a committee of that size, not those PQ's `compute_ptc` would draw from the
+  attesting set's committees. Seats of unregistered validators are missed.
 - **Stale views split the network (trial).** A node whose cache still holds 512 members relays votes from positions
   128–511; peers REJECT them, and four clients then prune the sender from every mesh. In a live run, 8 Lighthouse nodes
   split for 10–11 slots. The trial IGNOREs non-member votes in F and F+1 only, so a stale cache costs only those votes
-  ([f9b3b1f1d](https://github.com/ethlabs-org/consensus-specs/commit/f9b3b1f1df57b3b1cab7ec755d23d6483a5b79d2), three
-  lines). Not landed.
+  ([f9b3b1f1d](https://github.com/ethlabs-org/consensus-specs/commit/f9b3b1f1df57b3b1cab7ec755d23d6483a5b79d2),
+  +15/−1 p2p lines). Not landed.
 - **PTC equivocation (trial, not specific to F).** Blocks no longer carry payload attestations, and the spec adds a
   margin: an empty-payload choice by the boosted proposer is overruled only if votes in favour exceed those against by
   40% of the committee (`has_payload_vote_margin`). A member that sends different votes to different nodes then splits
@@ -228,8 +232,8 @@ Without the remap, merge sources would have missed 17.5 of F's 32 slots at the H
 - **Builder bids for F (trial).** After an F−1 with no block, a bid for a slot of F shares a dependent root with a
   proposer preference accepted on Heze's topic, and five clients include a bid paying the address such a preference
   names. The trial IGNOREs gossiped bids for F's slots
-  ([6e72141e3](https://github.com/ethlabs-org/consensus-specs/commit/6e72141e3d5fd6e9fa5ff392daa6ed80f7cf63ec), one
-  line). Not landed.
+  ([6e72141e3](https://github.com/ethlabs-org/consensus-specs/commit/6e72141e3d5fd6e9fa5ff392daa6ed80f7cf63ec): a
+  two-line guard inside a copied bid validation, +154 p2p lines). Not landed.
 
 ### 11. Queues carried across the upgrade
 
@@ -249,10 +253,18 @@ carried; a top-up for an unregistered, exited validator waits until it is withdr
 - Item 3 is the largest open question at the boundary: the spec documents a gap that can hand the head to proposer
   boost for all of F when F−1 moves the core. A decision between accepting it, the justified-balance rule (with the
   at-F checkpoint states it builds on), and an upgrade that activates only on a finalized epoch is needed.
-- Items 5, 7 and 9 have small, tested fixes on trials that remove client traps at the source. Item 6 becomes necessary
-  only if the at-F dependent root lands.
-- Items 1, 2 and 11 need nothing further in the spec; their client-facing vectors are on the combined trial
-  ([717f023f2](https://github.com/ethlabs-org/consensus-specs/commit/717f023f29fbc15849b664a295b81075610ca673)).
+- Items 7, 8 and 10 have small, tested trial fixes that remove client traps at the source (the PTC IGNORE guard,
+  the seed domains and the bid guard), and item 1's end-of-F skip removes one in part; these are the four trials
+  [client traps at the fork](2026-12-10-client-traps-at-the-fork.md) lists. Items 5 and 9 also have small, tested
+  trial fixes (the fast-confirmation code guard, and keeping Heze's proposers for F). Item 6 becomes necessary only
+  if the at-F dependent root lands.
+- Items 2 and 11 need nothing further in the spec. Item 1 is in the spec, but its flag reset and end-of-F skip await
+  a decision. Transition vectors for the end-of-F readers of the active total and for F's justification from its own
+  votes, each failing a client that carries Heze's totals, are on the public trial branch
+  `pq-fast/gloas-min-ring-v3-combined-trial`
+  ([bc3da1f9e](https://github.com/ethlabs-org/consensus-specs/commit/bc3da1f9e931ef46b6aa9d6d42970265a7729ad9),
+  [7751f961b](https://github.com/ethlabs-org/consensus-specs/commit/7751f961b0d6f975b4f127587d4bf01c702b80f7)), not in
+  the spec's tests.
 
 ## Open questions
 

@@ -147,7 +147,10 @@ key, and the beacon API's `dependent_root`, point at the end of F−2.
   `test_fork_epoch_before_not_rewarded_for_attesting` asserts it in Python but emits only the upgrade.
   Transition vectors for the end-of-F readers of the total (ejections, slashings, deposits, builder
   quorum, core entry) were built and replayed in all six clients in our earlier work (each carried
-  shape failed exactly the readers it reaches), but are not in the spec's tests. Skipping
+  shape failed exactly the readers it reaches); they sit on the public trial branch
+  `pq-fast/gloas-min-ring-v3-combined-trial`
+  ([bc3da1f9e](https://github.com/ethlabs-org/consensus-specs/commit/bc3da1f9e931ef46b6aa9d6d42970265a7729ad9)),
+  not in the spec's tests. Skipping
   justification weighting and rewards at the end of F (public trial branch
   `pq-fast/gloas-min-ring-v3-skip-end-of-f-trial`) removes the trap for Lighthouse and Prysm, but not
   for Teku, which carries its total every epoch.
@@ -206,13 +209,15 @@ key, and the beacon API's `dependent_root`, point at the end of F−2.
 
 **11. Epoch-F attester duties.** Validator clients fetch F's duties during F−1 and refetch only when
 the dependent root changes, but F's duties depend on the last block of F−1. validator.md tells a
-validator to compute F's duties from the upgraded state and again if its head changes. The beacon
+validator to compute its F attestation and proposer duties from the upgraded state, and to compute
+F's proposals again if its head changes; it states no such rule for attester duties. The beacon
 API's `dependent_root` is outside the consensus specs and has no such rule yet. Only Teku refetches on
 a head event; Lodestar lacks a retry, and Grandine checks the head event's root.
 
 **12. Builder bids for F through the Heze topic.** PQ gossip ignores proposer preferences for F, since
-F's proposers are redrawn. But a BLS preference for an F slot sent on the Heze topic during F−1 lands
-in the same cache key that F's bid check reads, so a bid paying the Heze-lookahead proposer's address
+F's proposers are redrawn. But after an F−1 with no block, the two epochs share a dependent root, so a
+BLS preference for an F slot sent on the Heze topic during F−1 lands in the same cache key that F's
+bid check reads, so a bid paying the Heze-lookahead proposer's address
 passes gossip, and F's real proposer can include it; nothing in the state transition checks the fee
 recipient. By reading, five of six clients would include such a bid if it beat their own payload.
 At 30c8fc45e, by our reading, the route is open; an IGNORE for bids of F is on a public trial branch

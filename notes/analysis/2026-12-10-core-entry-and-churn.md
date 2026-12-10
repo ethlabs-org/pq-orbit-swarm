@@ -30,9 +30,12 @@ does that do to the weak subjectivity period?
   withheld; and 24 random RANDAO histories through the upgrade. The second reran the upgrade cases on 192 runs
   (tied, partly tied, untied above the cut, and a merge target lifted at the epoch after the fork).
 - Mainnet arithmetic on a snapshot at slot 15,836,224 (2026-12-09), at three candidate populations from our
-  consolidation forecast: today's credentials, 77.5% of stake in `0x02` (the Hegotá forecast) and 93% (the plateau),
-  every class that can register having registered. T is the stake of the attesting set (core plus expected orbit),
-  which every churn limit counts.
+  consolidation forecast, every class that can register having registered, and every owner merging its `0x02` stake
+  into validators of up to 8,192 ETH at the fork: "today, merged" (no further conversion to `0x02`; 668,965
+  candidates), 77.5% of stake in `0x02` (the Hegotá forecast, 304,367) and 93% (the plateau, 97,684). T is the stake
+  of the attesting set (core plus expected orbit), which every churn limit counts. "Today, merged" is not the
+  "today's credentials" of [accountable-safety-under-rotation](2026-12-10-accountable-safety-under-rotation.md) and
+  the overview, which keeps every validator as it is at the 2,048 cap (core 12.25M ETH); see below.
 - Weak subjectivity periods computed here from `compute_weak_subjectivity_period` with the mainnet config.
 
 ## Result
@@ -45,8 +48,8 @@ its seed is fixed, so duties are known an epoch ahead as proposers are. `update_
 1. takes the candidates of e + 2: validators active at e + 2 and not slashed, including those whose activation
    epoch is e + 2 ([`e9682eb09`](https://github.com/ethlabs-org/consensus-specs/commit/e9682eb092a2eec899c23cfcc6b29febd8443f16)
    applies this at the epoch after the fork too);
-2. keeps the previous core's members that are still candidates. Leavers drop out: a validator that exited, became a
-   consolidation source, or was slashed;
+2. keeps the previous core's members that are still candidates. Leavers drop out: a validator that reached its exit
+   epoch (a consolidation source included, which stays a candidate until then) or was slashed;
 3. sets the budget to the carried balance, plus `get_core_entry_churn_limit` (half the consolidation churn, T / 131,072),
    plus the effective balance of the members that left;
 4. walks the entrants (candidates outside the core that are not exiting) in rank order. Each enters while it fills a
@@ -61,13 +64,19 @@ effective balance entering the core over any run of epochs is at most the carry 
 
 **Scale at mainnet** (snapshot arithmetic):
 
-| | Today's credentials | Hegotá forecast | Plateau |
+| | Today, merged | Hegotá forecast | Plateau |
 | --- | ---: | ---: | ---: |
 | Core entry churn, ETH an epoch | 165 | 252 | 299 |
 | Core bar (smallest member plus one increment) | 106 ETH | 283 ETH | 794 ETH |
 | Bar after 1,000 entrants with no exits | 228 ETH | 610 ETH | 3,201 ETH |
 | Entrants at the bar a day, from churn alone | 350 | 200 | 85 |
 | Epochs of churn for one 8,192-ETH entrant | 50 | 33 | 28 |
+
+With today's credentials left as they are (all validators at the 2,048 cap, core 12.25M ETH, the population of
+[accountable-safety-under-rotation](2026-12-10-accountable-safety-under-rotation.md)), core entry churn is 94 ETH an
+epoch (T / 131,072 at T = 12.34M ETH), the bar is about 1,892 ETH (the smallest of the 6,144 largest validators
+held 1,891 ETH on the 2026-12-05 snapshot), and the largest possible entrant, at 2,048 ETH, needs about 22 epochs
+of churn.
 
 A validator below the bar loses nothing by it: it is a candidate, proposes, and is drawn into the orbit, paid as an
 attester in expectation ([rewards-and-issuance](2026-12-10-rewards-and-issuance.md)).
@@ -84,15 +93,15 @@ justification counts only the core, and an empty core's total is floored at one 
 finalize with no votes while the orbit kept attesting.
 
 **Ties are broken by the orbit seed**
-([`a8b0e5ed6`](https://github.com/ethlabs-org/consensus-specs/commit/a8b0e5ed63eca81e03eada2e77130bee3a79f6e1)).
-Many validators can share an effective balance at the cut, for example 2,048 or 8,192 ETH after consolidation. Ranked
-by index, the lowest indices were first in line for every freed seat, and a core of equal balances was closed to every
+([`a8b0e5ed6`](https://github.com/ethlabs-org/consensus-specs/commit/a8b0e5ed63eca81e03eada2e77130bee3a79f6e1)). Many
+validators can share an effective balance at the cut, for example 2,048 or 8,192 ETH after consolidation. Ranked by
+index, the lowest indices were first in line for every freed seat, and a core of equal balances was closed to every
 other validator at that balance. With the hash, a candidate tied with the last-ranked member displaces it if it ranks
 higher that epoch, within the budget, so tied validators rotate through the core at the pace of core-entry churn.
-Measured on the minimal run with every candidate tied: 34 swaps in 40 transitions, 0.868 a transition against a
-budget of 0.875 seats; no transition exceeded carry plus churn plus departures; with index ties there were none.
-At mainnet a core tied at balance b rotates T / (131,072 · b) seats an epoch; with every candidate tied that is 1/16
-of a seat an epoch, about 14 a day, whatever b is.
+Measured on the minimal run with every candidate tied: 34 swaps in 40 transitions, 0.85 a transition overall and 0.868
+averaged from the third transition on, against a budget of 0.875 seats; no transition exceeded carry plus churn plus
+departures; with index ties there were none. At mainnet a core tied at balance b rotates T / (131,072 · b) seats an
+epoch; with every candidate tied that is 1/16 of a seat an epoch, about 14 a day, whatever b is.
 
 Two properties held on the run. The ranking is a total order computed from the state alone: the same core and carry
 came out for all 12 candidate orders at each of 40 transitions. And the set of e + 2 reads only epoch e's mix, the
@@ -130,9 +139,10 @@ slightly more than the core, which only shortens the period. Computed from the f
 
 | Population | Core stake | T | Period, pq-orbit | Gloas formula on the same T |
 | --- | ---: | ---: | ---: | ---: |
-| Today's credentials | 21.63M ETH | 21.70M | 1,125 epochs (5.0 days) | 1,521 epochs (6.8 days) |
+| Today, merged | 21.63M ETH | 21.70M | 1,125 epochs (5.0 days) | 1,521 epochs (6.8 days) |
 | Hegotá forecast | 33.08M | 33.14M | 1,148 epochs (5.1 days) | 1,566 epochs (7.0 days) |
 | Plateau | 39.21M | 39.30M | 1,154 epochs (5.1 days) | 1,580 epochs (7.0 days) |
+| Today's credentials at the 2,048 cap (2026-12-05) | 12.25M | 12.34M | 1,079 epochs (4.8 days) | 1,433 epochs (6.4 days) |
 
 Refills of slashed seats are not priced by the formula; see open questions.
 
@@ -147,14 +157,16 @@ Refills of slashed seats are not priced by the formula; see open questions.
 | No entry during a leak, without exception | One rule | A leak can empty the core, which would then justify with no votes | No |
 | Seats: top N by finalized registration, a newcomer replacing the smallest holder outside the top set, paced by consolidation churn (the previous top-N design) | Entry gated on finality; larger balance booked against churn | Updates stopped whenever consolidation churn fell to 32 ETH (about 2.1M ETH attesting); the whole top-N line was replaced by core and orbit on 2026-12-09. See [attesting-set-alternatives](2026-12-10-attesting-set-alternatives.md) | Only with that design |
 | Rank the epoch after the fork anew | Same code as the fork epoch | With no budget at the fork, F + 1 activators and validators tied under another seed took seats for free | No |
-| Keep slashed members seated, and in the core's total, until their exit (`pq-fast/gloas-min-ring-v3-slashed-stay-trial` on ethlabs-org/consensus-specs) | Matches mainnet, where slashed stake stays in the total until its churn-limited exit; earlier analysis found it restores the full period under the stricter safety objectives | Slashed stake is dead weight in the total: measured on an earlier version, with 2,048 ETH of core stake slashed every epoch, justification stops after about 10, 35 and 45 days at 12.6M, 33.7M and 40.0M ETH attesting (mainnet at 33.7M: 25 to 36 days). Recommended in review but not in the spec at this SHA | Yes; open |
+| Keep slashed members seated, and in the core's total, until their exit (`pq-fast/gloas-min-ring-v3-slashed-stay-trial` on ethlabs-org/consensus-specs) | Matches mainnet, where slashed stake stays in the total until its churn-limited exit; earlier analysis found it restores the full period under the stricter safety objectives | Slashed stake is dead weight in the total: measured on an earlier version, with 2,048 ETH of core stake slashed every epoch, justification stops after 9.6–11.1, 33.1–39.2 and 42.4–60.6 days at 12.6M, 33.7M and 40.0M ETH attesting (mainnet under Gloas's churn at 33.7M: 31.7–35.6 days), as in [accountable-safety-under-rotation](2026-12-10-accountable-safety-under-rotation.md). Recommended in review but not in the spec at this SHA | Yes; open |
 | Exit churn at Gloas's 2/3 | Matches Gloas | Undercounts: an exit also frees a seat that a new validator refills | No |
 
 ## What it means for the spec
 
 - `core_entry_balance` is new state that clients must carry and that the bound depends on. The upgrade starts it at 0.
 - The core of e + 2 depends on epoch e's RANDAO mix, so clients cannot compute it from balances alone before that mix
-  is final. Caches keyed by the seed or the dependent root stay correct.
+  is final. Caches keyed by the dependent root stay correct. The spec's note says the same of caches keyed by the
+  seed, which [client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md) (trap 2) disputes: two equivocating
+  blocks share a seed while one can carry a slashing that changes the set.
 - Fork choice before justification reaches the fork epoch uses a justified state upgraded in its own epoch, whose
   core breaks ties with that epoch's seed. Where candidates tie at the cut, the core it counts differs from the
   chain's: in the review's runs with every candidate tied, they matched in 0 of 24 at each of three justified epochs.
@@ -164,10 +176,12 @@ Refills of slashed seats are not priced by the formula; see open questions.
 ## Open questions
 
 - Refills of slashed seats: should slashed members stay seated until exit, at the liveness cost above? Under the refill
-  rule, earlier analysis on an earlier version of these rules put the period at about 3.9 days at 33.7M ETH attesting
-  with 2,048 ETH of core stake slashed every epoch, against about 4.8 days without slashings on the same model.
+  rule, with 2,048 ETH of core stake slashed every epoch at 33.7M ETH attesting, the period falls 38% or 25% below
+  normal under the two stricter readings of which slashed stake counts, and is unchanged under the reading the spec
+  takes; see [accountable-safety-under-rotation](2026-12-10-accountable-safety-under-rotation.md).
 - Head-of-line blocking: an entrant larger than the budget holds back smaller ones behind it for up to about 50 epochs
-  at today's stake. Accepted so far, not measured against real entry demand.
+  with today's `0x02` stake merged at the fork (about 22 epochs for a 2,048-ETH entrant if nobody merges). Accepted so
+  far, not measured against real entry demand.
 - Refill after a long leak restores seats, not stake: seats refill one maximal validator at once and then at churn.
   Accepted and documented.
 - An earlier review proposed weighting consolidation churn at 4/3 in the period; the spec keeps Gloas's 1. Not settled
