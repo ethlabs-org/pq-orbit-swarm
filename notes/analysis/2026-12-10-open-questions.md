@@ -69,8 +69,10 @@ to, and the line here is removed.
   F's duties depend on F−1's last block.
 - **Chunked block propagation and mesh degree 4.** The propagation simulations that pass the 1,024-signature worst
   block assume both; neither is specified anywhere.
-- **No new builders after the fork.** Builders do not preregister, so none can join; a builder-entry design exists
-  only on a branch.
+- **New builders after the fork.** At 30c8fc45e no builder can join after the fork. Builder entry with EIP-8205
+  builder preregistrations landed on `pq-orbit` afterwards
+  ([cfb86f3eb](https://github.com/ethlabs-org/consensus-specs/commit/cfb86f3eb2c59451fc9bc8b2818ace62d58b0789)); it
+  is not yet covered by these records.
 
 ### More analysis needed
 

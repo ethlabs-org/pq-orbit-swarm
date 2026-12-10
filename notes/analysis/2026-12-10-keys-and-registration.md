@@ -214,8 +214,11 @@ an XMSS proof of possession.
   check passed about 9,435 newly exited validators a day, against 152,382 in one epoch if the vault misses.
 - Distributed validators had no leanXMSS key generation in December 2026; their keys cannot register.
 - No standard format carries XMSS leaf state between clients or machines.
-- No builder joins after the fork: builders do not preregister, and a new builder exits at once. A builder-entry
-  design with EIP-8205 builder preregistrations was built on a separate branch and is not in the spec at this SHA.
+- No builder joins after the fork at this SHA: builders do not preregister, and a new builder exits at once. Builder
+  entry with EIP-8205 builder preregistrations landed on `pq-orbit` after this SHA
+  ([b98ed259c](https://github.com/ethlabs-org/consensus-specs/commit/b98ed259cbebf51954a08db3216d89f891a5e791) to
+  [cfb86f3eb](https://github.com/ethlabs-org/consensus-specs/commit/cfb86f3eb2c59451fc9bc8b2818ace62d58b0789)); this
+  record does not describe it yet.
 - Should front-running of deposits without a stored preregistration stay accepted, given that a binding can itself be
   front-run in the same payload?
 - Fixed reserved leaves could be dropped if the proof of possession no longer used leaf 0 of the signing key.
