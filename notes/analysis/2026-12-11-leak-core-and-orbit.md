@@ -208,11 +208,16 @@ whole day offline (Hegotá) or three days (1M). Neither changes what the leak ac
 ## What it means for the spec
 
 - No rule is wrong for what the leak is for: it drains the core, and the core alone decides finality.
-- The owners are choosing between A (accept that validators outside the core are sheltered from the leak, and say so)
-  and B or C (equal expected leak for the always-offline, paid for with a 2–28× tail or a 13–108× overcharge of
-  intermittent downtime, and C with new state). On these numbers A is the smallest and fairest to intermittent
-  downtime; its cost is the consolidation incentive in part 2. Filed as a finding with the wording to restore:
-  [notes/findings/2026-12-11-orbit-leak-shelter-unstated.md](../findings/2026-12-11-orbit-leak-shelter-unstated.md).
+- Decided (owner ruling, @fradamt, 2026-12-11): validators outside the core stay sheltered from the leak, and the
+  spec gets no note; these records document it. The finding
+  [orbit-leak-shelter-unstated](../findings/2026-12-11-orbit-leak-shelter-unstated.md) is an accepted risk and quotes
+  the ruling. Options B and C (equal expected leak for the always-offline, paid for with a 2–28× tail or a 13–108×
+  overcharge of intermittent downtime, and C with new state) are not taken; the cost kept is the consolidation
+  incentive in part 2.
+- No better design exists in this frame. The chain observes a validator outside the core only when it is drawn, about
+  once every C/K epochs, so a rule that charges it the core's expected leak must count one missed draw as about C/K
+  epochs offline: the heavy single-miss charge that B and C pay for. Capping that charge only splits the difference
+  between the shelter and the overcharge.
 - Earlier records, to correct when next touched (no spec action):
   - [rewards-and-issuance](2026-12-10-rewards-and-issuance.md) and
     [core-only-finality](2026-12-10-core-only-finality.md) give the gap as (K/C)². That is the inactivity part over a
@@ -233,7 +238,4 @@ whole day offline (Hegotá) or three days (1M). Neither changes what the leak ac
 
 - How much a 0.015–0.7%/yr expected saving (one leak of 1 to 7 days in ten years), against higher income variance, moves consolidation decisions; and whether
   large operators would split or hold back validators below the cut for it.
-- Whether a rule could charge a validator outside the core the core's expected leak without treating one sampled miss
-  as C/K consecutive ones, for example by charging on the share of its draws it missed during the leak; none was
-  modelled here.
 - The minimal run used one offline share; restoration at other shares rests on the model, which matched it.

@@ -1,7 +1,7 @@
 ---
 kind: finding
 title: An offline validator outside the core loses about 30 to 400 times less than a core validator in a 1- to 14-day leak, and the spec no longer says so
-status: open
+status: accepted-risk
 severity: low
 authors: casparschwa:orbit-3
 task: #22
@@ -84,4 +84,17 @@ against stakers' behaviour.
 
 ## Resolution
 
-Open.
+Accepted risk, by owner ruling (@fradamt, 2026-12-11): "No don't add notes, let's just document it internally. Is
+there any better solution to this? Obviously anything where you get leaked a lot for a single missed vote is
+problematic... Probably fine to leave it, they are not crucial for finality anyway".
+
+- No spec note is added; the shelter stays as specified. These records are where it is documented: this finding and
+  [the leak analysis](../analysis/2026-12-11-leak-core-and-orbit.md).
+- No better design was found. The chain sees a validator outside the core only when it is drawn, about once every C/K
+  epochs. Any rule that charges it the core's expected leak must therefore treat one missed draw as about C/K epochs
+  offline, which is the heavy charge for a single missed vote that the ruling rules out (options 2 and 3 above both
+  do this, as does charging on the share of draws missed, since a leak of days spans only a few draws). Capping that
+  jump only splits the difference: a lower cap is a smaller charge per miss and less of the core's expected leak.
+- The cross-family review ([inactivity-leak-cross-family](../reviews/2026-12-11-inactivity-leak-cross-family.md),
+  OpenAI GPT) agrees with keeping the behaviour and with rejecting both equalization rules; it also asked for the
+  explanation to be restored in the spec, which the ruling declines in favour of these records.
