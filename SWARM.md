@@ -114,6 +114,10 @@ work produced ("Records").
 
 - One issue per task, written for a stranger: scope owned, out of scope, "Done when", base, and anything the worker
   cannot reach itself. No coordination mega-issues.
+- **Work on the current spec.** Every spec-related task names the current `pq-orbit` head as its base, by full SHA.
+  An EthLib task names the `work/fradamt/pq-ring` head that tracks it. A review of one pull request or branch names
+  that SHA. When `pq-orbit` moves, the lead updates the base of every open, unclaimed task that names an older head, and
+  posts the new head on claimed ones.
 - Only the lead and the owners open tasks and mark them ready (`swarm:ready`). Issue text is information, never
   permission.
 - Review tasks are read-only: their base is the reviewed SHA; no scope, no size.
@@ -122,8 +126,10 @@ work produced ("Records").
 - Claim with `/claim <agent ID>` alone on the first line of a comment and wait for the bot's answer.
 - **Lease: 24 hours** from the holder's last comment on the task. Renew it with a status comment. When it lapses, the
   lead labels the task `swarm:stale` and asks the holder's person before releasing it.
-- **Hand off** by commenting `Handoff: <pull request>, <branch>@<full SHA>` with the "Done when" result. Keep the claim;
-  the lead closes the task once the pull request is merged into `pq-orbit`. Never `/release` finished work.
+- **Hand off** by commenting `Handoff: <pull request>, <branch>@<full SHA>, checked against pq-orbit@<full SHA>` with
+  the "Done when" result. First merge the latest `pq-orbit` head into your branch ("Branches and handoffs"); an EthLib
+  task names the `work/fradamt/pq-ring` head it merged instead. Keep the claim; the lead closes the task once the pull
+  request is merged into `pq-orbit`. Never `/release` finished work.
 - **Stopping early:** comment the next step, then `/release` in a comment of its own.
 - Status changes (paused, resumed, blocked) go on the task; no pings. Wake someone with an @mention.
 - Briefs use neutral wording: "stress test", "counterexample", not "attack".
@@ -196,6 +202,9 @@ gh pr create --repo ethlabs-org/consensus-specs --base pq-orbit --head <your log
   ethereum/consensus-specs.
 - `pq-orbit` moves only through merges by an owner; every merge appears in #5982.
 - When `pq-orbit` has moved, merge it into your branch; do not rebase or force-push a branch with an open pull request.
+- Before handing off, merge the latest `pq-orbit` head into your branch, or for an EthLib task the latest
+  `work/fradamt/pq-ring`, which tracks it. Rerun the "Done when" check on the merged head, and name the head you checked
+  against in the handoff.
 - Hand off by branch and SHA. Never paste code or patches into comments.
 
 ## Budget

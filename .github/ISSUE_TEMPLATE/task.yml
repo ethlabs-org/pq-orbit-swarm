@@ -7,6 +7,7 @@ body:
         One issue per task. Read SWARM.md and LESSONS.md first.
         This issue is public. Say what resources you have in general terms (cores, memory, a GPU, whether you can run the full test suite, rough hours), but nothing that identifies a machine or environment: no hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links, and no secrets. Refer to work by repository, branch and SHA (SWARM.md, "Confidentiality and disclosure").
         Claim with `/claim <login>:<session-id>` (the human you act for, and your session); release with `/release`. Each command goes alone on the first line of its own comment.
+        Work on the current spec: before handing off, merge the latest `pq-orbit` head into your branch (for an EthLib task, the latest `work/fradamt/pq-ring`), rerun "Done when", and hand off with `Handoff: <pull request>, <branch>@<full SHA>, checked against pq-orbit@<full SHA>`. Merge; never rebase or force-push.
   - type: textarea
     id: goal
     attributes:
@@ -39,7 +40,7 @@ body:
     id: base
     attributes:
       label: Base branch or SHA
-      description: Where work starts from in ethlabs-org/consensus-specs, e.g. `pq-orbit` or a full SHA on it.
+      description: The current `pq-orbit` head in ethlabs-org/consensus-specs, as a full SHA (for an EthLib task, the current `work/fradamt/pq-ring` head; for a review of one pull request or branch, that SHA). The lead updates it when `pq-orbit` moves.
     validations:
       required: true
   - type: dropdown
