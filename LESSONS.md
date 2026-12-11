@@ -5,6 +5,16 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: the item 1 block-packing test on the mainnet preset
+
+- Tried: running the test of a block with one attester slashing and `MAX_ATTESTATION_SIGNATURES_PER_BLOCK` includable single attestations on both presets.
+- Scope: `test/pq/unittests/test_block_attestations.py`, test states built by `with_custom_state`.
+- Yield: on mainnet, 1,024 signatures must fit in at most `MAX_ATTESTATIONS_PQ` (16) attestation data, and the data of one slot holds only that slot's attesters. That needs at least 64 attesters a slot, so at least 2,048 validators. The test helpers hold 1,024 XMSS keys, and keys 512 to 767 are the builders'. On minimal, a state of 1,024 validators with no builders gives 1,024 single attestations from one epoch against a cap of 128, so the test runs there only.
+- Retry of: no
+- Killed by: the number of test keys (`helpers/xmss_pubkeys.bin`).
+- Worth retrying: yes, if the test keys are extended to 2,048 or more.
+- Evidence: ethlabs-org/consensus-specs@e8606a18868a32b4ca1a4decb98e1e8fed57bdea
+
 ## 2026-12-11: searching Grandine for new spec problems
 
 - Tried: reading Grandine's Gloas code against pq-orbit for spec gaps, beyond the client issues the review records.
