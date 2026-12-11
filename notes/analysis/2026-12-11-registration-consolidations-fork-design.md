@@ -1,6 +1,6 @@
 ---
 kind: analysis
-title: The upgrade's side of consensus-specs#5987 should apply thresholds as caps written only when they change today's behaviour, merge into the target's registration as it stands at the fork, settle every effective balance before the draws and redraw the PTC of F and F+1; settling the EIP-7251 queue at F is a separable option
+title: The upgrade's side of consensus-specs#5987, reconciled across two independent designs, should write thresholds as caps only when they change today's behaviour, raise a threshold below the effective balance, clear stale credential bytes of unregistered validators, merge in one hop without comparing thresholds, cap effective balances before the draws and redraw the PTC of F and F+1
 status: draft
 authors: fradamt:pq-5987
 task: -
@@ -14,7 +14,8 @@ updated: 2026-12-11
 What should the PQ upgrade do with the registrations that consensus-specs#5987 leaves in Heze: key registrations
 carrying a sweep threshold, and consolidations naming a target? And how does that compare with the draft upstream
 fork side, consensus-specs#5989 (head `b9bcbcc1829e2e674492847542f7e61049f62678`), and with an independent design by
-a second model?
+a second model (ethlabs-org/consensus-specs `work/pq-5987-neon-design` at
+`c56575bc1d546c91851f843a3cdf99eb23fca4ff`, on `pq-orbit` `55b1cd6c3`)?
 
 ## Method
 
@@ -30,7 +31,7 @@ a second model?
   - The trial adds no failure to those of `585ec6e07`, whose filter tests are still being fixed.
   - Nine fork tests pass. Each new rule has a test that fails when the rule is removed.
 - The same nine tests were run against #5989: 2 pass, and 7 fail on real differences, listed below.
-- The comparison with the second design uses its working tree, which is not yet committed.
+- The second design was done without reading this one or #5989, and was then compared and reconciled.
 
 ## Result
 
@@ -59,41 +60,78 @@ a second model?
 - It treats queued consolidations like registered merges.
 - It costs one helper of about 20 lines.
 
-**A threshold below the balance is still open.**
+**A threshold below the balance: raise it to the effective balance.**
 
-- Sweeping the excess at F (the prototype) bypasses exit churn and the withdrawability delays. Weak subjectivity is unaffected, because stake above a cap never carries PQ weight.
-- Raising the threshold to the effective balance, as EIP-8148 rules for normal operation, keeps the stake staked and lets the owner withdraw through EIP-7002 with churn. No request after the fork can then lower the cap.
+- This prototype swept the excess at F. Weak subjectivity is unaffected either way, because the swept stake carries no PQ weight.
+- The second design, #5989 and EIP-8148 all raise.
+- The decisive case is the default: a target registered with threshold 0 (2,048) that receives 4,000 ETH would have 1,952 ETH swept by accident.
+- Sweeping would also let registered stake leave faster than unregistered stake, which waits `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY`.
+- Raise to the effective balance rather than the balance, so caps stay whole ETH.
+
+**Stale credential bytes bypass the unregistered delay (found by the second design, confirmed on this prototype).**
+
+- Lowering the floor to 32 makes values in [32, 2,047] in bytes 1–2 live, and deposits never had to keep those bytes zero.
+- On this prototype, an unregistered `0x02` validator with bytes 1–2 = 64 and 2,048 ETH has its effective balance capped at F. It is then partially withdrawable at once, so 1,984 ETH leave despite its withdrawable delay.
+- Fix: clear bytes 1–2 of unregistered `0x02` validators at F, let a registration's threshold decide for registered ones (0 meaning 2,048), and clear the bytes on an EIP-7251 switch after F.
+- No mainnet validator has non-zero bytes 1–11 today (finalized state of 2026-12-11, 2,422,229 records), but a deposit before F could create one.
 
 **Comparison.**
 
-| Topic | This design | #5989 draft | Second design (work in progress) |
+| Topic | This design | #5989 draft | Second design |
 |---|---|---|---|
 | Merge rule | Follow the target | Exact key and threshold | Exact key only |
-| Threshold below balance | Swept at F (open) | Raised to the balance, beyond one increment | Raised to the effective balance |
+| Threshold below balance | Swept at F (now: raise) | Raised to the balance, beyond one increment | Raised to the effective balance |
 | Credentials | Written only when behaviour changes; 2,048 as zero | Every registered validator: `0x01` → `0x02` with 32; `0x02` gets its cap written (2,048, or 2,049 with unswept rewards) | Written only when the reading changes |
 | `0x01` | Switched only above 32 | All registered switched | Never switched |
-| Out-of-range threshold | No change | Heze's maximum, overwriting a deposit-chosen cap | Default |
+| Out-of-range threshold, stale bytes | No change: stale bytes stay live (bypass) | Heze's maximum for registered validators; unregistered ones keep stale bytes | Default 2,048; stale bytes of unregistered validators cleared |
 | Partial withdrawals of a source | Lapse | Lapse | Moved to the target at the same address, else dropped |
-| EIP-7251 queue | Carried; settling at F is an option | Carried | Carried; settling at F is an option |
-| Finality filter | Strict `<` (landed) | Not yet (older base) | `<=` |
+| EIP-7251 queue | Carried; settling at F is an option | Carried | Carried; settling at F is an option, with the source's excess kept until its scheduled withdrawable epoch |
+| Finality filter | Strict `<` (landed) | Not yet (older base) | `<=`; identical re-registration is a no-op |
 | PTC at F, F+1 | Redrawn | Kept: merged sources hold empty seats | Redrawn |
 
-All three agree on one-hop churn-free merges, the cap in bytes 1–2 with the floor at 32, effective balances settled
-before the draws, deposits staying on the source, and carrying the queue by default.
+All three agree on:
+
+- one-hop churn-free merges;
+- the cap in bytes 1–2 with the floor at 32;
+- effective balances set before the draws;
+- deposits staying on the source;
+- carrying the queue by default.
+
+The two independent designs also agree on:
+
+- no threshold comparison at the fork;
+- writing credentials only when the reading changes;
+- never paying a source's partial withdrawal from a target to another address;
+- redrawing the PTC.
+
+**Reconciled design:**
+
+1. Drop unfinalized registrations (strict `<`, as landed).
+2. Apply thresholds only where they change the reading. Raise a threshold below the effective balance to it. Clear stale bytes of unregistered `0x02` validators.
+3. Merge in one hop without comparing thresholds. Follow the target's key if Heze checks that source and target share a withdrawal address, and require the repeated key to match if it does not.
+4. Cap every effective balance before the draws.
+5. Redraw the PTC of F and F+1.
+
+**Still open:**
+
+- following or pinning the target's key;
+- switching a `0x01` validator that asks for more than 32 at F, or leaving that to an EIP-7251 switch after F;
+- a source's partial withdrawals: lapse, or move to a target at the same address;
+- settling the EIP-7251 queue at F, and whether its churn counters then reset.
 
 ## What it means for the spec
 
 - #5989 as drafted would change the credentials of every registered validator at F. That trips the deployed exact-match checks listed in the earlier record, Lido's oracle first. Writing only non-default values avoids it.
 - Heze-side changes that would simplify the fork:
   - a same-address check;
-  - the threshold's unit, range and zero default;
+  - a `0x02`, active target;
   - rejecting a source with pending partial withdrawals;
+  - the threshold's unit, its big-endian-to-little-endian encoding, its range and zero default;
   - an `epoch` on the record, compared field by field (a whole-record `not in` check never matches once the record carries an epoch);
+  - identical re-registrations as no-ops, so a retried transaction near F does not lose finality;
   - no proof of possession when source ≠ target.
 
 ## Open questions
 
-- Whether the fork follows the target or requires an exact match.
-- Whether a threshold below the balance is swept or raised.
-- Whether to settle the EIP-7251 queue at F.
-- The reconciliation with the second design once it is committed.
+- The four choices listed under "Still open".
+- Whether a landing builds on the second design's branch (which has most of the reconciled rules) or on this one, rebased on `pq-orbit` with the landed filter.
