@@ -99,6 +99,8 @@ design:
   so a later change to `PREREGISTRATION_EXPIRY_EPOCHS` affects only newly stored records.
 - **`BeaconState`.** `process_attesting_set_update` writes the epoch after next over the oldest attesting set.
 - **`AttestingSet`.** `orbit_candidate_count` scales the orbit's rewards (`scale_orbit_deltas`).
+  *Changed after 6ebfd376d in [2aef45d3d](https://github.com/ethlabs-org/consensus-specs/commit/2aef45d3df72e8731ab5ae826485d18d6bd78667): the scaling moved to the end of `get_flag_index_deltas`, and
+  `scale_orbit_deltas` is gone.*
 
 ### Helpers
 
@@ -191,6 +193,8 @@ See [core-entry-and-churn](2026-12-10-core-entry-and-churn.md) for the analysis 
   penalty is not scaled: the leak has to drain only the core, whose votes justify, and it does so as in Heze. The
   inactivity score of a validator outside the core moves only in the epochs it is in the orbit, so over a leak it loses
   about (orbit size)² / (candidate count) of what a core validator loses.
+  *Changed after 6ebfd376d in [2aef45d3d](https://github.com/ethlabs-org/consensus-specs/commit/2aef45d3df72e8731ab5ae826485d18d6bd78667): the PQ `process_rewards_and_penalties` is gone, and
+  `get_flag_index_deltas` scales the orbit's flag rewards and penalties at its end, with identical results.*
 - **`get_flag_index_deltas`.** The previous epoch's participating stake is weighed against the total of the previous
   epoch's attesting set, whose members it holds, not against the current epoch's. The orbit is drawn anew each epoch,
   so the current epoch's attesting set can hold less stake than the previous epoch's participants, and a reward share
