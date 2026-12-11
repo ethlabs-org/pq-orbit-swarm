@@ -1,0 +1,1 @@
+40 epochs compared: attesting sets and carry identical; 21 core entries
