@@ -91,7 +91,7 @@ T0 and T1 are one skeleton PR, #134.
 
 **T0, the headline:**
 - A new theorem `Execution.confirmedWalk_end_on_honest_heads_pq` in `FastConfirmationSafety.lean`.
-- Its conclusion is word for word the pre-Gloas theorem's: the stored root is an ancestor of every up-to-date honest head from the following slot through `limit`, or `HonestCollision` or one of the four evidence predicates holds.
+- Its conclusion is the pre-Gloas theorem's with one more alternative: the stored root is an ancestor of every up-to-date honest head from the following slot through `limit`, or `HonestCollision` holds, or one of the four evidence predicates holds, **or `LegacyKeyCollision pre.legacyKeys`**. Before PQ, `early : fork < .pq` proves `NoLegacyKeyCollision pre` (ConfirmedCallStep :1227 and :1258). From PQ nothing does, so the collision becomes an alternative of the conclusion rather than a premise. This is the same shape as the accountability theorems of the key model, and the EthLib maintainers ruled it on 2026-12-11.
 - Its hypotheses are the pre-Gloas theorem's, with these changes:
   - `pq : .pq ≤ fork` replaces `before`;
   - `QuorumDriftWithin` and `JustifiedPinned` are unconditional premises;
@@ -99,7 +99,7 @@ T0 and T1 are one skeleton PR, #134.
   - every PQ-gated hypothesis of T1 is a named premise: `room`, `weights`, `supply`, `ringWindow`, `windowsRead`, `callerWindows`, `voterTotals`, `counts` and `pqFits`.
 - Corollaries `_mainnet` and `_minimal` discharge `RingWindow`, `HeadWeightsFit` and L1 (`windowVoterStakeFits_mainnet`/`_minimal`).
 
-**T1:** the four `early` binders are removed. `pqFits` becomes the hypothesis
+**T1:** the four `early` binders are removed, and the two public theorems (`callInvariant_of_run`, `confirmedRoot_covers`) gain the same `∨ LegacyKeyCollision pre.legacyKeys` alternative. The pre-Gloas headline keeps its statement word for word: before PQ, `early` still discharges the alternative, through a pre-PQ corollary or by eliminating it. `pqFits` becomes the hypothesis
 `.pq ≤ fork → 4 * preset.ATTESTING_SET_LIMIT.toNat * preset.MAX_EFFECTIVE_BALANCE_PQ.toNat < 2 ^ 64`. The
 `QuorumDriftWithin` producer stays on the `fork < .pq` branch. `walk_inputs` takes `ctx.ringWindow`. The pre-Gloas
 headline keeps its statement.
