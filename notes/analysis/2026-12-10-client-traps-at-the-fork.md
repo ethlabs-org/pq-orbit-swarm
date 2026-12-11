@@ -5,7 +5,7 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md
+links: ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md
 updated: 2026-12-11
 ---
 
@@ -265,6 +265,12 @@ key, and the beacon API's `dependent_root`, point at the end of F−2.
 - *Spec.* `test_xmss_named_deposit_then_blocks`. Also: Lodestar's and Nimbus's `pq-devnet-2` keep a
   global index-to-XMSS-key cache, which is wrong when two branches carry different registrations, as
   fork.md accepts.
+- *Re-checked for the current key model* ([`61d4f90e9`](https://github.com/ethlabs-org/consensus-specs/commit/61d4f90e900b4efb9ff7a974cc2b4562dc2caa19)), by reading, not run: the upgrade now
+  writes the XMSS key, or a legacy key derived from the BLS key, into `Validator.pubkey` for every validator, and
+  deposits name new validators by `XMSS_DEPOSIT_PREFIX` followed by the key. So the trap is wider than the runs above
+  showed: a client whose validator pubkey cache assumes 48-byte BLS keys meets a 36-byte XMSS key for every validator
+  from the upgrade on, not only for validators created by XMSS-named deposits. The fix is the same (key the cache by
+  bytes, per fork).
 
 **11. Epoch-F attester duties.** Validator clients fetch F's duties during F−1 and refetch only when
 the dependent root changes, but F's duties depend on the last block of F−1. validator.md tells a
