@@ -2,10 +2,10 @@
 kind: analysis
 title: Why pq-orbit's upgrade function is written as it is, the rationale cut from the spec's notes
 status: final
-authors: fradamt:readability
+authors: fradamt:readability, casparschwa:notes
 task: -
-spec: ethlabs-org/consensus-specs@6ebfd376dc46ac2635ed5bbe867ef0eb83f4199e
-links: ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md
+spec: ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3
+links: ethlabs-org/consensus-specs@d26e203cecbdb36c7430a9c796704e993271130e, ethlabs-org/consensus-specs@a0957e45864dae18799b2e62b34e0b1d1aa95ec4, ethlabs-org/consensus-specs@2d1fdc407237e9737dfcbd4c13a7725b87b65701, ethlabs-org/consensus-specs@c0c327dd19e250d26865a87a21660a200e089773, ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md
 updated: 2026-12-11
 ---
 
@@ -150,6 +150,28 @@ The PTC window is kept, so the votes it assigns to unregistered validators are m
 
 The readability pass moves the attesting-set setup at the end of `upgrade_to_pq` into `initialize_attesting_sets`, and
 builds the proposer lookahead with the plain loop of Fulu's `initialize_proposer_lookahead`. The result is unchanged.
+
+### Implementer notes cut from the spec at 6ece4b7bb
+
+These short notes were restored to `fork.md` for implementers (ethlabs-org/consensus-specs d26e203ce, by casparschwa) and
+then trimmed out again (c0c327dd1), so this record is where they live. Each is explained at length in the section named.
+
+- **The epoch before the upgrade** ("The epoch before the upgrade", "Duties and caches"): it gets an empty attesting
+  set, so its BLS votes count in justification only through its processing before the upgrade; no validator is rewarded
+  for it, and only a slashed validator is penalized, since its participation flags are not counted. No attestation whose
+  target is before the upgrade epoch can be included in a block after the upgrade. Committees and stake totals of the
+  epoch before the upgrade, the upgrade epoch and the next must be computed from the upgraded state.
+- **The PTC window** ("Proposers and the PTC window"): votes the window assigns to unregistered validators are missed in
+  the upgrade epoch and the next.
+- **`0x00` credentials** ("Unregistered validators and builders"): a validator with `0x00` withdrawal credentials has no
+  withdrawal address, so its balance stays locked until a later upgrade adds a quantum-safe way to set one.
+- **A Gloas parent after the upgrade.** The note on `apply_parent_execution_payload` keeps the assumption
+  `HEZE_FORK_EPOCH < PQ_FORK_EPOCH` but no longer says what follows if it fails: the upgrade also assumes the chain has a
+  block after the Heze upgrade, so the bid of a full parent is never a Gloas bid; otherwise a block after the upgrade can
+  build on such a parent only as empty.
+
+The paragraph on registrations taken with no finality check is recorded separately, as an accepted risk:
+[unfinalized-registrations-at-the-upgrade](../findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md).
 
 ## What it means for the spec
 
