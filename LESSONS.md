@@ -5,6 +5,21 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: proving the caller's near-window counts (FCR leaf L4) from the run premises
+
+- Tried: proving `NearWindowCounts` (L4, #161), the caller-side `ShufflingSourcesAdvance`, from the run premises of
+  `confirmedWalk_end_on_honest_heads_pq`.
+- Scope: FC/HistoricalCoverage.lean, FC/WindowReads.lean, FC/ConfirmedCalls.lean, FC/HistoricalAnchor.lean,
+  Totality/RunStep.lean and Checkpoints.lean at ethlabs-org/EthLib@6d2fbc5710e43dc4114d9860b638f7dc56574d92.
+- Yield: L4 is the caller-side twin of L3's reduction (entry below). A later block on the head's chain covers the
+  window; a head behind an epoch start with no later block needs PQ epoch totality from a held head state, which no
+  premise or theorem gives at the pin. No counterexample.
+- Retry of: no (independent of the L3 attempt, same wall).
+- Killed by: the missing PQ epoch totality for held states.
+- Worth retrying: yes; the maintainers' ruling on #160 adds the named premise `HeldHeadEpochTotal`, which L4 now reads,
+  and #168 proves it.
+- Evidence: the blocked status on #161 (comment 7623283332).
+
 ## 2026-12-11: proving the head-weight ceiling (FCR leaf L6) at PQ from the run premises
 
 - Tried: proving `CheckpointHeadWeightCeiling (2 * 10 ^ 17)` (L6, #163) at PQ from the run premises of
