@@ -1,0 +1,7 @@
+offline share | #22 restoration_epochs | this model, leak epochs to justification
+0.34 | 998 | 997
+0.40 | 3105 | 3104
+0.50 | 4818 | 4817
+0.60 | 6067 | 6066
+0.75 | 7750 | 7748
+0.90 | 9846 | 9844
