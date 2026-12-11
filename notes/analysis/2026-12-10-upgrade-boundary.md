@@ -5,7 +5,7 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@abc758c06e7b7675a366f160f42692a5a6a8773c, ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1, ethlabs-org/consensus-specs@8044f561268c099f66e5a1c2068cbc721a00da29, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@c7cd5894fb4e2425e8ba03b079c762d4bd75c883, ethlabs-org/consensus-specs@6f5b4e691eb1df8711cd62ee0f10efb0f7e9d52a, ethlabs-org/consensus-specs@bc3da1f9e931ef46b6aa9d6d42970265a7729ad9, ethlabs-org/consensus-specs@7751f961b0d6f975b4f127587d4bf01c702b80f7, ethlabs-org/consensus-specs@2321d061b33b79074dae93f848fcc5c549933107, ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952, ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8, ethlabs-org/consensus-specs@2e6e65eb5aa8ae3c71b7742009f97cc9873ce426, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-11-upgrade-epoch-fork-choice-weights.md, notes/analysis/2026-12-10-spec-rationale-fork-choice.md, ethlabs-org/consensus-specs@cfc4b08e859146f01dfc890190dbc1acfaab2aef, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef, ethlabs-org/consensus-specs@173a4fe6085a277561f0a2cba794b84e023af577
+links: notes/analysis/2026-12-11-fcr-core-proof-plan.md, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@abc758c06e7b7675a366f160f42692a5a6a8773c, ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1, ethlabs-org/consensus-specs@8044f561268c099f66e5a1c2068cbc721a00da29, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@c7cd5894fb4e2425e8ba03b079c762d4bd75c883, ethlabs-org/consensus-specs@6f5b4e691eb1df8711cd62ee0f10efb0f7e9d52a, ethlabs-org/consensus-specs@bc3da1f9e931ef46b6aa9d6d42970265a7729ad9, ethlabs-org/consensus-specs@7751f961b0d6f975b4f127587d4bf01c702b80f7, ethlabs-org/consensus-specs@2321d061b33b79074dae93f848fcc5c549933107, ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952, ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8, ethlabs-org/consensus-specs@2e6e65eb5aa8ae3c71b7742009f97cc9873ce426, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-11-upgrade-epoch-fork-choice-weights.md, notes/analysis/2026-12-10-spec-rationale-fork-choice.md, ethlabs-org/consensus-specs@cfc4b08e859146f01dfc890190dbc1acfaab2aef, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef, ethlabs-org/consensus-specs@173a4fe6085a277561f0a2cba794b84e023af577
 updated: 2026-12-11
 ---
 
@@ -39,7 +39,7 @@ the spec at 30c8fc45e, on a trial branch, or still open?
 | 2 | Cores of F and F+1 without an entry budget | Top 6,144 at F, ties by F's seed; F+1 keeps F's core | **In spec** ([5c920fa96](https://github.com/ethlabs-org/consensus-specs/commit/5c920fa96b49ebfc7a82ab1d47891960170ab6fc), [a8b0e5ed6](https://github.com/ethlabs-org/consensus-specs/commit/a8b0e5ed63eca81e03eada2e77130bee3a79f6e1)) |
 | 3 | Fork choice while the justified checkpoint J is before F: stale core, phantom and missing votes | Store upgrade and pre-F target rejection in spec; vote weighting rule | **Gap documented in spec (the note was cut at 2aef45d3d, behaviour unchanged); no weighting rule landed.** Three alternatives on trials, plus no rule on checkpoint states upgraded at F; an owner's choice, open ([comparison](2026-12-11-upgrade-epoch-fork-choice-weights.md)). *Since [f7dcb5cba](https://github.com/ethlabs-org/consensus-specs/commit/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef): the store upgrade is gone; checkpoint states before F are read lazily at F (`get_checkpoint_state`), which by reading is the comparison's "no rule" option; no weighting rule; the phantom and missing votes remain* |
 | 4 | Tie-break mismatch at the core's cut while J < F | None in spec | **Documented, open.** *Since f7dcb5cba, gone by reading for J = F−1, the common honest case and the case the trial run covered (not rerun); can remain for J ≤ F−2, since F's seed reads F−2's RANDAO mix, which J's block state holds in final form only when J = F−1* |
-| 5 | Fast confirmation across the upgrade | Do not confirm until J ≥ F | **Prose in spec** ([c7cd5894f](https://github.com/ethlabs-org/consensus-specs/commit/c7cd5894fb4e2425e8ba03b079c762d4bd75c883)); code guard is a trial. *Since f7dcb5cba: pre-F committees are read from Heze states, no longer empty, and the prose is gone; the code guard is still a trial; not rerun* |
+| 5 | Fast confirmation across the upgrade | Do not confirm until J ≥ F | **Prose in spec** ([c7cd5894f](https://github.com/ethlabs-org/consensus-specs/commit/c7cd5894fb4e2425e8ba03b079c762d4bd75c883)); code guard is a trial. *Since f7dcb5cba: pre-F committees are read from Heze states, no longer empty, and the prose is gone; the code guard is still a trial. Run at f7dcb5cba: the known wrong confirmation does not reproduce without a guard (§5); core drift while J < F untested* |
 | 6 | Reorg at F's first slot after an equivocating last F−1 proposer | `get_proposer_head` returns the head at F's first slot | **Not needed at 30c8fc45e**; trial, needed only with the trial's at-F dependent root |
 | 7 | PTC across the upgrade, and PTC equivocation | Window cut to 128 in spec; IGNORE guard and equivocation handling | **Cut in spec; both fixes are trials** |
 | 8 | Seed-keyed committee caches | PQ seed domains for committees and proposers | **Client rule in spec; seed domains are a trial** |
@@ -189,8 +189,22 @@ of F−1's slots from them, no longer empty sets. While J < F, the balance sourc
 weighs, still missing what F−1's blocks after J's block change. The spec no longer tells fast confirmation not to
 confirm across the upgrade: fork.md dropped the sentence at
 [62f2da008](https://github.com/ethlabs-org/consensus-specs/commit/62f2da008dda5f64f905434b38e1e90cde5c5ab5) and f7dcb5cba drops it from the
-`get_slot_committee` note. No guard is in the spec; the trial's code guard below is unchanged. Whether fast confirmation
-is now safe across the upgrade without a guard was not analysed or run at f7dcb5cba.
+`get_slot_committee` note. No guard is in the spec; the trial's code guard below is unchanged.
+
+**Run at f7dcb5cba (minimal preset): the known wrong confirmation does not reproduce without a guard.** The
+construction is the one that gave a real wrong confirmation before: a block of F confirmed while J = F−1, then reorged.
+It was run as first built and for 11 pairs of (H, K), where H is the number of honest core votes in F's first slot and
+K the adversarial core, up to 69% of the core. With H ≤ 2 such a block is confirmed while J = F−1. But the same core
+votes justify (F, B) at the end of F, so J moves to (F, B) and the conflicting chain cannot become head. The FFG
+estimate equals a core-only control in every slot of F. At mainnet the construction needs about 58% of the core to
+reorg the block. Core-only FFG is what closes it: the estimate and justification count the same core. Other
+adversarial strategies were not searched.
+
+**Untested: core drift while J < F.** The justified block's state, advanced to F, can miss registrations, exits,
+consolidations and balance changes made by F−1's blocks after J's block, so the balance source can differ from the
+core the chain uses in F; and consolidations at F move weight between F−1 committee slots. Whether either opens a
+wrong confirmation was not run. It is task T2 of the fast-confirmation plan,
+[fcr-core-proof-plan](2026-12-11-fcr-core-proof-plan.md).
 
 *Superseded at f7dcb5cba; the problem and fix as they stood at 30c8fc45e:*
 
@@ -327,8 +341,11 @@ carried; a top-up for an unregistered, exited validator waits until it is withdr
 - Whether the at-F checkpoint states keep the tie-break mismatch away under turnover too; a run without turnover
   showed it gone for J = F−1. Since f7dcb5cba this is a question about the spec itself, and for J ≤ F−2 the mismatch
   can remain by reading (F's seed comes from a non-final F−2 mix).
-- Whether fast confirmation needs a guard across the upgrade at f7dcb5cba, where pre-F committees are real Heze
-  committees and the balance source is J's state at F.
+- Whether fast confirmation needs a guard across the upgrade at f7dcb5cba. Partly answered by run (§5): the known
+  wrong-confirmation construction does not reproduce without a guard, since core-only FFG justifies (F, B) with the
+  same votes. Open: core drift while J < F (late F−1 registrations, exits, consolidations and balance changes missing
+  from J's state at F, and consolidations at F moving weight between F−1 committee slots), which is T2 of
+  [fcr-core-proof-plan](2026-12-11-fcr-core-proof-plan.md).
 - How much stake can escape slashing through BLS evidence from Heze's last epochs that misses inclusion before F.
 - Whether to take the trials for fast confirmation (code guard), the PTC IGNORE guard, PTC equivocation, seed domains,
   Heze proposers for F and the bid guard; each needs an owner's decision.
