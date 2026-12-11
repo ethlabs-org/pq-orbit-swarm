@@ -1,0 +1,6 @@
+scenario two_thirds_offline: 9000 epochs
+  epoch      6  fin      0  leak 1  core 16 (24736 ETH, online 8192)  carry 2980  churn 518.0  ws 256  [0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15]
+  epoch   5328  fin      0  leak 1  core 12 (14984 ETH, online 8192)  carry 3044  churn 365.5  ws 256  [0 1 2 3 4 5 6 7 12 13 14 15]
+  epoch   6708  fin   6706  leak 0  core 12 (12288 ETH, online 8192)  carry 3368  churn 196.0  ws 256  [0 1 2 3 4 5 6 7 12 13 14 15]
+  epoch   6724  fin   6722  leak 0  core 13 (20456 ETH, online 16384)  carry 728  churn 323.5  ws 256  [0 1 2 3 4 5 6 7 12 13 14 15 17]
+  epoch   6745  fin   6743  leak 0  core 16 (28674 ETH, online 24642)  carry 0  churn 452.0  ws 256  [0 1 2 3 4 5 6 7 12 13 14 15 16 17 19 31]
