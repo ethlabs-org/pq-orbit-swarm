@@ -5,7 +5,7 @@ status: final
 authors: fradamt:readability, casparschwa:notes
 task: -
 spec: ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3
-links: ethlabs-org/consensus-specs@d26e203cecbdb36c7430a9c796704e993271130e, ethlabs-org/consensus-specs@a0957e45864dae18799b2e62b34e0b1d1aa95ec4, ethlabs-org/consensus-specs@2d1fdc407237e9737dfcbd4c13a7725b87b65701, ethlabs-org/consensus-specs@c0c327dd19e250d26865a87a21660a200e089773, ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
+links: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3, ethlabs-org/consensus-specs@d26e203cecbdb36c7430a9c796704e993271130e, ethlabs-org/consensus-specs@a0957e45864dae18799b2e62b34e0b1d1aa95ec4, ethlabs-org/consensus-specs@2d1fdc407237e9737dfcbd4c13a7725b87b65701, ethlabs-org/consensus-specs@c0c327dd19e250d26865a87a21660a200e089773, ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
 updated: 2026-12-11
 ---
 
@@ -146,8 +146,8 @@ it. See [accountable-safety-under-rotation](2026-12-10-accountable-safety-under-
 
 The proposer lookahead is computed again from the upgraded state, as at the Fulu upgrade, with the same seeds. Every
 proposer of the upgrade epoch and the next is therefore a registered validator, in the attesting set or not, and no slot
-goes to an unregistered validator that is exited at the upgrade. The upgrade needs at least one registered validator, as
-every later epoch does.
+goes to an unregistered validator that is exited at the upgrade. The upgrade needs at least one validator whose
+registration is finalized (so stated since [`81116d48b`](https://github.com/ethlabs-org/consensus-specs/commit/81116d48b8ff0fa50ff4d19b22045c64d5df71d3)), as every later epoch needs a candidate.
 
 The PTC window is kept, so the votes it assigns to unregistered validators are missed. Each committee keeps its first
 `PTC_SIZE_PQ` members, which are the members `compute_ptc` selects for the smaller committee. This assumes
@@ -177,8 +177,9 @@ then trimmed out again (c0c327dd1), so this record is where they live. Each is e
   block after the Heze upgrade, so the bid of a full parent is never a Gloas bid; otherwise a block after the upgrade can
   build on such a parent only as empty.
 
-The paragraph on registrations taken with no finality check is recorded separately, as an accepted risk:
-[unfinalized-registrations-at-the-upgrade](../findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md).
+The paragraph on registrations taken with no finality check is not in the spec and is not pending: the upgrade now
+applies only finalized registrations (`remove_unfinalized_registrations`, `pq-orbit` 895561cf3), which resolves the
+finding [unfinalized-registrations-at-the-upgrade](../findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md).
 
 ## What it means for the spec
 

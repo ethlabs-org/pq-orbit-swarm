@@ -7,7 +7,7 @@ model: Anthropic Claude
 subject: ethlabs-org/consensus-specs@7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2 specs/_features/pq/, read from ChainSafe/lodestar@4ccea14c100161b5eed0dda40f2e2a765bdc37f9 (unstable)
 task: #46
 spec: ethlabs-org/consensus-specs@7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2
-links: ChainSafe/lodestar@4ccea14c100161b5eed0dda40f2e2a765bdc37f9, notes/reviews/2026-12-11-lighthouse-client-review.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/findings/2026-12-11-block-attestations-ignore-slashing-signatures.md, notes/findings/2026-12-11-upgrade-cache-rule-omits-ptc-and-totals.md
+links: ethlabs-org/consensus-specs@f66bfa8c918d4c07161b2ca9a254647a3e400092, ChainSafe/lodestar@4ccea14c100161b5eed0dda40f2e2a765bdc37f9, notes/reviews/2026-12-11-lighthouse-client-review.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/findings/2026-12-11-block-attestations-ignore-slashing-signatures.md, notes/findings/2026-12-11-upgrade-cache-rule-omits-ptc-and-totals.md
 updated: 2026-12-11
 ---
 
@@ -399,7 +399,7 @@ reach:
     ([signingRoot.ts L7–13](https://github.com/ChainSafe/lodestar/blob/4ccea14c100161b5eed0dda40f2e2a765bdc37f9/packages/state-transition/src/util/signingRoot.ts#L7-L13); Zig
     [signing_root.zig L9](https://github.com/ChainSafe/lodestar/blob/4ccea14c100161b5eed0dda40f2e2a765bdc37f9/src/state_transition/utils/signing_root.zig#L9)). The spec pads them to 36
     ([spec L1022–1034](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L1022-L1034)) and uses 1,894-byte signatures concatenated per
-    attester ([L238–255](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L238-L255)).
+    attester ([L238–255](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L238-L255)) (Since [`f66bfa8c9`](https://github.com/ethlabs-org/consensus-specs/commit/f66bfa8c918d4c07161b2ca9a254647a3e400092), `XMSSSignatures` is a `ProgressiveList[XMSSSignature]`, one signature per attester in validator-index order, not a byte list; the wire bytes are the same and the hash tree root changes.).
   - Lodestar's SSZ already supports `ProgressiveContainer` and `ProgressiveList` in both stacks, which the
     PQ containers need.
 - **Verification.** One aggregate set per attestation

@@ -5,7 +5,7 @@ status: draft
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
+links: ethlabs-org/consensus-specs@f66bfa8c918d4c07161b2ca9a254647a3e400092, ethlabs-org/consensus-specs@55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495, ethereum/consensus-specs#5982, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
 updated: 2026-12-11
 ---
 
@@ -28,10 +28,9 @@ to, and the line here is removed.
 | Question | Options | Evidence |
 | --- | --- | --- |
 | How fork choice weighs votes of epoch F while the justified checkpoint is before F | Accept the documented gap; target membership at justified balances (latest recommendation, on a trial branch); an upgrade that activates only once an epoch shortly before it is finalized | [upgrade-boundary](2026-12-10-upgrade-boundary.md) §3 |
-| Which upgrade-boundary trials to land | Fast-confirmation code guard; PTC IGNORE guard for votes cut from Heze's window; PTC equivocation handling; attester and proposer seed domains; keeping Heze's proposers for F; ignoring builder bids for F; skipping weighting at the end of F; slashed members staying seated | [upgrade-boundary](2026-12-10-upgrade-boundary.md), [client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md) |
+| Which upgrade-boundary trials to land | PTC IGNORE guard for votes cut from Heze's window; PTC equivocation handling; attester and proposer seed domains; keeping Heze's proposers for F; ignoring builder bids for F; skipping weighting at the end of F; slashed members staying seated | [upgrade-boundary](2026-12-10-upgrade-boundary.md), [client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md) |
 | Whether departed core balance should fund only freed seats, with consolidation weighted 4/3 in the weak subjectivity period | Lowers the stated period by about 0.3 days and makes it a true bound | [accountable-safety-under-rotation](2026-12-10-accountable-safety-under-rotation.md) |
 | Which stake the weak subjectivity period protects when slashed core seats refill outside churn | The spec assumes all stake slashed in the period counts; keeping slashed members seated until exit is the alternative | [accountable-safety-under-rotation](2026-12-10-accountable-safety-under-rotation.md), [core-entry-and-churn](2026-12-10-core-entry-and-churn.md) |
-| A separate slashing limit per block | 128 signatures and 64 slashings within the 1,024 cap, decided in principle and on a trial branch, not in the spec; at one slashing a block, slashing a third of the core by unique-data pairs takes about 7 hours | [networking-and-block-limits](2026-12-10-networking-and-block-limits.md) |
 | `AttestationData` items per block | Keep the inherited 8, raise to 32 for four-slot catch-up blocks, or follow upstream's 16 | [networking-and-block-limits](2026-12-10-networking-and-block-limits.md) |
 | Whether `process_slashings` measures against the core | One line; a third of the core would then be slashed in full | [core-only-finality](2026-12-10-core-only-finality.md) |
 | Deposit front-running after the fork | Keep it an accepted risk under EIP-8205 preregistrations, or adopt an address-match-or-refund rule | [keys-and-registration](2026-12-10-keys-and-registration.md) |
@@ -43,7 +42,8 @@ to, and the line here is removed.
 - The note on `process_attesting_set_update` says caches keyed by the seed stay correct. Two equivocating blocks
   share a seed while one can carry a slashing that changes the set, so the seed half looks false; either correct the
   note or change the seed ([client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md)).
-- The `XMSSSignatures` SSZ limit (about 248 MB) bounds nothing; it could be tightened to the cap
+- The `XMSSSignatures` SSZ limit (131,072 signatures since f66bfa8c9, which made it a progressive list; about 248 MB as
+  bytes before) bounds nothing; it could be tightened to the cap, which no longer changes any root
   ([networking-and-block-limits](2026-12-10-networking-and-block-limits.md)).
 - Missing test vectors at 30c8fc45e: carried Heze votes or totals at the end of F; the core-entry budget reading the
   total after effective-balance updates; a block pushed over the cap by slashing signatures

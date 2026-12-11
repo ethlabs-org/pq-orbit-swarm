@@ -7,7 +7,7 @@ model: Anthropic Claude
 subject: ethlabs-org/consensus-specs@7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2 specs/_features/pq/, read from Consensys/teku@b4f1df09f7911bc7d6181c4ce4cace9209c77b59 (master)
 task: #44
 spec: ethlabs-org/consensus-specs@7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2
-links: Consensys/teku@b4f1df09f7911bc7d6181c4ce4cace9209c77b59, notes/reviews/2026-12-11-lighthouse-client-review.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/findings/2026-12-11-upgrade-cache-guidance-dropped.md
+links: ethlabs-org/consensus-specs@f66bfa8c918d4c07161b2ca9a254647a3e400092, Consensys/teku@b4f1df09f7911bc7d6181c4ce4cace9209c77b59, notes/reviews/2026-12-11-lighthouse-client-review.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/findings/2026-12-11-upgrade-cache-guidance-dropped.md
 updated: 2026-12-11
 ---
 
@@ -394,7 +394,7 @@ change: none.
   pool stores one aggregate per entry
   ([PooledAttestation.java L23–28](https://github.com/Consensys/teku/blob/b4f1df09f7911bc7d6181c4ce4cace9209c77b59/ethereum/statetransition/src/main/java/tech/pegasys/teku/statetransition/attestation/PooledAttestation.java#L23-L28)), and signing roots
   are 32 bytes ([MiscHelpers.java L393–395](https://github.com/Consensys/teku/blob/b4f1df09f7911bc7d6181c4ce4cace9209c77b59/ethereum/spec/src/main/java/tech/pegasys/teku/spec/logic/common/helpers/MiscHelpers.java#L393-L395)). PQ needs
-  a byte list of 1,894-byte signatures, one per attester
+  a byte list of 1,894-byte signatures, one per attester (Since [`f66bfa8c9`](https://github.com/ethlabs-org/consensus-specs/commit/f66bfa8c918d4c07161b2ca9a254647a3e400092), `XMSSSignatures` is a `ProgressiveList[XMSSSignature]`, one signature per attester in validator-index order, not a byte list; the wire bytes are the same and the hash tree root changes.)
   ([spec L557–565](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L557-L565), [L400](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L400)), and a 36-byte signing
   root ([L1022–1034](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L1022-L1035)). This is the largest change.
 - **Trap: block attestations are checked in committee order.** `getIndexedAttestation` builds the

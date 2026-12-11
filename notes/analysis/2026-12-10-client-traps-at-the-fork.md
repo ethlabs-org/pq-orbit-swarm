@@ -5,7 +5,7 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
+links: ethlabs-org/consensus-specs@60cdd0746c5dbd74445d844ad7cb7a36bfa29e7e, ethlabs-org/consensus-specs@55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495, ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
 updated: 2026-12-11
 ---
 
@@ -256,6 +256,12 @@ key, and the beacon API's `dependent_root`, point at the end of F−2.
   with slashings.
 - *Remaining risk.* We found no block vector at 30c8fc45e where slashing signatures push a block over
   the cap. See [networking-and-block-limits](2026-12-10-networking-and-block-limits.md).
+- *Since [`55b1cd6c3`](https://github.com/ethlabs-org/consensus-specs/commit/55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495):* a second count, at most 128 attester-slashing signatures and 64 attester slashings, and
+  `has_valid_signature_counts`, which block processing asserts and `beacon_block` gossip checks; a port's
+  packing needs both budgets, slashings first. Since [`60cdd0746`](https://github.com/ethlabs-org/consensus-specs/commit/60cdd0746c5dbd74445d844ad7cb7a36bfa29e7e) the tests include a block whose slashings carry one
+  signature over the slashing limit, and an `attester_slashing` gossip case one over the limit at the preset's own
+  values (with one at the limit accepted), so an off-by-one check, or a topic that reads the attestation limit
+  instead, fails a test.
 
 **10. XMSS-named validators in pubkey caches.**
 - *Found in* Lodestar (eager decompression) and Nimbus (assert at import and startup), which halt on a

@@ -5,6 +5,121 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: assembling the PQ pin (FCR leaf L8(iv)) from the two-branch term and the sibling laws
+
+- Tried: assembling `JustifiedPinned` at PQ (L8(iv), #181) from the ruled two-branch term and the sibling laws as
+  #190 and #192 state them.
+- Scope: FC/PinJustified.lean, CheckpointConsistency.lean, QuorumReserve.lean, QuorumDrift.lean,
+  HistoricalSigners.lean, CoreWindow.lean, CoreReserves.lean, ReceiverExits.lean and Consensus/AttestingSets.lean at
+  ethlabs-org/EthLib@9a3ae25d461703aa287857b36018a807afa67ae9.
+- Yield: the drift obligation is `Σ_C − Σ_P + 3·(stake_P(V) − stake_C(V ∩ core_C)) + 3·stake_C(prevCore_C \ core_C \ V)
+  ≤ R`. Departure credit refills the entry budget on both branches, so the premises support
+  `6·(o + d·c) + 6·envelope` (147,456 + 21,504·d ETH on mainnet), not the single envelope ruled. Net admissions don't
+  bound displaced members or entrants displaced again. At d = 256 the supported term is 115% of today's 80% margin.
+  Separates as arithmetic; not checked as a run.
+- Retry of: yes, the third attempt at L8 and the first on the split route.
+- Killed by: departure credit on both branches charged against one envelope, and no displacement law.
+- Worth retrying: yes, once the maintainers pick a term or a depth cap and #190 states the total-admitted form with
+  the displacement half.
+- Evidence: the blocked status on #181 (comment 7626843476).
+
+## 2026-12-11: the cross-branch PQ exit envelope (FCR leaf L8(iii)) from the tight exit bound
+
+- Tried: generalising the tight exit-reserve bound's source to the split state and applying it on each branch
+  (L8(iii), #192).
+- Scope: ExitReserveBound.lean, ReceiverExits.lean, CoreReserves.lean, CoreDrift.lean and the departure queue laws at
+  ethlabs-org/EthLib@9a3ae25d461703aa287857b36018a807afa67ae9.
+- Yield: the source is already generic (`Run.exitReserveWithin_le_tight` takes any source a run reaches). But the
+  tight bound keeps a legacy-cohort term, a total cap that must hold on the whole run from Electra (the upgrade carries
+  its old exit queue), and post-booking balance rise: an exiting consolidation target can be booked at 32 ETH and reach
+  2,048 ETH effective. So unslashed departures are not bounded by `3,072·d + 16,384` ETH from the PQ cap alone.
+- Retry of: yes, a deliberate retry of the L8 reduction.
+- Killed by: inherited queue capacity, legacy cohorts and post-booking rise, which no term charges.
+- Worth retrying: yes, once those charges are stated as envelope terms or premises, or allocated to the balance reserve.
+- Evidence: the blocked status on #192 (comment 7626709738).
+
+## 2026-12-11: deriving the PQ pin's membership half (FCR leaf L8) on the ruled route
+
+- Tried: deriving the membership half of the PQ pin (L8, #181) on the ruled route, through `setting_runs_of_call`,
+  the CoreWindow core-chain bounds, the L9 producers and the ExitReserveBound envelope.
+- Scope: FC/PinJustified.lean, QuorumReserve.lean, QuorumDrift.lean, CoreWindow.lean, CoreReserves.lean,
+  ExitReserveBound.lean and ReceiverExits.lean at ethlabs-org/EthLib@d4a2fe3215e0e99a9e7315d7bbdd7f41a1a75ccc.
+- Yield: the cross-branch split exists at PQ. The core term is 73,728 + 10,752·d ETH on mainnet: below the vote
+  margin for realistic cores at d = 4 and d = 256, above it for a 6,144 × 32 ETH core (where the theorem is vacuous).
+  The core-chain laws stop at `c + 4` from one source on one branch, so the pin's depth needs new per-branch laws, and
+  the ruled term charges only the counted branch's admissions. Not checked as a run.
+- Retry of: yes, a deliberate retry of the earlier L8 entry on the restated route.
+- Killed by: missing depth-`d` per-branch core-chain laws and the cross-branch PQ exit envelope.
+- Worth retrying: yes, split into leaves: the per-branch core-chain law, `coreTurnoverNext`, the cross-branch exit
+  envelope, and the restatement with its assembly.
+- Evidence: the blocked status and the usefulness check on #181 (comments 7626007960 and 7625837906).
+
+## 2026-12-11: deriving the justified pin at PQ (FCR leaf L8) from the headline's premises
+
+- Tried: deriving `JustifiedPinned` at PQ (L8, #181) from the headline's premises, through the PQ signer lemma, the
+  CoreDrift turnover bounds, the L9 producers and the ExitReserveBound envelope.
+- Scope: FC/PinJustified.lean, PinDriftBound/*, QuorumReserve.lean, CoreDrift.lean, CoreWindow.lean, CoreReserves.lean,
+  ExitReserveBound.lean and HistoricalSigners.lean at ethlabs-org/EthLib@d4a2fe3215e0e99a9e7315d7bbdd7f41a1a75ccc.
+- Yield: the pin reduces to one PQ drift inequality. Its membership half has bounds, but `pinReserve` has no core term
+  to absorb them: one `update_core` can admit 8,192 + 512 ETH of entrants that no term charges. Its balance half has no
+  PQ law, because `PinDriftBound` is fixed to forks before Glamsterdam. Not checked as a run.
+- Retry of: no
+- Killed by: the statement's reserve, and the missing PQ balance-drift laws.
+- Worth retrying: yes, after the reserve is restated with a core term and a slashed-stake alternative, and once the PQ
+  balance drift is a named premise or proved (L11).
+- Evidence: the blocked status on #181 (comment 7625260039).
+
+## 2026-12-11: deriving the caller's epoch-window read (FCR leaf L2) with only the anchor guard
+
+- Tried: deriving `CallerEpochWindowsRead` (L2, #159) from the headline's premises with only the anchor guard
+  `anchorBlock.slot ≤ first`.
+- Scope: FC/RootViability.lean, FC/WindowReads.lean and FC/EpochWindowCoverage.lean at
+  ethlabs-org/EthLib@6d2fbc5710e43dc4114d9860b638f7dc56574d92 and add5e171a.
+- Yield: the guarded form can fail on a constructed state. When the head's chain has no block in the window's epoch,
+  the window's shuffling sources are held states that no block ran past the epoch's start, and their epoch transition
+  can throw: if every validator was activated by epoch A and has its exit epoch at A + 2, `pqProposerCandidates` is
+  empty and the proposer draw throws `noCandidates`. This is a conditional separator, not a trace from genesis: on
+  minimal an exit started in A takes effect at A + 5 at the earliest, so a reachable trace would book the exits by A − 3.
+  Written out in PQ-FORK; not kernel-checked.
+- Retry of: no
+- Killed by: held states whose epoch transition no block ran.
+- Worth retrying: no in that form. The premise now also takes an `origin` block of the window's epoch below the head,
+  which its only reader supplies, and is proved (EthLib PR #14).
+- Evidence: EthLib PR #14, swarm/pq-ring-fcr-l2@f979fb16a; PQ-FORK "`CallerEpochWindowsRead` is proved for windows
+  that the head's chain reaches".
+
+## 2026-12-11: proving the caller's near-window counts (FCR leaf L4) from the run premises
+
+- Tried: proving `NearWindowCounts` (L4, #161), the caller-side `ShufflingSourcesAdvance`, from the run premises of
+  `confirmedWalk_end_on_honest_heads_pq`.
+- Scope: FC/HistoricalCoverage.lean, FC/WindowReads.lean, FC/ConfirmedCalls.lean, FC/HistoricalAnchor.lean,
+  Totality/RunStep.lean and Checkpoints.lean at ethlabs-org/EthLib@6d2fbc5710e43dc4114d9860b638f7dc56574d92.
+- Yield: L4 is the caller-side twin of L3's reduction (entry below). A later block on the head's chain covers the
+  window; a head behind an epoch start with no later block needs PQ epoch totality from a held head state, which no
+  premise or theorem gives at the pin. No counterexample.
+- Retry of: no (independent of the L3 attempt, same wall).
+- Killed by: the missing PQ epoch totality for held states.
+- Worth retrying: yes; the maintainers' ruling on #160 adds the named premise `HeldHeadEpochTotal`, which L4 now reads,
+  and #168 proves it.
+- Evidence: the blocked status on #161 (comment 7623283332).
+
+## 2026-12-11: proving the head-weight ceiling (FCR leaf L6) at PQ from the run premises
+
+- Tried: proving `CheckpointHeadWeightCeiling (2 * 10 ^ 17)` (L6, #163) at PQ from the run premises of
+  `confirmedWalk_end_on_honest_heads_pq`, through the attesting-set size and the effective-balance cap.
+- Scope: FC/HonestHeads.lean, HeadTotality.lean, ForkChoice/Head.lean, ForkChoice/Handlers.lean and
+  Transition/Block.lean at ethlabs-org/EthLib@6d2fbc5710e43dc4114d9860b638f7dc56574d92.
+- Yield: the active half follows from the core's size and the cap, but `HeadWeightAtMost` also counts every
+  equivocator the store knows. From PQ an attester slashing checks only XMSS signatures against registered keys, so it
+  can add any registered validator, and no premise caps the registry's total stake (24,415 validators at 8,192 ETH
+  exceed the 2·10^17 Gwei cap; only the ether supply, which the model does not bound, rules that out). Not a checked
+  counterexample: a concrete signed run is out of reach.
+- Retry of: no
+- Killed by: the equivocator arm of `HeadWeightAtMost`, which the weak-head test does not read from PQ.
+- Worth retrying: yes, after narrowing `HeadWeightAtMost` from PQ to active validators (then L6 reduces to L7), or
+  under a named supply premise (an owner's go under the PQ-FORK rule).
+- Evidence: the blocked status on #163 (comment 7623276028); file and line references there are at the pin.
+
 ## 2026-12-11: proving the receiver's committee-window read (FCR leaf L3) from the run premises
 
 - Tried: proving `ReceiverCommitteeWindowsRead` (L3, #160) from the run premises of `confirmedWalk_end_on_honest_heads_pq`.
