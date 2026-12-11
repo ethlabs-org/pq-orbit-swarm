@@ -1,8 +1,8 @@
 name: notes
 
 on:
+  # Every pull request, so the check can be required on main.
   pull_request:
-    paths: ["notes/**", "tools/notes.py", ".github/workflows/notes.yml"]
   push:
     branches: [main]
     paths: ["notes/**", "tools/notes.py", ".github/workflows/notes.yml"]
