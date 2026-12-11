@@ -6,7 +6,7 @@ severity: low
 authors: casparschwa:orbit-4
 task: #24
 spec: ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667
-links: notes/analysis/2026-12-11-core-and-orbit-steering.md, notes/analysis/2026-12-10-core-entry-and-churn.md
+links: ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3, ethlabs-org/consensus-specs@79afbba74c057ab4efa3b1ec8e7b51bb80163117, ethlabs-org/consensus-specs@98f9ffe58955f986b6bb7b2b2eb850f7c80068bc, ethlabs-org/consensus-specs@3d396fa7aa211340a13948141768e13859c0d17e, notes/analysis/2026-12-11-core-and-orbit-steering.md, notes/analysis/2026-12-10-core-entry-and-churn.md
 updated: 2026-12-11
 ---
 
@@ -24,17 +24,26 @@ incumbent keeps its seat. Nothing here weakens a bound: a dropped budget only sl
 
 ## Where
 
-`specs/_features/pq/beacon-chain.md` at the SHA above:
+`specs/_features/pq/beacon-chain.md` at `pq-orbit` 6ece4b7bb46878364564bfba8528c0cb104136f3 (this record was first
+written at the `spec` SHA above, where the same logic was split over `get_qualified_core_entrants`,
+`compute_funded_core_entrants` and `update_core`; the rewrite into one function changed no result, see Evidence):
 
-- `get_core_rank` (its note), the tie-break re-drawn each epoch from `get_seed(state, epoch, DOMAIN_ORBIT)`;
-- `get_qualified_core_entrants`: pairs entrants best-first with staying members worst-first and stops at the first
-  entrant that does not outrank its pair, so a tied entrant that loses the hash leaves the list empty;
-- `compute_funded_core_entrants`: sets the carry only when a qualified entrant does not fit (`carried_budget = 0`
-  otherwise);
-- `update_core`: stores that carry in `state.core_entry_balance`;
-- the `BeaconState` note on `core_entry_balance`.
+- `get_core_rank` ([L1456–1477](https://github.com/ethlabs-org/consensus-specs/blob/6ece4b7bb46878364564bfba8528c0cb104136f3/specs/_features/pq/beacon-chain.md#L1456-L1477)) and its note, the tie-break re-drawn each epoch from
+  `get_seed(state, epoch, DOMAIN_ORBIT)`;
+- `compute_core_indices_and_update_churn` ([L1659–1711](https://github.com/ethlabs-org/consensus-specs/blob/6ece4b7bb46878364564bfba8528c0cb104136f3/specs/_features/pq/beacon-chain.md#L1659-L1711)): the target core is the top `CORE_SIZE` by
+  rank of the core and the non-exiting candidates, and its validators outside the core are the entrants. A tied entrant
+  that loses the tie-break is not in the target, so the entrant list is empty, and
+  `state.core_entry_balance = budget if len(admitted) < len(entrants) else Gwei(0)` drops the carried budget although
+  that entrant is waiting;
+- the `BeaconState` note on `core_entry_balance` ([L640–646](https://github.com/ethlabs-org/consensus-specs/blob/6ece4b7bb46878364564bfba8528c0cb104136f3/specs/_features/pq/beacon-chain.md#L640-L646)).
 
 ## Evidence
+
+**Re-checked (2026-12-11).** An independent re-check of the rewritten `update_core` found it equivalent to the old
+one on 420,579 scenarios (same core, same order, same carried budget), and ran this record's own script with the
+published numbers reproduced exactly at `pq-orbit` 3d396fa7aa211340a13948141768e13859c0d17e (before the rewrite),
+79afbba74c057ab4efa3b1ec8e7b51bb80163117 and 98f9ffe58955f986b6bb7b2b2eb850f7c80068bc. At 6ece4b7bb, by reading, the
+function's cut, walk and carry are unchanged; that commit only stores the core in rank order. The finding stands.
 
 Spec runs, mainnet preset, a full core of 6,144 on constructed states, 400 updates of `process_attesting_set_update`
 each, scripts `ties.py` and `ties_model.py` in

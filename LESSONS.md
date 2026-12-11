@@ -5,6 +5,20 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: applying the orbit reward scale on the base reward in one place
+
+- Tried: `get_flag_index_deltas` taking its base reward from `get_attester_base_reward`, so the orbit scale C / K sits on
+  the base reward and the final orbit loop goes.
+- Scope: `get_flag_index_deltas` in specs/_features/pq/beacon-chain.md at
+  ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3.
+- Yield: about 6 lines shorter, rounding changes only; but C / K then sits inside the uint64 product
+  `base_reward * weight * unslashed_participating_increments`, which overflows once candidates fall to 8 ETH or less
+  (16 ETH from about 408M ETH staked), and has only 13× headroom at today's stake.
+- Retry of: no
+- Killed by: overflow arithmetic; owner decision (fradamt) to keep the two-place scaling.
+- Worth retrying: no; dividing by `WEIGHT_DENOMINATOR` first still overflows near 1 ETH and rewrites the Altair formula.
+- Evidence: notes/analysis/2026-12-10-rewards-and-issuance.md
+
 ## 2026-12-11: the item 1 block-packing test on the mainnet preset
 
 - Tried: running the test of a block with one attester slashing and `MAX_ATTESTATION_SIGNATURES_PER_BLOCK` includable single attestations on both presets.

@@ -2,10 +2,10 @@
 kind: analysis
 title: Why each fork-choice function in pq-orbit is written as it is, the rationale cut from the spec's notes
 status: final
-authors: fradamt:readability
+authors: fradamt:readability, casparschwa:notes
 task: -
-spec: ethlabs-org/consensus-specs@6ebfd376dc46ac2635ed5bbe867ef0eb83f4199e
-links: ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-design-overview.md
+spec: ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3
+links: ethlabs-org/consensus-specs@d26e203cecbdb36c7430a9c796704e993271130e, ethlabs-org/consensus-specs@a0957e45864dae18799b2e62b34e0b1d1aa95ec4, ethlabs-org/consensus-specs@2d1fdc407237e9737dfcbd4c13a7725b87b65701, ethlabs-org/consensus-specs@c0c327dd19e250d26865a87a21660a200e089773, ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-design-overview.md
 updated: 2026-12-11
 ---
 
@@ -129,6 +129,31 @@ the core only. Its FFG estimate therefore counts the core only: in `get_current_
 `will_current_target_be_justified` compare it with. The weight of the committees so far, and the adversarial weight in
 them, count the core only, as the support and the total do. The readability pass moves the computation of the core
 participants so far into `get_core_participants_till_now`, unchanged.
+*Changed after 6ebfd376d in [c9f305954](https://github.com/ethlabs-org/consensus-specs/commit/c9f3059545b856758a1883f6882e9af6e468870e): `compute_honest_ffg_support_for_current_target` is phase0's body with
+the total taken from `get_total_core_balance`, so the committee and adversarial weights come from
+`compute_committee_weight_between_slots` and `compute_adversarial_weight`, which count the core only, and
+`get_core_participants_till_now` is gone.*
+
+### Implementer notes cut from the spec at 6ece4b7bb
+
+These short notes were restored to the spec for implementers (ethlabs-org/consensus-specs d26e203ce and a0957e458, by
+casparschwa) and then trimmed out again (c0c327dd1), so this record is where they live. Each is explained at length in
+the section named.
+
+- **While the justified checkpoint is before the upgrade** (Introduction, "The justified core while the justified
+  checkpoint is before the upgrade"): fork choice weighs votes by the core that the justified checkpoint state forms from
+  the registrations up to its own epoch, not up to the upgrade. The two cores can differ in every validator, so votes of
+  validators that join the core only at the upgrade can weigh nothing, and proposer boost alone can decide the head. An
+  upgrade that activates only once an epoch shortly before it is finalized limits the difference to the registrations of
+  those last epochs.
+- **Heze states in the store** (Introduction, "States across the upgrade", and `get_slot_committee`): the store keeps the
+  Heze state of each block from before the upgrade, so a block from before the upgrade, or its payload envelope, that
+  arrives later, as when a node syncs across the upgrade, is still processed by Heze. The attesting set of an epoch is
+  the same in every state that holds it, so the committees read from the head's ancestors are the ones the head state
+  would give.
+
+The spec at 6ece4b7bb keeps the note on `get_forkchoice_store` that a node whose anchor is before the upgrade starts
+from Heze's store, whose payload vote lists have `PTC_SIZE` entries.
 
 ## What it means for the spec
 
