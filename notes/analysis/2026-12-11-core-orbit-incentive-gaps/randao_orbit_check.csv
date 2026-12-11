@@ -1,0 +1,2 @@
+pairs,C,K,entity_validators,mean_seats,expected_seats,sd_of_difference,model_sd_of_difference,share_of_pairs_differing,mean_best_of_two_minus_one,model_best_of_two_minus_one
+300,2048,32,512,7.813,8.000,3.400,3.438,0.903,1.363,1.371

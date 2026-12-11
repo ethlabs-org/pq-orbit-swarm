@@ -1,0 +1,10 @@
+class,behaviour,validators,epochs_counted,mean_draws,expected_draws,income_per_eth_epoch_vs_core_online,per_draw_vs_core_epochs,sd_across_validators,binomial_sd
+core 8192,online,14,2989,0.0,-,1.0000,1.0000,0.0000,0
+core 8192,offline,1,2989,0.0,-,-0.8058,-0.8058,0.0000,0
+core 8192,p90,1,2989,0.0,-,0.8312,0.8312,0.0000,0
+outside 32,online,40,2989,199.6,199.3,1.0016,1.0001,0.0666,0.0684
+outside 32,offline,10,2989,201.1,199.3,-0.8131,-0.8056,0.0541,0.0684
+outside 32,p90,10,2989,200.7,199.3,0.8293,0.8234,0.0768,0.0684
+outside 256,online,40,2989,198.3,199.3,0.9952,1.0002,0.0786,0.0684
+outside 256,offline,10,2989,202.1,199.3,-0.8173,-0.8058,0.0595,0.0684
+outside 256,p90,10,2989,196.0,199.3,0.7925,0.8057,0.0631,0.0684
