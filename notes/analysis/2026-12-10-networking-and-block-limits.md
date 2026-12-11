@@ -5,7 +5,7 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethlabs-org/consensus-specs@55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@5fac263895bd28b68420eeada66c3fb91f806e44, ethlabs-org/consensus-specs@294c2a6abaf858f61a2a3f6ab7d87f2dd74c1258, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs@8e74df4e0d7f069bb8ae4c0bb85d4679b814ab1a, ethlabs-org/consensus-specs@eff8706136a7e0ebebc3be6e9520ce6ab96b5b6e, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-slashing-budget-trial@46043d44526d68d570a92086598a03ae3093e474, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md
+links: ethlabs-org/consensus-specs@f66bfa8c918d4c07161b2ca9a254647a3e400092, ethlabs-org/consensus-specs@55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@5fac263895bd28b68420eeada66c3fb91f806e44, ethlabs-org/consensus-specs@294c2a6abaf858f61a2a3f6ab7d87f2dd74c1258, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs@8e74df4e0d7f069bb8ae4c0bb85d4679b814ab1a, ethlabs-org/consensus-specs@eff8706136a7e0ebebc3be6e9520ce6ab96b5b6e, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-slashing-budget-trial@46043d44526d68d570a92086598a03ae3093e474, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md
 updated: 2026-12-11
 ---
 
@@ -52,7 +52,9 @@ block sizes in the normal and worst case, and whether simulated propagation supp
 | Proposer slashings | 16 per block, inherited; their signatures are outside the cap |
 | `attester_slashing` gossip | REJECT if both attestations together carry more than 128 indices (1,024 before 55b1cd6c3) |
 
-An attestation in a block carries its attesters' signatures concatenated in validator-index order.
+An attestation in a block carries one signature per attester in validator-index order: since [`f66bfa8c9`](https://github.com/ethlabs-org/consensus-specs/commit/f66bfa8c918d4c07161b2ca9a254647a3e400092) `XMSSSignatures`
+is a `ProgressiveList[XMSSSignature]` (before, a byte list of the concatenated signatures). The wire bytes are the same,
+since a list of fixed-size elements serializes as their concatenation; hash tree roots change.
 The proposer builds one `Attestation` per `AttestationData` from the single attestations it received
 (`compute_block_attestations`), re-verifying each in its pre-state.
 
@@ -82,7 +84,9 @@ Blocks add tens of KB for headers, bits, data, the bid, requests and proposer sl
 execution payload travels separately. Because no SSZ type bounds the signature count, a node decodes
 a block up to `MAX_PAYLOAD_SIZE` (10 MiB) before the count is checked
 ([`8e74df4e0`](https://github.com/ethlabs-org/consensus-specs/commit/8e74df4e0d7f069bb8ae4c0bb85d4679b814ab1a)).
-`XMSSSignatures` has an SSZ limit of 2,048 × 64 × 1,894 B, about 248 MB, which bounds nothing useful.
+`XMSSSignatures` has an SSZ limit of `MAX_VALIDATORS_PER_COMMITTEE * MAX_COMMITTEES_PER_SLOT` = 131,072 signatures
+(before f66bfa8c9, 2,048 × 64 × 1,894 B, about 248 MB, as bytes), which bounds nothing useful; the 1,024 cap is
+checked after decoding.
 
 With the copy factors of earlier gossipsub simulations, a node receives the votes 3.5–4.4 times at
 D = 4 and 5.3–9.1 times at D = 8, so 1.8–2.3 MB or 2.8–4.7 MB a slot (inferred). A mainnet node today
@@ -211,8 +215,8 @@ validators (100k–720k) the formula expects 12–90 times the real traffic.
   rule for slow proposers' block size?
 - `AttestationData` per block: keep 8, or raise to 32 (our earlier recommendation for four-slot
   blocks; upstream has 16), which needs a PQ `Attestations` type?
-- Tighten `XMSSSignatures`' SSZ limit to the cap? It changes the hash tree root depth of every
-  attestation's signatures, harmless before launch.
+- Tighten `XMSSSignatures`' SSZ limit to the cap? Since f66bfa8c9 it is a progressive list, whose root does not
+  depend on its limit, so tightening it changes no root; it would only let decoders reject oversized lists earlier.
 - Non-validating nodes (RPC, builders, relays) now receive every vote, 0.52 MB a slot. Acceptable?
 - Gossipsub IDONTWANT was sent only for messages of 16 KiB or more in the simulation; at 2 KB a vote it
   may matter more. One subnet was not simulated on its own.

@@ -7,7 +7,7 @@ model: Anthropic Claude
 subject: ethlabs-org/consensus-specs@7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2 specs/_features/pq/, read from OffchainLabs/prysm@fd284e6f536a1d99f1fdc17119309698b9ad4ab5 (develop)
 task: #43
 spec: ethlabs-org/consensus-specs@7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2
-links: OffchainLabs/prysm@fd284e6f536a1d99f1fdc17119309698b9ad4ab5, notes/reviews/2026-12-11-lighthouse-client-review.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/findings/2026-12-11-upgrade-cache-rule-drops-epoch-before.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md
+links: ethlabs-org/consensus-specs@f66bfa8c918d4c07161b2ca9a254647a3e400092, OffchainLabs/prysm@fd284e6f536a1d99f1fdc17119309698b9ad4ab5, notes/reviews/2026-12-11-lighthouse-client-review.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/findings/2026-12-11-upgrade-cache-rule-drops-epoch-before.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md
 updated: 2026-12-11
 ---
 
@@ -300,7 +300,7 @@ About 30 lines. Spec change: none.
   validator key is 48 bytes
   ([L205–206](https://github.com/OffchainLabs/prysm/blob/fd284e6f536a1d99f1fdc17119309698b9ad4ab5/proto/prysm/v1alpha1/beacon_core_types.proto#L203-L207)). `ComputeSigningRoot` returns
   32 bytes ([signing_root.go L97](https://github.com/OffchainLabs/prysm/blob/fd284e6f536a1d99f1fdc17119309698b9ad4ab5/beacon-chain/core/signing/signing_root.go#L97)). PQ needs 1,894-byte
-  signatures concatenated in a byte list, 36-byte keys and a 36-byte padded signing root
+  signatures concatenated in a byte list (Since [`f66bfa8c9`](https://github.com/ethlabs-org/consensus-specs/commit/f66bfa8c918d4c07161b2ca9a254647a3e400092), `XMSSSignatures` is a `ProgressiveList[XMSSSignature]`, one signature per attester in validator-index order, not a byte list; the wire bytes are the same and the hash tree root changes.), 36-byte keys and a 36-byte padded signing root
   ([spec L227–257](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L222-L257), [L1022–1035](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L1022-L1035)).
   Block signature sets are built one per attestation, over an aggregated public key
   ([blocks/signature.go L196, L202](https://github.com/OffchainLabs/prysm/blob/fd284e6f536a1d99f1fdc17119309698b9ad4ab5/beacon-chain/core/blocks/signature.go#L169-L216)), and become one
