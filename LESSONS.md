@@ -5,6 +5,23 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: deriving the caller's epoch-window read (FCR leaf L2) with only the anchor guard
+
+- Tried: deriving `CallerEpochWindowsRead` (L2, #159) from the headline's premises with only the anchor guard
+  `anchorBlock.slot ≤ first`.
+- Scope: FC/RootViability.lean, FC/WindowReads.lean and FC/EpochWindowCoverage.lean at
+  ethlabs-org/EthLib@6d2fbc5710e43dc4114d9860b638f7dc56574d92 and add5e171a.
+- Yield: the guarded form is false. When the head's chain has no block in the window's epoch, the window's shuffling
+  sources are held states that no block ran past the epoch's start, and their epoch transition can throw: with every
+  active validator exiting two epochs on, `pqProposerCandidates` is empty and the proposer draw throws `noCandidates`.
+  Written out exactly in PQ-FORK; not kernel-checked.
+- Retry of: no
+- Killed by: held states whose epoch transition no block ran.
+- Worth retrying: no in that form. The premise now also takes an `origin` block of the window's epoch below the head,
+  which its only reader supplies, and is proved (EthLib PR #14).
+- Evidence: EthLib PR #14, swarm/pq-ring-fcr-l2@847aaaa62; PQ-FORK "`CallerEpochWindowsRead` is proved for windows
+  that the head's chain reaches".
+
 ## 2026-12-11: proving the caller's near-window counts (FCR leaf L4) from the run premises
 
 - Tried: proving `NearWindowCounts` (L4, #161), the caller-side `ShufflingSourcesAdvance`, from the run premises of
