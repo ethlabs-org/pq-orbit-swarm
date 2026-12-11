@@ -5,6 +5,21 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: the cross-branch PQ exit envelope (FCR leaf L8(iii)) from the tight exit bound
+
+- Tried: generalising the tight exit-reserve bound's source to the split state and applying it on each branch
+  (L8(iii), #192).
+- Scope: ExitReserveBound.lean, ReceiverExits.lean, CoreReserves.lean, CoreDrift.lean and the departure queue laws at
+  ethlabs-org/EthLib@9a3ae25d461703aa287857b36018a807afa67ae9.
+- Yield: the source is already generic (`Run.exitReserveWithin_le_tight` takes any source a run reaches). But the
+  tight bound keeps a legacy-cohort term, a total cap that must hold on the whole run from Electra (the upgrade carries
+  its old exit queue), and post-booking balance rise: an exiting consolidation target can be booked at 32 ETH and reach
+  2,048 ETH effective. So unslashed departures are not bounded by `3,072·d + 16,384` ETH from the PQ cap alone.
+- Retry of: yes, a deliberate retry of the L8 reduction.
+- Killed by: inherited queue capacity, legacy cohorts and post-booking rise, which no term charges.
+- Worth retrying: yes, once those charges are stated as envelope terms or premises, or allocated to the balance reserve.
+- Evidence: the blocked status on #192 (comment 7626709738).
+
 ## 2026-12-11: deriving the PQ pin's membership half (FCR leaf L8) on the ruled route
 
 - Tried: deriving the membership half of the PQ pin (L8, #181) on the ruled route, through `setting_runs_of_call`,
