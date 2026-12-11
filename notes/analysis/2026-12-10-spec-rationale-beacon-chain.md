@@ -72,7 +72,8 @@ design:
 ### Constants and presets
 
 - **`XMSS_RESERVED_LEAVES`.** The reserved leaves hold the proof of possession of an EIP-8483 registration at leaf 0,
-  preregistrations and voluntary exits.
+  preregistrations and voluntary exits. *Changed after 6ebfd376d in [f7f5bf997](https://github.com/ethlabs-org/consensus-specs/commit/f7f5bf9973d8ff7c9474573d3bf4d8e84238cd39):
+  `XMSS_RESERVED_LEAVES` is dropped, as in upstream pq.*
 
 - **Incentivization weights.** Sync committees are removed, so their weight goes to the source and target flags. The
   weights still sum to `WEIGHT_DENOMINATOR`, and the flag weights to `WEIGHT_DENOMINATOR - PROPOSER_WEIGHT`. The
@@ -104,6 +105,9 @@ design:
 - **`xmss_verify`.** No signature at a reserved leaf is accepted. Those leaves sign the messages that system contracts
   verify, such as the proof of possession at leaf 0. These messages are public and often made with tools other than the
   validator client, so a second message signed at one of these leaves would let anyone forge signatures at it.
+  *Changed after 6ebfd376d in [f7f5bf997](https://github.com/ethlabs-org/consensus-specs/commit/f7f5bf9973d8ff7c9474573d3bf4d8e84238cd39): `xmss_verify` accepts a
+  signature at any leaf, as upstream pq does. The validator guide's leaf counter starts a registered key at leaf 1,
+  since leaf 0 signs the proof of possession, and exits and preregistrations are signed at a new leaf.*
 - **`compute_vrf_leaf`.** A leaf commits to its index as well as its secret, so no two leaves of a tree are the same
   even if its secrets repeat. A validator cannot save work by repeating a small subtree instead of computing the whole
   tree.
