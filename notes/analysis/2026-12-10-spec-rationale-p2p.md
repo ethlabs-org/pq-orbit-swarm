@@ -5,7 +5,7 @@ status: final
 authors: fradamt:readability
 task: -
 spec: ethlabs-org/consensus-specs@6ebfd376dc46ac2635ed5bbe867ef0eb83f4199e
-links: ethlabs-org/consensus-specs@a5e2fd1458939e784acf221a68774e9f31e30f55, ethlabs-org/consensus-specs@50017f2835a425a2080924ff00fb93d0acf2b9a9, ethlabs-org/consensus-specs@df8ef5fca44e6b3446f06a1e46a415d23f8e931d, ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-upgrade-boundary.md
+links: ethlabs-org/consensus-specs@476f6dc5068071ce2276b2fed4f8bd48c3e8d226, ethlabs-org/consensus-specs@a5e2fd1458939e784acf221a68774e9f31e30f55, ethlabs-org/consensus-specs@50017f2835a425a2080924ff00fb93d0acf2b9a9, ethlabs-org/consensus-specs@df8ef5fca44e6b3446f06a1e46a415d23f8e931d, ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-upgrade-boundary.md
 updated: 2026-12-11
 ---
 
@@ -44,8 +44,13 @@ no store rewrite, the parent's state is never already at the upgrade's first slo
 unit test covers `get_head_state` before and after the first PQ block becomes head. The same change is merged into
 every trial layer on ethlabs-org/consensus-specs, up to `pq-fast/gloas-min-ring-v3-ptc-equivocation-trial`.
 
-The gossip of payload timeliness committee votes and of attestations across the upgrade is not covered by this change
-and is still with the owners.
+**Payload timeliness committee votes and attestations (since [`476f6dc50`](https://github.com/ethlabs-org/consensus-specs/commit/476f6dc5068071ce2276b2fed4f8bd48c3e8d226), approved by fradamt).**
+`validate_payload_attestation_message_gossip` rejects a vote whose slot is before the upgrade epoch (the inherited
+check compared with the Gloas fork; at the upgrade the clock disparity would otherwise admit the last slot before it)
+and reads the PTC and XMSS keys through `get_head_state`, so a vote in F is checked against the upgraded state while
+the head is still from before the upgrade. `validate_beacon_attestation_gossip` ignores an attestation whose target is
+before the upgrade epoch, so a stray Heze attestation during F never reads a pre-upgrade head state; such
+attestations could not be included after the upgrade anyway.
 
 ### Topics and messages: messages for the upgrade epoch
 
@@ -95,6 +100,4 @@ change.
 
 ## Open questions
 
-- How payload timeliness committee votes and attestations are validated on gossip across the upgrade (which state their
-  committees and keys are read from while the head is from before the upgrade): with the owners.
 - Otherwise, those in [networking-and-block-limits](2026-12-10-networking-and-block-limits.md).
