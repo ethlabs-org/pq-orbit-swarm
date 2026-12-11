@@ -1,12 +1,12 @@
 ---
 kind: analysis
 title: A client that keeps one total diverges from pq-orbit at the fork; the base reward, churn and flag rewards need three different stake totals
-status: draft
+status: final
 authors: casparschwa:two-totals
 task: -
 spec: ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667
 links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@494e5e878a111ec12c83681dd68f6deaf589e7df, ethlabs-org/consensus-specs@bda788d4083c74cf06d86acf4c46eed105f319e9, ethlabs-org/consensus-specs@5c48443ea9f3a719d3affd6e0233569c3c89e5fc, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-rewards-and-issuance.md
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Question
@@ -189,16 +189,34 @@ exercised each of them:
 - In Lighthouse only, accepting the empty committee of F−1 that the upgrade writes. Lighthouse
   otherwise refuses to build it (`InsufficientValidators`); the other five return an empty committee.
 
-The patch sizes give a rough cost:
+### Per client (run)
 
-| Client | Lines added / removed | Files | Of which the side table |
+| Client | Spec commit run | Three-quantity port | Two-total port: first departing slot | Lines added / removed, files | Of which the side table |
+| --- | --- | --- | --- | --- | --- |
+| Lighthouse | `bda788d40`, rerun at `2aef45d3d` | matches through slot 72 | 48 | +171 / −9, 9 | 88 |
+| Lodestar (JS state transition) | `bda788d40`, rerun at `2aef45d3d` | matches through slot 72 | 48 | +135 / −13, 6 | 56 |
+| Teku | `a04235c40` | matches through slot 72 | 48 | +176 / −13, 9 | 90 (13 of them a license header) |
+| Prysm | `a04235c40` | matches through slot 72 | 48 | +168 / −11, 7 | 74 |
+| Nimbus (Heze state) | `a04235c40` | matches through slot 72 | 48 | +147 / −21, 6 | 75 |
+| Grandine | `a04235c40` | matches through slot 72 | 48 | +213 / −29, 11 | 80, plus 24 lines of harness exports and placeholders |
+
+"Matches" means all 40 blocks (73 attestations: proposer reward, balances, both participation lists,
+builder payment weights), all 256 balances at the five epoch ends and the readers on epochs 4 to 9
+equal the spec's, and the replay keeps the spec's root at every block. Every two-total port gives the
+mutant's root at slot 48. The line counts are a rough cost.
+
+None of the ports changed the clients' 2,048 ETH caps. Running the pq test states that hold a
+validator above 2,048 ETH (at `a04235c40`) through the ports:
+
+| Client | Base-reward table | Maximum effective balance for a stored 8,192 ETH cap | Proposer selection threshold |
 | --- | --- | --- | --- |
-| Lighthouse | +171 / −9 | 9 | 88 added |
-| Lodestar | +135 / −13 | 6 | 56 added |
-| Teku | +176 / −13 | 9 | 90 added (13 of them a license header) |
-| Prysm | +168 / −11 | 7 | 74 added |
-| Nimbus | +147 / −21 | 6 | 75 |
-| Grandine | +213 / −29 | 11 | 80, plus 24 lines of harness exports and placeholders |
+| Lighthouse | stops at 2,048 ETH: an 8,192 ETH validator fails with `EffectiveBalanceOutOfBounds` | not measured | not measured |
+| Lodestar | no error on the JS path | not measured | not measured |
+| Teku, Prysm | no table, no error | 2,048 ETH: effective-balance updates cut an 8,192 ETH validator to 2,048 | 2,048 ETH: the epoch's proposers differ from the spec's in all six states |
+| Nimbus, Grandine | no table, no error | 2,048 ETH: `get_max_effective_balance` returns 2,048 on the five states that store 8,192 | 2,048 ETH: 2 to 6 of 8 proposers differ on all ten states; Grandine with the threshold set to 8,192 ETH matches all ten |
+
+Outside these caps, base rewards, rewards and penalties and the readers equal the spec's in Teku,
+Prysm, Nimbus and Grandine on every such state.
 
 The side table holds the attesting sets. It stands in for PQ's `attesting_sets` state field, which no
 client has. A real port reads that field instead, and also has to change the containers, which this
