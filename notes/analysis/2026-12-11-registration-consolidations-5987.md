@@ -75,8 +75,50 @@ What would porting it change in pq-orbit's merge, stored cap, core, upgrade draw
 - Fork changes, about 50 Python lines rewritten, net zero: new `apply_sweep_threshold`, rewritten `get_consolidation_targets`, removed `settle_consolidation_target`, and a loop in `upgrade_to_pq` that holds every effective balance to its maximum.
 - beacon-chain.md: one line, the floor of `get_max_effective_balance` moves from 2,048 to 32.
 
+**Deployed contracts that break when credential bytes 1–2 change.**
+
+At `pq-orbit` `55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495`, the spec writes bytes 1–2 in one place only.
+`settle_consolidation_target` stores 8,192 in a merge target that ends above 2,048 ETH. The target's own withdrawal
+address must have registered the merge, so it happens only when the owner opts in. A deposit-chosen cap is whatever the
+depositor put in its credentials, and the switch request writes only byte 0. With #5987's thresholds, every in-range
+threshold other than the current maximum writes the bytes.
+
+Several deployed contracts compare all 32 bytes against `0x01 ‖ 0¹¹ ‖ addr` or `0x02 ‖ 0¹¹ ‖ addr`, so a validator
+whose bytes 1–2 become non-zero fails them:
+
+| Contract or service | Check | Effect for a changed validator |
+|---|---|---|
+| Lido oracle ([lido_validators.py](https://github.com/lidofinance/lido-oracle/blob/7d772da0c5a05c284490a5e0962ae40b38d768ed/src/web3py/extensions/lido_validators.py#L478-L523)) | Exact match with the vault's `0x01` or `0x02` value | `FrontRunAttackError`: the report stops |
+| Lido oracle, staking vaults ([staking_vaults.py](https://github.com/lidofinance/lido-oracle/blob/7d772da0c5a05c284490a5e0962ae40b38d768ed/src/services/staking_vaults.py#L149-L162)) | Exact match | Silently dropped from the vault's value |
+| Lido ConsolidationGateway ([L203-206](https://github.com/lidofinance/core/blob/7f496389d66dd66cdb1c3bff7a13b092aa724729/contracts/0.8.25/consolidation/ConsolidationGateway.sol#L203-L206)) | Target proven against exact `0x02 ‖ 0¹¹ ‖ vault` | Reverts |
+| Lido TopUpGateway ([CLValidatorVerifier](https://github.com/lidofinance/core/blob/7f496389d66dd66cdb1c3bff7a13b092aa724729/contracts/0.8.25/CLValidatorVerifier.sol#L44-L67)) | Proof with the module's full 32 bytes | Reverts |
+| Lido PredepositGuarantee ([L842-857](https://github.com/lidofinance/core/blob/7f496389d66dd66cdb1c3bff7a13b092aa724729/contracts/0.8.25/vaults/predeposit_guarantee/PredepositGuarantee.sol#L842-L857)) | Version 1 or 2, zero bytes 1–11, vault address | Treated as invalid credentials |
+| Lido CSM and curated verifiers, next version ([Verifier.sol](https://github.com/lidofinance/community-staking-module/blob/dabbc41173d724c892df5c944161bbaf3d4c349c/src/Verifier.sol#L319-L321)) | Exact match | Reverts. The CSM verifier deployed today checks only the address |
+| EigenPod ([L465-470](https://github.com/Layr-Labs/eigenlayer-contracts/blob/29b57bf1010366d840b55213634efe72f66b6358/src/contracts/pods/EigenPod.sol#L465-L470)) | Exact match, once, at verification | A changed validator can never be verified. Verified ones keep working |
+| Origin OETH CompoundingStakingStrategy ([L617-648](https://github.com/OriginProtocol/origin-dollar/blob/bde25becf3b772bb000a2f9366b43cb6135f2497/contracts/contracts/strategies/NativeStaking/CompoundingStakingStrategy.sol#L617-L648)) | Exact `0x02` match | Marked invalid and written off |
+| Rocket Pool megapool manager ([L146-148](https://github.com/rocket-pool/rocketpool/blob/fef41a4f7cf99d7d66313c0ba04deb8ba2dabf88/contracts/contract/megapool/RocketMegapoolManager.sol#L146-L148)) | Exact `0x01` match | Reverts. Megapools are `0x01`, so they cannot be merge targets |
+
+A Lido validator merged at the fork therefore stops Lido's oracle until it is upgraded. The proof-based checks must be
+redeployed for the PQ fork anyway, because PQ's `Validator` adds `vrf_root` and an XMSS key, which moves
+`withdrawal_credentials` and deepens the record's tree. Exact matches outside proofs, such as Lido's oracle, would
+otherwise survive the fork.
+
+Three remedies were weighed:
+
+- A separate `Validator` field for the cap, which keeps the credentials unchanged at about 15 spec lines.
+- Keeping the bytes and coordinating contract upgrades.
+- Dropping the merge's raise to 8,192, which caps merged targets at 2,048 and so defeats the merge.
+
+**Decided (owners, 2026-12-11): the cap stays in credential bytes 1–2.** A separate `Validator` field is rejected.
+Owners that merge or choose a non-default cap must upgrade the contracts that check their credentials first.
+
 ## What it means for the spec
 
+- **The cap stays in credential bytes 1–2 (decided).** Before an owner merges or registers a non-default threshold, every
+  contract that compares its full credentials must accept non-zero bytes 1–2, as in the table above. Upstream, the
+  same applies to EIP-8148, whose fork and deposit path write the default threshold into every `0x02` validator's
+  credentials. Writing only non-default values, with zero meaning the default, keeps unchanged validators
+  byte-identical.
 - **The threshold is the stored cap.** It uses the same bytes 1–2 that EIP-8148 uses, so there is one field, with the floor at `MIN_ACTIVATION_BALANCE`.
   - It replaces the merge's raise to 8,192. The deposit-chosen cap stays, on the same range.
   - Credentials stay byte-identical when the threshold equals today's maximum or is out of range. A `0x01` validator switches to `0x02` only if it asked for more than 32.
