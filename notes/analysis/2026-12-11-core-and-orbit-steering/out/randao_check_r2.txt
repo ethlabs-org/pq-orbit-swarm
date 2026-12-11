@@ -1,0 +1,12 @@
+orbit seats over 64 mixes: spec mean 510.1 var 420.9; model mean 512.0 var 364.3
+PTC seats per slot over 2048 slots: spec mean 7.71 var 5.63; walk model mean 7.73 var 5.83
+  Bin(32, 0.2410) from the spec mean: var 5.85
+  P(seats >= 10): spec 0.2197; walk model 0.2262; Bin 0.2250
+  P(seats >= 13): spec 0.0229; walk model 0.0289; Bin 0.0285
+  P(seats >= 17): spec 0.0000; walk model 0.0003; Bin 0.0004
+  epochs with a slot of >= 10 seats: 1 mix 1.000; best of 2 mixes 1.000 (model 1-(1-p)^2: 1.000)
+  epochs with a slot of >= 13 seats: 1 mix 0.531; best of 2 mixes 0.688 (model 1-(1-p)^2: 0.780)
+  orbit gain, best of 2: spec 11.9 seats; model 10.8
+  epochs with a slot of >= 10 seats: 1 mix 1.000; best of 4 mixes 1.000 (model 1-(1-p)^4: 1.000)
+  epochs with a slot of >= 13 seats: 1 mix 0.531; best of 4 mixes 0.875 (model 1-(1-p)^4: 0.952)
+  orbit gain, best of 4: spec 22.2 seats; model 19.7

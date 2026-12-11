@@ -1,0 +1,71 @@
+{"t": 0, "budget": 261.0, "carry": 261.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 1, "budget": 522.0, "carry": 122.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 2, "budget": 383.0, "carry": 383.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 3, "budget": 644.0, "carry": 244.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 4, "budget": 505.0, "carry": 105.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 5, "budget": 366.0, "carry": 366.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 6, "budget": 627.0, "carry": 227.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 7, "budget": 488.0, "carry": 88.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 8, "budget": 349.0, "carry": 349.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 9, "budget": 610.0, "carry": 210.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 10, "budget": 471.0, "carry": 471.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 11, "budget": 732.0, "carry": 732.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 12, "budget": 993.0, "carry": 993.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 13, "budget": 1254.0, "carry": 1254.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 14, "budget": 1515.0, "carry": 1515.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 15, "budget": 1776.0, "carry": 1776.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 16, "budget": 2037.0, "carry": 2037.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 17, "budget": 2298.0, "carry": 2298.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 18, "budget": 2559.0, "carry": 2559.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 19, "budget": 2820.0, "carry": 2820.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 20, "budget": 3081.0, "carry": 3081.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 21, "budget": 3342.0, "carry": 3342.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 22, "budget": 3603.0, "carry": 3603.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 23, "budget": 3864.0, "carry": 3864.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 24, "budget": 4125.0, "carry": 4125.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 25, "budget": 4386.0, "carry": 4386.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 26, "budget": 4647.0, "carry": 4647.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 27, "budget": 4908.0, "carry": 4908.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 28, "budget": 5169.0, "carry": 5169.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 29, "budget": 5430.0, "carry": 5430.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 30, "budget": 5691.0, "carry": 5691.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 31, "budget": 5952.0, "carry": 5952.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 32, "budget": 6213.0, "carry": 6213.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 33, "budget": 6474.0, "carry": 6474.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 34, "budget": 6735.0, "carry": 6735.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 35, "budget": 6996.0, "carry": 6996.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 36, "budget": 7257.0, "carry": 7257.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 37, "budget": 7518.0, "carry": 7518.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 38, "budget": 7779.0, "carry": 7779.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 39, "budget": 8040.0, "carry": 8040.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 40, "budget": 8301.0, "carry": 109.0, "churn": 261.0, "entered": {"X": 1}, "entered_eth": 8192.0, "left": {"core_bar": 1}}
+{"t": 41, "budget": 370.0, "carry": 370.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 42, "budget": 631.0, "carry": 231.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 43, "budget": 492.0, "carry": 92.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 44, "budget": 353.0, "carry": 353.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 45, "budget": 614.0, "carry": 214.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 46, "budget": 475.0, "carry": 75.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 47, "budget": 336.0, "carry": 336.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 48, "budget": 597.0, "carry": 197.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 49, "budget": 458.0, "carry": 58.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 50, "budget": 319.0, "carry": 319.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 51, "budget": 580.0, "carry": 180.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 52, "budget": 441.0, "carry": 41.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 53, "budget": 302.0, "carry": 302.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 54, "budget": 563.0, "carry": 163.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 55, "budget": 424.0, "carry": 24.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 56, "budget": 285.0, "carry": 285.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 57, "budget": 546.0, "carry": 146.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 58, "budget": 407.0, "carry": 7.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 59, "budget": 268.0, "carry": 268.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 60, "budget": 529.0, "carry": 129.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 61, "budget": 390.0, "carry": 390.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 62, "budget": 651.0, "carry": 251.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 63, "budget": 512.0, "carry": 112.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 64, "budget": 373.0, "carry": 373.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 65, "budget": 634.0, "carry": 234.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 66, "budget": 495.0, "carry": 95.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 67, "budget": 356.0, "carry": 356.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 68, "budget": 617.0, "carry": 217.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"t": 69, "budget": 478.0, "carry": 78.0, "churn": 261.0, "entered": {"queue": 1}, "entered_eth": 400.0, "left": {"core_bar": 1}}
+{"summary": true, "scenario": "block", "churn": 261.0, "queue_entered": 25, "longest_gap_between_queue_entries": 33, "max_queue_entries_in_one_update": 1, "x_entered_at": [40], "staker_301_entered": 0, "core_bar_left": 26, "max_entered_eth_in_one_update": 8192.0}
