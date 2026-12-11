@@ -60,7 +60,57 @@ The [fork design](2026-12-11-registration-consolidations-fork-design.md) propose
 
 **Recommendations.** Check active survivors after filtering and merging. Distinguish stale from cancelled requests in operator tools. Following a changed target as proposed in the fork design relaxes the source's exact authorization, particularly across withdrawal addresses.
 
-**Stake above the cap in the original prototype, not #5989.**
+### First sweep: signed transition checks
+
+For 4,000 ETH merged with an explicit 2,048 request, the draft retains 4,000. Honouring the request exactly releases
+1,952 at the first sweep. Preserving default credential bytes is a separate choice. Neither change is approved.
+
+Run [sweep.py](2026-12-11-registration-consolidations-5987/sweep.py) with the combined draft at
+`05eaf56ecde3e42010e1331a101acd3481f97f50`: `uv sync --frozen --extra test`, then
+`.venv/bin/python -m pysetup.generate_specs --all-forks` and `.venv/bin/python PATH_TO/sweep.py` from that checkout.
+The 21 minimal-preset scenarios ran 102 signed block transitions with state-root and signed envelope verification
+using the test engine. The harness calls Heze admission directly, seeds queues including synthetic due partials,
+processes slots, upgrades the SSZ state and replays blocks. Two cases include the signed last Heze block. These
+checks do not execute pool contracts, establish queue admission histories or estimate mainnet sweep times.
+
+**Draft.** A 2,048 target takes 1,945 plus 7 credited on the source by the last Heze epoch. The 16-deposit limit
+leaves another 7 for the source and 11 for the target pending. An empty parent defers the sweep. After the first
+full-parent sweep, the cursor comes back after the next epoch credits the two pending deposits. A split-address
+control confirms that the later 7 goes to the source address even though the earlier 7 moved with its balance.
+
+| Request, ETH | Stored cap | First target payout | Next target / source payouts | Retained |
+|---|---:|---:|---:|---:|
+| 2,048 | 4,000 | 0 | 11 / 7 | 4,000 |
+| 3,998 | 4,000 | 0 | 11 / 7 | 4,000 |
+| 3,999 | 3,999 | 1 | 11 / 7 | 3,999 |
+| 4,001 | 4,001 | 0 | 10 / 7 | 4,001 |
+
+The strict one-increment comparison makes payouts non-monotone in the request. With a signed last Heze block,
+sync penalties left 3,999.999579822 instead of 4,000. Requesting 2,048 then stored 3,999 and paid 0.999579822.
+Separately, starting at 4,000 with cap 4,001, a late 1.25 top-up left 0.25 above cap unswept. One more Gwei
+triggered the effective-balance update and a 250,000,001 Gwei withdrawal. The sweep requires effective balance equal
+to the cap, not just actual balance above it.
+
+**Alternatives and cost over the draft.** The exact experiment uses 32–8,192 as requested, retaining draft fallback
+and raising for zero or invalid requests. It keeps matching and queue order unchanged.
+
+- At 4,000, exact 32 releases 3,968 without exit churn. Exact 8,192 releases nothing from the target and retains the
+  later 11. For 49 sources plus a target of 2,000 each and an early 7, the draft already releases 91,815. Exact
+  2,048 releases 97,959. The incremental payout is 6,144. The bigger policy change is access to rapid liquidity
+  even below 8,192, at the cost of the same amount of effective stake in these active groups.
+- With both 10 ETH partials due, only the target's pays. Draft: 10 now, 1 and 7 later. Exact 2,048: 10 and 1,942
+  to the same target now, 11 and 7 later. Delay the first visit until deposits settle without partials and exact pays
+  1,963 and 7 together. Count each withdrawal index once. For common ownership the 4,018 total is retained balance
+  plus pending credits plus withdrawals in transit or received. The merge is internal, the payout is not yield, and a
+  pending partial is not an additional asset. For split ownership reconcile the transfer and late credit separately.
+- The four combinations of raising or exact caps and rewriting or preserving canonical defaults isolate credential
+  compatibility. Only exact plus preservation leaves this merged 2,048 target byte-identical. Preservation alone
+  helps unchanged self registrations but cannot encode 4,000 in canonical 0x02 credentials. A full-byte filter
+  can omit the retained balance even when payout routing is correct. Preserving 0x01 at 32 also keeps a later
+  compounding switch valid, whereas converting to 0x02 at 32 rejects that switch. Decide this separately from
+  encoding the unchanged 0x02 default as zero. Neither experiment restores arbitrary nonzero padding.
+
+### Stake above the cap in the original prototype, not #5989
 
 - A target's effective balance stops at its threshold, at most 8,192, and the sweep withdraws the rest in one withdrawal. 100k merged into one validator sends 91.8k ETH out within a sweep cycle, with no exit churn, no withdrawability delay and no `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY`.
 - pq-orbit already does this above 8,192. With thresholds it reaches everything above 32.
