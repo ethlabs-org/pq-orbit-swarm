@@ -1,11 +1,11 @@
 ---
 kind: analysis
-title: Orbit pay scaled by pool over orbit size and weights 15/27/14/8 keep every candidate's expected pay and total issuance on today's curve
+title: Orbit pay scaled by pool over orbit size and weights 15/26/15/8 keep every candidate's expected pay and total issuance on today's curve
 status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3, ethlabs-org/consensus-specs@cf229747eaf8424d2b26a0a2f5a34e2b04272f9e, ethlabs-org/consensus-specs@6a1619b433320f25002455f1b5e4faad15f01ecb, ethlabs-org/consensus-specs@1f4db4e4f0aa980ae7137c941da0de3a8d5aaf4b, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@613c2731b1b628b2378683d36da1854f73db39fd, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
+links: ethlabs-org/consensus-specs@2bd5af7172e96eff235714486e67532d2408b818, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3, ethlabs-org/consensus-specs@cf229747eaf8424d2b26a0a2f5a34e2b04272f9e, ethlabs-org/consensus-specs@6a1619b433320f25002455f1b5e4faad15f01ecb, ethlabs-org/consensus-specs@1f4db4e4f0aa980ae7137c941da0de3a8d5aaf4b, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@613c2731b1b628b2378683d36da1854f73db39fd, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
 updated: 2026-12-11
 ---
 
@@ -40,23 +40,26 @@ inactivity leak charge a validator outside the core?
 
 ### Decision
 
-**Weights: 15 / 27 / 14 / 8 over 64** (source, target, head, proposer;
-[`cf229747e`](https://github.com/ethlabs-org/consensus-specs/commit/cf229747eaf8424d2b26a0a2f5a34e2b04272f9e)).
-Sync committees are removed, so `SYNC_REWARD_WEIGHT` is 0 and its 2 sixty-fourths go to the source and target
-flags. The flags sum to 56 = 64 − 8, so the proposer's inclusion reward keeps its denominator of 448 and earns
-exactly 8/64 of the base rewards it includes, and an epoch in which everyone attests issues the full base reward.
-The missed-source penalty rises from 14 to 15 sixty-fourths (+7.1%) and the missed-target penalty from 26 to 27
-(+3.8%); head carries no penalty, and the inactivity penalty does not use the weights.
+**Weights: 15 / 26 / 15 / 8 over 64** (source, target, head, proposer; [`2bd5af717`](https://github.com/ethlabs-org/consensus-specs/commit/2bd5af7172e96eff235714486e67532d2408b818), re-decided by the owners on
+2026-12-11). Sync committees are removed, so `SYNC_REWARD_WEIGHT` is 0 and its 2 sixty-fourths go one each to the
+source and head flags; target stays at Altair's 26. The flags sum to 56 = 64 − 8, so the proposer's inclusion reward
+keeps its denominator of 448 and earns exactly 8/64 of the base rewards it includes, and an epoch in which everyone
+attests issues the full base reward. The missed-source penalty rises from 14 to 15 sixty-fourths (+7.1%), the
+missed-target penalty stays Altair's 26; head carries no penalty, and the inactivity penalty does not use the weights.
+The earlier choice, 15 / 27 / 14 / 8 ([`cf229747e`](https://github.com/ethlabs-org/consensus-specs/commit/cf229747eaf8424d2b26a0a2f5a34e2b04272f9e),
+2026-12-10), gave the second unit to target instead of head and raised the missed-target penalty to 27.
 
-The freed 2 units spread proportionally over 14 / 26 / 14 / 8 would be 14.45 / 26.84 / 14.45 / 8.26. Target takes
-the first unit by largest remainder; source and head then tie. The owners broke the tie toward source:
+The freed 2 units spread proportionally over 14 / 26 / 14 / 8 would be 14.45 / 26.84 / 14.45 / 8.26. By squared error
+the closest splits give target the first unit by largest remainder and then break a source-head tie, which is how the
+earlier choice was made. The owners re-decided for 15 / 26 / 15 / 8, which keeps Altair's target weight and gives
+source and head the same weight, as Altair does, at a larger squared error:
 
 | Split | Error against proportional | Squared error | Flags sum |
 | --- | --- | ---: | ---: |
-| **15 / 27 / 14 / 8 (chosen)** | +0.55 / +0.16 / −0.45 / −0.26 | 0.60 | 56 |
+| 15 / 27 / 14 / 8 (earlier choice, 2026-12-10) | +0.55 / +0.16 / −0.45 / −0.26 | 0.60 | 56 |
 | 14 / 27 / 15 / 8 | −0.45 / +0.16 / +0.55 / −0.26 | 0.60 | 56 |
 | 14 / 27 / 14 / 9 | −0.45 / +0.16 / −0.45 / +0.74 | 0.98 | 55 |
-| 15 / 26 / 15 / 8 | +0.55 / −0.84 / +0.55 / −0.26 | 1.37 | 56 |
+| **15 / 26 / 15 / 8 (chosen, 2026-12-11)** | +0.55 / −0.84 / +0.55 / −0.26 | 1.37 | 56 |
 | 14 / 28 / 14 / 8 | −0.45 / +1.16 / −0.45 / −0.26 | 1.82 | 56 |
 
 **How each validator is paid.**
@@ -140,7 +143,8 @@ At `pq-orbit` 6ece4b7bb an orbit validator's flag rewards and penalties are mult
 **Rejected: one place.** `get_flag_index_deltas` could take its base reward from `get_attester_base_reward` and drop the
 final loop: about 6 lines shorter, and only rounding changes, by at most about C / K gwei per orbit validator per epoch.
 But the scale would then sit inside the inherited uint64 product `base_reward * weight * unslashed_participating_increments`.
-Worst case: the whole supply staked (about 120M ETH), the orbit validator at 8,192 ETH, `TIMELY_TARGET_WEIGHT` 27,
+Worst case (computed with the target weight of 27 then in force; with 26 every numerator below is 26/27 as large, which
+moves no conclusion): the whole supply staked (about 120M ETH), the orbit validator at 8,192 ETH, `TIMELY_TARGET_WEIGHT` 27,
 `ORBIT_SIZE` 2,048, every other candidate at a minimum balance m, and participating increments capped by the attesting
 set's stake, (`CORE_SIZE` + `ORBIT_SIZE`) × 8,192 ETH:
 
@@ -166,7 +170,8 @@ worst case), but it rewrites the inherited Altair formula and still overflows fo
 | Alternative | What it was good at | What killed it | Could it come back? |
 | --- | --- | --- | --- |
 | Keep Altair's weights and leave the sync share unpaid | No constant changes | Issuance at 61.7/64 of the curve and proposers off 8/64 | No |
-| 14 / 27 / 15 / 8 (tie toward head) | Head carries no penalty, so the missed-source penalty stays 14 | Same squared error; the owners chose source, keeping Altair's source and head symmetry | It is a coin flip; no evidence favours either |
+| 15 / 27 / 14 / 8 (the earlier choice, 2026-12-10) | Smallest squared error against a proportional split, with 14 / 27 / 15 / 8 | Re-decided on 2026-12-11 for 15 / 26 / 15 / 8, which keeps Altair's target weight and penalty and its equal source and head weights | Only by another owner decision |
+| 14 / 27 / 15 / 8 (tie toward head) | Head carries no penalty, so the missed-source penalty stays 14 | Same squared error as the earlier choice; set aside with it | It is a coin flip; no evidence favours either |
 | 14 / 27 / 14 / 9 (spare unit to the proposer) | Simple | Flags sum to 55, so the proposer denominator and full-epoch issuance change | No |
 | Reserve pay: unregistered or unseated validators stay active at 9/10 of an attester's attestation pay, with no attestation duty (the previous design, `pq-fast/gloas-min`) | Missing the deadline cost about a fifth of consensus-layer income, not the stake | Duty-free pay at 9/10 of the 56/64 that attestation flags carry, 78.75% of an attester's consensus-layer income (91.25% for a registered reserve validator, which also proposed), made a risk-free product unless effective balances were frozen and entry closed. The orbit gives the same people full expected pay for real duties. Removed with the reserve on 2026-12-09 ([`d7bf14425`](https://github.com/ethlabs-org/consensus-specs/commit/d7bf14425f2fdc3c8660312a5f0c42647027f1e9)) | See [keys-and-registration](2026-12-10-keys-and-registration.md) |
 | Credit every validator every epoch as if it attested and charge misses per seat (a "credit everyone" rule from the earlier seats designs) | Smooth income; an absent validator still pays for its misses | It belonged to the seats designs, which the core and orbit replaced; scaling the orbit's own flag deltas gives the same expectation with inherited code | No |
@@ -185,7 +190,7 @@ worst case), but it rewrites the inherited Altair formula and still overflows fo
   Nobody is paid for it because the upgrade carries no participation that counts; only slashed validators, slashed in
   Heze or during the fork epoch, take their usual penalty. See [upgrade-boundary](2026-12-10-upgrade-boundary.md).
 - The constants changed, so formal models of the reward arithmetic must be rerun with them. The largest flag
-  numerator grows by 27/26 and stays about 3,400 times below 2^64.
+  numerator is back to about 5.17·10^15 with target at 26, about 3,560 times below 2^64.
 
 ## Open questions
 
