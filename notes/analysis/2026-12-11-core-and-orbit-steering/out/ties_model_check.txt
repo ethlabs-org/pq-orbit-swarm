@@ -1,0 +1,9 @@
+K=1 M=1 B=283 C=260.5: model swaps in 400 epochs 66.2 ± 6.3 (churn pace 368)
+K=1 M=1 B=600 C=265.5: model swaps in 400 epochs 28.3 ± 4.4 (churn pace 177)
+K=1 M=1 B=1000 C=272.0: model swaps in 400 epochs 13.1 ± 3.2 (churn pace 109)
+K=2 M=2 B=283 C=260.5: model swaps in 400 epochs 166.4 ± 6.8 (churn pace 368)
+K=8 M=8 B=283 C=260.5: model swaps in 400 epochs 366.8 ± 0.9 (churn pace 368)
+K=64 M=64 B=283 C=260.5: model swaps in 400 epochs 368.0 ± 0.0 (churn pace 368)
+proposal, K=1 M=1 B=283 C=260.5: model swaps in 400 epochs 133.0 ± 5.6
+proposal, K=1 M=1 B=1000 C=272.0: model swaps in 400 epochs 79.7 ± 2.5
+proposal, K=2 M=2 B=283 C=260.5: model swaps in 400 epochs 325.6 ± 6.1

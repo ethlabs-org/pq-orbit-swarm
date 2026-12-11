@@ -1,0 +1,80 @@
+S = 42.58M ETH, base reward 310 gwei per ETH per epoch, flag penalty 202 gwei per ETH per epoch while slashed
+process_slashings sees its own slashing if the exit epoch is at most 12031 epochs after it
+
+== 1. A third of the core slashed in one epoch: loss over the slashed validator's life
+-- today's credentials: C 12.25M, T 12.34M, third 4.08M ETH; T at processing with seats refilled at the bar 12.13M; exit churn 376 ETH, last exit +10863 epochs, in window 100.0%
+   PQ core          EB  2048: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ core, 32 ETH  EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ orbit         EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0071% + correlation 99.885%
+   PQ outside       EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ bound with T grown at entry and activation churn to 13.56M: correlation 90.21%
+   today's mainnet same 4.08M ETH: correlation 29.5% for the 75.4% exiting in the window, 0 for the rest (last exit +15953); ETH burned by correlation 0.91M
+   Heze            same 4.08M ETH: correlation 31.8% for the 100.0% exiting in the window, 0 for the rest (last exit +3148); ETH burned by correlation 1.30M
+-- today merged: C 21.63M, T 21.70M, third 7.21M ETH; T at processing with seats refilled at the bar 14.71M; exit churn 662 ETH, last exit +10896 epochs, in window 100.0%
+   PQ core          EB  8192: total 99.998% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.890%
+   PQ core, 32 ETH  EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ orbit         EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0066% + correlation 99.886%
+   PQ outside       EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ bound with T grown at entry and activation churn to 16.43M: correlation 99.89%
+   today's mainnet same 7.21M ETH: correlation 52.0% for the 42.7% exiting in the window, 0 for the rest (last exit +28169); ETH burned by correlation 1.60M
+   Heze            same 7.21M ETH: correlation 58.0% for the 100.0% exiting in the window, 0 for the rest (last exit +5555); ETH burned by correlation 4.18M
+-- Hegota forecast: C 33.08M, T 33.14M, third 11.03M ETH; T at processing with seats refilled at the bar 22.69M; exit churn 1011 ETH, last exit +10911 epochs, in window 100.0%
+   PQ core          EB  8192: total 99.998% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.890%
+   PQ core, 32 ETH  EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ orbit         EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0030% + correlation 99.889%
+   PQ outside       EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ bound with T grown at entry and activation churn to 24.78M: correlation 99.89%
+   today's mainnet same 11.03M ETH: correlation 79.6% for the 27.9% exiting in the window, 0 for the rest (last exit +43077); ETH burned by correlation 2.45M
+   Heze            same 11.03M ETH: correlation 88.7% for the 100.0% exiting in the window, 0 for the rest (last exit +8493); ETH burned by correlation 9.78M
+-- plateau: C 39.21M, T 39.30M, third 13.07M ETH; T at processing with seats refilled at the bar 27.86M; exit churn 1199 ETH, last exit +10905 epochs, in window 100.0%
+   PQ core          EB  8192: total 99.998% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.890%
+   PQ core, 32 ETH  EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ orbit         EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0009% + correlation 99.891%
+   PQ outside       EB    32: total 100.000% = initial 0.0244% + flags 0.0833% + orbit extra 0.0000% + correlation 99.892%
+   PQ bound with T grown at entry and activation churn to 30.13M: correlation 99.89%
+   today's mainnet same 13.07M ETH: correlation 94.3% for the 23.5% exiting in the window, 0 for the rest (last exit +51059); ETH burned by correlation 2.90M
+   Heze            same 13.07M ETH: correlation 99.9% for the 100.0% exiting in the window, 0 for the rest (last exit +10066); ETH burned by correlation 13.06M
+-- today's mainnet: a third of all stake (14.19M): correlation 100% for the 21.7% in the window, burned 3.08M ETH; last exit +55447
+-- Heze: a third of all stake (14.19M): correlation 100% for the 100.0% in the window, burned 14.19M ETH; last exit +10931
+
+== 2. ETH burned for conflicting finality (a third of the core, 100% correlation where in the window)
+pre-existing exit queue (days) -> share of the slashed third that keeps its correlation penalty, ETH burned
+   today's credentials  margin 1168 epochs (5.2 days, 0.44M ETH of exits ahead): 0d 100% 4.08M; 5d 100% 4.08M; 10d 90% 3.67M; 20d 69% 2.83M; 30d 49% 1.98M; 53d 1% 0.04M
+                        behind 2.5M ETH of exits (29.5 days at 376 ETH an epoch): 50% keep the penalty, 2.06M ETH escapes it
+   today merged         margin 1135 epochs (5.0 days, 0.75M ETH of exits ahead): 0d 100% 7.21M; 5d 100% 7.21M; 10d 90% 6.47M; 20d 69% 4.98M; 30d 48% 3.49M; 53d 1% 0.06M
+                        behind 2.5M ETH of exits (16.8 days at 662 ETH an epoch): 76% keep the penalty, 1.75M ETH escapes it
+   Hegota forecast      margin 1120 epochs (5.0 days, 1.13M ETH of exits ahead): 0d 100% 11.03M; 5d 100% 11.02M; 10d 90% 9.88M; 20d 69% 7.61M; 30d 48% 5.33M; 53d 1% 0.10M
+                        behind 2.5M ETH of exits (11.0 days at 1011 ETH an epoch): 88% keep the penalty, 1.37M ETH escapes it
+   plateau              margin 1126 epochs (5.0 days, 1.35M ETH of exits ahead): 0d 100% 13.07M; 5d 100% 13.07M; 10d 90% 11.72M; 20d 69% 9.02M; 30d 48% 6.32M; 53d 1% 0.11M
+                        behind 2.5M ETH of exits (9.3 days at 1199 ETH an epoch): 91% keep the penalty, 1.16M ETH escapes it
+   today's mainnet      third of all stake: 0d 22% 3.08M; 5d 20% 2.79M; 10d 18% 2.50M; 20d 14% 1.93M; 30d 10% 1.35M; 53d 0% 0.03M
+   Heze                 third of all stake: 0d 100% 14.19M; 5d 100% 14.16M; 10d 89% 12.70M; 20d 69% 9.77M; 30d 48% 6.85M; 53d 1% 0.13M
+
+== 3. Core entry after a third of the core is slashed
+   today's credentials  budget 4.08M ETH in one update = 43,434 epochs (193 days) of core entry churn (94 ETH); free seats take at most 3.87M, so at least 0.21M is left for queued entrants that outrank members, the rest dropped; a voluntary exit of the same stake frees it over 10,858 epochs
+                        one 2048-ETH core member slashed alone: 0.241% = 4.9 ETH (correlation 1.02 ETH); frees 2048 ETH of budget two epochs later
+   today merged         budget 7.21M ETH in one update = 43,564 epochs (194 days) of core entry churn (165 ETH); free seats take at most 0.22M, so at least 6.99M is left for queued entrants that outrank members, the rest dropped; a voluntary exit of the same stake frees it over 10,891 epochs
+                        one 8192-ETH core member slashed alone: 0.304% = 24.9 ETH (correlation 9.27 ETH); frees 8192 ETH of budget two epochs later
+   Hegota forecast      budget 11.03M ETH in one update = 43,669 epochs (194 days) of core entry churn (252 ETH); free seats take at most 0.58M, so at least 10.45M is left for queued entrants that outrank members, the rest dropped; a voluntary exit of the same stake frees it over 10,906 epochs
+                        one 8192-ETH core member slashed alone: 0.265% = 21.7 ETH (correlation 6.07 ETH); frees 8192 ETH of budget two epochs later
+   plateau              budget 13.07M ETH in one update = 43,639 epochs (194 days) of core entry churn (299 ETH); free seats take at most 1.63M, so at least 11.44M is left for queued entrants that outrank members, the rest dropped; a voluntary exit of the same stake frees it over 10,900 epochs
+                        one 8192-ETH core member slashed alone: 0.253% = 20.8 ETH (correlation 5.12 ETH); frees 8192 ETH of budget two epochs later
+
+== 4. PTC seats held by the slashed third (PTC_SIZE_PQ 32; theft 10, griefing 8, majority 17 seats)
+   expected slots in which the slashed hold at least 8 / 10 / 17 seats: today's spec (at most 63 slots) against keeping them seated until their exit (they leave at exit churn, T unchanged)
+   today's credentials  v = 0.331: per slot P(>=8) 0.879, P(>=10) 0.652, P(>=17) 0.0152; today 55 / 41 / 1.0 slots; seated until exit 98,494 / 50,477 / 440 slots over 48 days
+   today merged         v = 0.332: per slot P(>=8) 0.882, P(>=10) 0.658, P(>=17) 0.0159; today 56 / 41 / 1.0 slots; seated until exit 99,636 / 51,351 / 461 slots over 48 days
+   Hegota forecast      v = 0.333: per slot P(>=8) 0.883, P(>=10) 0.660, P(>=17) 0.0161; today 56 / 42 / 1.0 slots; seated until exit 100,073 / 51,677 / 469 slots over 48 days
+   plateau              v = 0.333: per slot P(>=8) 0.883, P(>=10) 0.659, P(>=17) 0.0160; today 56 / 42 / 1.0 slots; seated until exit 99,918 / 51,563 / 466 slots over 48 days
+
+== 5. Correlated slashing outside the core: the total is the attesting set, not all stake
+   today's credentials  ratio S/T 3.45; full loss from 4.11M ETH slashed (9.7% of S); 1% of S -> 10.4% (mainnet 3.0%); 5% of S -> 51.8% (mainnet 15.0%); 10% of S -> 100.0% (mainnet 30.0%)
+   today merged         ratio S/T 1.96; full loss from 7.23M ETH slashed (17.0% of S); 1% of S -> 5.9% (mainnet 3.0%); 5% of S -> 29.4% (mainnet 15.0%); 10% of S -> 58.9% (mainnet 30.0%)
+   Hegota forecast      ratio S/T 1.28; full loss from 11.05M ETH slashed (25.9% of S); 1% of S -> 3.9% (mainnet 3.0%); 5% of S -> 19.3% (mainnet 15.0%); 10% of S -> 38.5% (mainnet 30.0%)
+   plateau              ratio S/T 1.08; full loss from 13.10M ETH slashed (30.8% of S); 1% of S -> 3.3% (mainnet 3.0%); 5% of S -> 16.3% (mainnet 15.0%); 10% of S -> 32.5% (mainnet 30.0%)
+
+== Options for the total (a third of the core slashed, in window; and 5% of S slashed outside the core)
+   today's credentials  A attesting set: 100.00% / 51.8%;  B all active stake: 29.8% / 15.0%;  C core: 100.00% / 52.1%;  D core slashings on the core, others on S: 100.00% / 15.0%
+   today merged         A attesting set: 100.00% / 29.4%;  B all active stake: 54.2% / 15.0%;  C core: 100.00% / 29.5%;  D core slashings on the core, others on S: 100.00% / 15.0%
+   Hegota forecast      A attesting set: 100.00% / 19.3%;  B all active stake: 86.0% / 15.0%;  C core: 100.00% / 19.3%;  D core slashings on the core, others on S: 100.00% / 15.0%
+   plateau              A attesting set: 100.00% / 16.3%;  B all active stake: 100.0% / 15.0%;  C core: 100.00% / 16.3%;  D core slashings on the core, others on S: 100.00% / 15.0%
