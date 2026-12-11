@@ -27,6 +27,7 @@ COMMON = ["kind", "title", "status", "authors", "task", "spec", "links", "update
 NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 SPEC = re.compile(r"^ethlabs-org/consensus-specs@[0-9a-f]{40}$")
 TASK = re.compile(r"^(#\d+|-)$")
+BINARY = {".gz", ".png", ".jpg", ".jpeg", ".pdf", ".zip", ".bin"}
 LOCAL = re.compile(r"(/home/|/Users/|/srv/|/tmp/|C:\\|ampcode\.com/threads|\bT-[0-9a-f]{8}-)")
 
 
@@ -115,6 +116,9 @@ def main():
         for path in sorted((NOTES / folder).glob("*")):
             if path.is_file() and path.suffix != ".md" and path.name != ".gitkeep":
                 errors.append(f"{path.relative_to(ROOT)}: supporting files go in a folder named after the record")
+        for path in sorted((NOTES / folder).glob("*/**/*")):
+            if path.is_file() and path.suffix not in BINARY and LOCAL.search(path.read_text(errors="ignore")):
+                errors.append(f"{path.relative_to(ROOT)}: contains a local path or an internal thread link (SWARM.md, \"Confidentiality and disclosure\")")
     if not INDEX.exists() or INDEX.read_text() != index_text():
         errors.append("notes/INDEX.md is not current: run `python3 tools/notes.py index` and commit it")
     for e in errors:
