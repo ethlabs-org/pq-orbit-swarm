@@ -5,7 +5,7 @@ status: draft
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667
-links: ethlabs-org/consensus-specs@cfc4b08e859146f01dfc890190dbc1acfaab2aef, ethlabs-org/consensus-specs@feb67d73065c47ef63f6718e8b54e6ab805242cd, ethlabs-org/consensus-specs@46043d44526d68d570a92086598a03ae3093e474, ethlabs-org/consensus-specs@1b7b241f2718f24b63907a3e0e8370485b90f949, ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8, ethlabs-org/consensus-specs@7093c2e70d34414e3bb8593d55a994d2f71ab23b, ethlabs-org/consensus-specs@102fbb5f47baadd842f80004f0ca2d5fecbcb29e, ethlabs-org/consensus-specs@26eddeda722c9e96bdbc414b478e0968f366b7cf, ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952, ethlabs-org/consensus-specs@2321d061b33b79074dae93f848fcc5c549933107, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-spec-rationale-fork-choice.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-nakamoto-coefficient.md
+links: ethlabs-org/consensus-specs@cfc4b08e859146f01dfc890190dbc1acfaab2aef, ethlabs-org/consensus-specs@feb67d73065c47ef63f6718e8b54e6ab805242cd, ethlabs-org/consensus-specs@46043d44526d68d570a92086598a03ae3093e474, ethlabs-org/consensus-specs@1b7b241f2718f24b63907a3e0e8370485b90f949, ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8, ethlabs-org/consensus-specs@7093c2e70d34414e3bb8593d55a994d2f71ab23b, ethlabs-org/consensus-specs@102fbb5f47baadd842f80004f0ca2d5fecbcb29e, ethlabs-org/consensus-specs@26eddeda722c9e96bdbc414b478e0968f366b7cf, ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952, ethlabs-org/consensus-specs@2321d061b33b79074dae93f848fcc5c549933107, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-spec-rationale-fork-choice.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef, ethlabs-org/consensus-specs@173a4fe6085a277561f0a2cba794b84e023af577
 updated: 2026-12-11
 ---
 
@@ -22,6 +22,27 @@ votes with a core read from J's state, which misses whatever F−1's blocks afte
 
 This record goes deeper than [upgrade-boundary](2026-12-10-upgrade-boundary.md) §3. **Which rule, if any, is an
 owner's choice (fradamt), and it is still open.** Nothing below is decided.
+
+**Update: the spec at f7dcb5cba (read, not rerun).**
+[f7dcb5cba](https://github.com/ethlabs-org/consensus-specs/commit/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef) removes the
+store upgrade described under "What the spec does at 2aef45d3d" below. Blocks from before F keep their Heze states,
+and a new `get_checkpoint_state` reads a checkpoint before F as `(F, root)`: its block's state processed across the
+upgrade to F's first slot, cached under that key. B's at-F upgrade
+([173a4fe60](https://github.com/ethlabs-org/consensus-specs/commit/173a4fe6085a277561f0a2cba794b84e023af577), a
+cherry-pick of feb67d730) gives a checkpoint before F the same state, its block's Heze state processed to F and
+upgraded there, stored under the checkpoint's own key. So for the weights, by reading, the spec now is option B: J's
+core formed as the upgrade forms it from J's block state, ties by F's seed as that state computes it, J's balances, pre-F latest messages kept,
+boost and reorg thresholds from J's core, and no weighting rule. Two differences from B's trees remain, both outside
+the weighting functions: B's trial still upgrades block states, so committees of F−1 slots read from block states
+(PQ's `is_head_weak` for an F−1 head, fast confirmation's `get_slot_committee`) were empty on B and are Heze's at
+f7dcb5cba; and 173a4fe60 also moves F's shuffling dependent root to the last block before F
+(`compute_shuffling_lookahead_start_slot`), which f7dcb5cba does not, so the proposer boost of F's first block can
+differ (upgrade-boundary §6). The runs below were made on B's trees and were not rerun at f7dcb5cba; cells that
+involve equivocations in F−1 slots or F's first proposer's boost may differ. Ties at the cut: F's seed reads the RANDAO mix of F−2,
+which J's block state holds in final form only when J = F−1, so B's (and now the spec's) removal of the tie-break
+mismatch holds by reading for J = F−1, the common honest case and the case the tie run covered, and the mismatch can
+remain for J ≤ F−2; this applies to B's trees as well. This record's status and the owners'
+choice between B, a rule on top of it, or a finalized-epoch activation are unchanged.
 
 ## Method
 
@@ -84,6 +105,9 @@ forecast populations with merges at 4,096 and 8,192. This is a model, not a pysp
 
 ### What the spec does at 2aef45d3d
 
+*Superseded at f7dcb5cba for the store upgrade and checkpoint states (see the update under Question); the weights
+below then read J's state at F, as B does. Kept as it stood at 2aef45d3d:*
+
 - **Store upgrade.** From F's first slot, `on_tick_per_slot` upgrades every Heze state in the store
   ([fork-choice.md:68-70](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/fork-choice.md#L68-L70),
   [`upgrade_store_states`](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/fork-choice.md#L340-L364)).
@@ -121,7 +145,8 @@ forecast populations with merges at 4,096 and 8,192. This is a model, not a pysp
 | E′ | as E | J's | as E | J's core |
 
 **How they differ.** A and B differ only in how J's state is upgraded. In a run with 140 candidates tied for 100
-seats, J's core under B equalled the chain's core, so B removes the tie-break mismatch that A has (described in
+seats, J's core under B equalled the chain's core, so B removes the tie-break mismatch that A has (for J = F−1 only;
+see the update under Question) (described in
 upgrade-boundary §4). Every weighting trial C to E′ sits on top of B.
 
 **Code.** On the trial branches the rules are:
@@ -293,7 +318,8 @@ stake gone for `get_proposer_head` and 60% for boost, each ±5 points. C and E h
   more of the core's stake in F−1. These are recommendations, not decisions.
 - **The analysis has moved since upgrade-boundary §3.** That section names E as the latest recommendation. The
   comparison with B came after it, and it changes that recommendation, not the facts in §3.
-- **B removes A's tie-break mismatch** (upgrade-boundary §4) by run. All of C to E′ inherit that from B.
+- **B removes A's tie-break mismatch** (upgrade-boundary §4) by run, for J = F−1; for J ≤ F−2 it can remain, since
+  F's seed then comes from a non-final F−2 mix (update under Question). All of C to E′ inherit that from B.
 - **If A stays, the spec no longer tells implementers about the gap,** since cfc4b08e8 cut the note. Restoring one
   sentence pointing to the stale justified core may be worth it.
 
