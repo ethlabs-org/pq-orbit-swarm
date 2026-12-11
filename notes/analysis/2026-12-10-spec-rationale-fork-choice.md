@@ -129,6 +129,10 @@ the core only. Its FFG estimate therefore counts the core only: in `get_current_
 `will_current_target_be_justified` compare it with. The weight of the committees so far, and the adversarial weight in
 them, count the core only, as the support and the total do. The readability pass moves the computation of the core
 participants so far into `get_core_participants_till_now`, unchanged.
+*Changed after 6ebfd376d in [c9f305954](https://github.com/ethlabs-org/consensus-specs/commit/c9f3059545b856758a1883f6882e9af6e468870e): `compute_honest_ffg_support_for_current_target` is phase0's body with
+the total taken from `get_total_core_balance`, so the committee and adversarial weights come from
+`compute_committee_weight_between_slots` and `compute_adversarial_weight`, which count the core only, and
+`get_core_participants_till_now` is gone.*
 
 ## What it means for the spec
 
