@@ -80,8 +80,9 @@ key, and the beacon API's `dependent_root`, point at the end of F−2.
   nearly all attestations from Heze's committees, many from validators outside the attesting set.
   Prysm and Grandine stayed wrong after F's first block; Prysm also rejected F's second block, and
   Nimbus rejected F's first block (its cached shuffling gave a total of 8,192 ETH instead of 5,120,
-  so its state root differed). A restarted Lodestar node rebuilt its cache and agreed with the spec,
-  so restarted and long-running Lodestar nodes would split.
+  so its state root differed). A Lodestar node restarted during F−1 served the same Heze committees:
+  a restarted Lodestar starts from the last finalized state it archived, which is before F, and
+  range-syncs through F−1 like a running node. The restarts that do split Lodestar nodes are in trap 5.
 - *Spec.* fork.md: the committees of F−1, F and F+1 "change at the upgrade, after their seeds are
   fixed, so duties, committees and committee caches for them must be computed from the upgraded
   state". validator.md: a client drops every shuffling, committee and proposer lookahead it computed
@@ -143,6 +144,64 @@ key, and the beacon API's `dependent_root`, point at the end of F−2.
 - *Spec.* The upgrade writes an empty attesting set for F−1; Heze's F−1 votes count only in Heze's
   own processing of F−1. fork.md: at the end of F no validator is rewarded for F−1. The participation
   lists are carried, not zeroed.
+- *Lodestar (run): one cached total, read first by block rewards.* Lodestar's epoch cache holds one
+  total active balance, set in `afterProcessEpoch` at the end of each epoch, and derives the base reward
+  per increment and the sync rewards from it
+  ([`epochCache.ts` L697–716](https://github.com/ChainSafe/lodestar/blob/edba9f746c83bb6612595b38602893f66fcfec3c/packages/state-transition/src/cache/epochCache.ts#L697-L716)).
+  Unported, the cache for F is set at the end of F−1 from Heze's active set (S) and kept by the upgrade;
+  a node that builds its state for F from bytes inside F builds a fresh cache from the upgraded records
+  (T). We ran real `lodestar dev` nodes peered on one chain (minimal preset, 64 validators, mock EL,
+  4 s slots, F = 4, validators 32–63 exited at F, so S = 2,048 ETH and T = 1,024 ETH), on the JS and
+  native state transitions, with trap 1's fix applied so that only the total differed. Every Lodestar
+  result below held on both paths.
+  - *A restart during F does not split.* Lodestar starts from the last finalized state it archived at
+    shutdown
+    ([`initBeaconState.ts` L64–83](https://github.com/ChainSafe/lodestar/blob/edba9f746c83bb6612595b38602893f66fcfec3c/packages/cli/src/cmds/beacon/initBeaconState.ts#L64-L83),
+    [`archiveStore.ts` L184–186](https://github.com/ChainSafe/lodestar/blob/edba9f746c83bb6612595b38602893f66fcfec3c/packages/beacon-node/src/chain/archiveStore/archiveStore.ts#L184-L186)),
+    at best F−2 during F, crosses F−1's end again and carries S like the running node. Restarts in
+    F−1 and in F, a sync from genesis and a checkpoint sync during F all held every block of the
+    running node.
+  - *A node whose state for F is built inside F rejects the running node's next block.* Three starts
+    do this: a restart from the database once the finalized checkpoint is F (from F+2 on; one epoch
+    with finality on time), a checkpoint sync from that checkpoint, and a start from an unfinalized
+    state in F (`--unsafeCheckpointState`). Each rejected the next block with
+    `BLOCK_ERROR_INVALID_STATE_ROOT` (slot 33 after an anchor at slot 32, slot 35 after an anchor at
+    34), stayed at its anchor reporting it was syncing, and its validators went silent; no block was
+    ever built on its side. Replaying each of the six rejected blocks from the node's own pre-state
+    with only the total and the rewards derived from it set from S gives the block's `state_root`
+    exactly, and only `balances` differ: 30 or 31 entries, each sync-committee position by 3,275 gwei
+    and the proposer by 0.00027 ETH. The end of F would split the same nodes at the first block after
+    it (one of three queued top-ups applied instead of three), but block rewards stop them first.
+  - *An unported node that crosses F−1's end splits from ported nodes in both directions.* With
+    unported nodes and ported ones (cache rebuilt after the upgrade) on one chain, ported nodes
+    rejected an unported proposer's F slot-32 block, and unported nodes rejected a ported proposer's,
+    both with `INVALID_STATE_ROOT`; the rejecting node stayed at slot 31. A restart does not rescue
+    the unported node: it never finalized F, so it starts again from F−2 and rejects slot 32 again.
+    An unported node checkpoint-synced from F never runs the transition from F−1 and agreed with the
+    ported nodes (they accepted all 12 of its blocks). In the replay, T's values give the ported root
+    and S's the unported one; slot 32 also needs `baseRewardPerIncrementPrevEpoch`, which prices
+    F−1's last attestations
+    ([`processAttestationsAltair.ts` L147](https://github.com/ChainSafe/lodestar/blob/edba9f746c83bb6612595b38602893f66fcfec3c/packages/state-transition/src/block/processAttestationsAltair.ts#L147)).
+  - *A correct Lodestar port needs two totals.* On pq-orbit the base reward per increment reads all
+    active stake
+    ([`get_base_reward_per_increment`](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/beacon-chain.md#L1672-L1687),
+    [`get_total_active_stake`](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/beacon-chain.md#L1404-L1423)),
+    which is S, while churn and every other reader of `get_total_active_balance` read the attesting
+    set
+    ([`get_active_validator_indices`](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/beacon-chain.md#L1349-L1364)),
+    which is T, and `process_sync_aggregate` is removed
+    ([`process_block`](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/beacon-chain.md#L2228-L2243)).
+    The Heze stand-in cannot express this, since there every active validator outside the attesting
+    set is exited. We replayed a spec-built chain (64 validators, an attesting set of 32, so the same S
+    and T) on the pyspec at an earlier pq-orbit commit,
+    [`5c48443ea`](https://github.com/ethlabs-org/consensus-specs/commit/5c48443ea9f3a719d3affd6e0233569c3c89e5fc),
+    with Lodestar's values put into the spec. The carried values (S everywhere) match every block of
+    F and diverge at slot 40, the first block after the end of F, on deposit churn. The fresh values
+    (T everywhere, the base reward derived from it) diverge at slot 33, the first block with
+    attestations, on the proposer's reward alone. So on a PQ chain, by inference, a Lodestar that
+    rebuilds its one total after the upgrade, or a node anchored in F, would split from the spec one
+    block into F, and an unported one at the end of F. We found no test at 2aef45d3d that names
+    `get_total_active_stake` or checks a block reward when the two totals differ.
 - *Remaining risk.* We found no emitted vector at 30c8fc45e that targets this.
   `test_fork_epoch_before_not_rewarded_for_attesting` asserts it in Python but emits only the upgrade.
   Transition vectors for the end-of-F readers of the total (ejections, slashings, deposits, builder
@@ -239,7 +298,7 @@ Estimates are inferences by one reader per client, for one engineer who knows th
 | Lighthouse | none | Spec-exact leanXMSS wrapper, VRF RANDAO, EIP-8205, 0x09 exits, XMSS keystores and leaf record on `pq-devnet-2`; library is research code (unpublished crate, panics) | 8–12 weeks on top of a Heze with EIP-8483 | caches carried through upgrades, fork-choice balances, op-pool packing |
 | Prysm | none | `leanvm.org/go` (cgo), 26–43 µs a verify; a fast-path prototype already uses one subnet | 2–3 months | seed-keyed caches, two meanings of active, fork choice |
 | Teku | none | `lean-pq` on Maven Central, 26.5 µs a verify; XMSS, VRF, leaf protection, PQ VC on `pq-devnet-2`; EIP-8483 on `hegota-devnet-0` | 6–10 weeks | slot-based dispatch at the boundary, carried totals |
-| Lodestar | none found | `pq-devnet-2` (upstream design) | not estimated | carried epoch cache (restart split), 2,049-entry tables, pubkey cache |
+| Lodestar | none found | `pq-devnet-2` (upstream design) | not estimated | one cached total where the spec has two (nodes anchored in F reject the next block; unported and ported nodes split at F), 2,049-entry tables, pubkey cache |
 | Nimbus | none found | `pq-devnet-2` (upstream design) | not estimated | pre-heated shuffling (wrong state root at F), pubkey cache |
 | Grandine | none found | `pq-devnet-2` reads keys from state (the safe model); no EIP-8483 | not estimated | cache moved through the upgrade |
 
