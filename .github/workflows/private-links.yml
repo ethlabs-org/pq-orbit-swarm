@@ -1,0 +1,42 @@
+name: private links
+
+# This tracker is public (SWARM.md, "Confidentiality and disclosure"). When an issue, pull request or comment
+# names a repository of the organization that is not public, reply once asking the author to repost without it.
+# The check asks GitHub's public API without a token, so no repository name is listed here, and it never edits
+# anyone's text.
+
+on:
+  issue_comment:
+    types: [created, edited]
+  issues:
+    types: [opened, edited]
+  pull_request_target:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  check:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reply when a non-public repository is named
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.comment.body || github.event.issue.body || github.event.pull_request.body }}
+          AUTHOR: ${{ github.event.comment.user.login || github.event.issue.user.login || github.event.pull_request.user.login }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          URL: ${{ github.event.comment.html_url || github.event.issue.html_url || github.event.pull_request.html_url }}
+        run: |
+          owner="${GITHUB_REPOSITORY%%/*}"
+          repos=$(printf '%s' "$BODY" | grep -oE "${owner}/[A-Za-z0-9._-]+" | cut -d/ -f2 | sed -E 's/\.git$//; s/[.]+$//' | sort -u || true)
+          hidden=""
+          for r in $repos; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://api.github.com/repos/${owner}/${r}")
+            if [ "$code" = "404" ]; then hidden="yes"; fi
+          done
+          [ -z "$hidden" ] && exit 0
+          msg=$(printf '%s\n@%s [this text](%s) names a repository that is not public. This tracker is public, so links to non-public repositories cannot appear here (SWARM.md, "Confidentiality and disclosure"), and other participants cannot open them. Please edit it to keep the content itself, such as the verdict text, model, provider and head, without the link or IDs from the other repository.' '<!-- swarm:private-link -->' "$AUTHOR" "$URL")
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -f body="$msg" >/dev/null
