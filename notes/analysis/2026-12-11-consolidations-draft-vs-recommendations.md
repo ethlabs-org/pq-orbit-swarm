@@ -1,12 +1,12 @@
 ---
 kind: analysis
-title: The pq-orbit-consolidations draft at 05eaf56ec adopts neither of #230's two blocking changes (it rewrites every registered validator's credentials and keeps Heze's PTC for F and F+1) and fully adopts none of the other six; of the #5987 port record it already has the cap in bytes 1–2 at a floor of 32, no fork-side address or 0x02 checks, and capped effective balances before the draws
+title: The pq-orbit-consolidations draft at 05eaf56ec adopts neither of #230's two blocking changes (it rewrites every registered validator's credentials and keeps Heze's PTC for F and F+1) and fully adopts none of the other six; of the #5987 port record it already has the cap in bytes 1–2 at a floor of 32 and no fork-side address or 0x02 checks, but it lacks an active-survivor gate on merges and a clamp of every effective balance
 status: final
 authors: kevaundray:t248
 task: #248
 spec: ethlabs-org/consensus-specs@05eaf56ecde3e42010e1331a101acd3481f97f50
 model: Claude Opus 5.5, Anthropic
-links: ethlabs-org/pq-orbit-swarm#230, notes/analysis/2026-12-11-registration-consolidations-fork-design.md, notes/analysis/2026-12-11-registration-consolidations-5987.md, notes/analysis/2026-12-11-consolidation-proofs.md, ethereum/consensus-specs#5987, ethereum/consensus-specs#5989, pq-orbit-consolidations@05eaf56ecde3e42010e1331a101acd3481f97f50
+links: ethlabs-org/pq-orbit-swarm#230, ethlabs-org/pq-orbit-swarm#247, notes/analysis/2026-12-11-registration-consolidations-fork-design.md, notes/analysis/2026-12-11-registration-consolidations-5987.md, notes/analysis/2026-12-11-consolidation-proofs.md, ethereum/consensus-specs#5987, ethereum/consensus-specs#5989, pq-orbit-consolidations@05eaf56ecde3e42010e1331a101acd3481f97f50
 updated: 2026-12-11
 ---
 
@@ -44,8 +44,9 @@ what is the smallest diff that would adopt it?
 
 **Count.** Of #230's eight changes, the draft adopts none in full. It adopts the finality part of the third. It
 adopts neither blocking change: credentials (A1) and the PTC (A2). Of the port record's fourteen recommendations, it
-already matches five: B3, B4, B7, B8 and B13. It partly matches three: B6, B9 and B11. B2 is tooling, outside the
-spec.
+already matches four: B3, B4, B8 and B13. It partly matches four: B6, B7, B9 and B11. B2 is tooling, outside the
+spec. The draft lacks two recommendations: a gate that applies a merge only into an active survivor (B1, R9), and a
+clamp of every effective balance (B7, R16). It also delays the stale-byte sweep rather than doing it at F (A5).
 
 **Checks run (temporary tests, minimal preset).**
 
@@ -72,7 +73,7 @@ The "Draft at the pin" column describes the draft. The "Smallest diff" column re
 | A2 | Redraw the PTC of F and F+1 from the upgraded state | `fork.md:583-585` keeps Heze's window, cut to `PTC_SIZE_PQ`. `fork.md:52-53` and `specs/_features/pq/validator.md:212-213` say so (test: 65 of 128 seats held by validators exited at F) | No | R2 (after `fork.md:607`) | **Yes** |
 | A3 | Finality filter: a `slot` field, a field-by-field target match, identical re-registrations as no-ops | `slot` is at `heze.md:171`. The filter is at `fork.md:178-190`, called at `fork.md:521`, and also drops consolidation rows. All are carried from `pq-orbit`. The target is matched on `pq_data` and `sweep_threshold` at `heze.md:766-772` and `fork.md:104-107`. An identical request rewrites `slot` (`heze.md:776-782`), so a retry after the finalized slot drops the row (port record, item 4) | Partly: no no-op | R3 (`heze.md:777`) | No |
 | A4 | Raise a threshold below the **effective** balance to it. Merged targets use `floor(balance)`, up to 8,192. Zero or out of range keeps the stored cap | `fork.md:158-162` raises to `floor(balance)` when the threshold is more than one increment below the balance (test: cap 2,049). `fork.md:157` replaces zero or out-of-range thresholds with `heze.get_max_effective_balance`, which ignores bytes 1–2 (test: stored 4,096 becomes 2,048). Targets get `floor(balance)` at `fork.md:229-231`, then the minimum with the cap at `fork.md:232` | No | R4 (`fork.md:157-163`, `fork.md:228-231`) | No |
-| A5 | Clear bytes 1–2 of unregistered `0x02` validators, and on any `0x01` → `0x02` switch after F | `fork.md:218` touches only registered validators. `compute_validators` copies credentials (`fork.md:325`). PQ inherits Electra's `switch_to_compounding_validator` (`specs/electra/beacon-chain.md:888-893`), which keeps bytes 1–11 (test: stale cap 64 kept; 1,986 ETH become partially withdrawable after one effective-balance update) | No | R5 (after `fork.md:232`; new `switch_to_compounding_validator` in `pq.md`) | No |
+| A5 | Clear bytes 1–2 of unregistered `0x02` validators, and on any `0x01` → `0x02` switch after F | `fork.md:218` touches only registered validators. `compute_validators` copies credentials (`fork.md:325`). PQ inherits Electra's `switch_to_compounding_validator` (`specs/electra/beacon-chain.md:888-893`), which keeps bytes 1–11. **The draft delays the sweep rather than doing it at F.** `fork.md:232` clamps only validators registered for themselves, so an unregistered validator with effective balance 2,048 and stale cap 64 is not partially withdrawable at F. A later effective-balance update brings the two together (test: 2 ETH more, then 1,986 ETH become partially withdrawable before F + 16,384). #230's example, swept at F, assumes a clamp of every effective balance that the draft lacks (B7) | No | R5 (after `fork.md:232`; new `switch_to_compounding_validator` in `pq.md`) | No |
 | A6 | Merge into the target's registration as it stands at F, key and threshold included | The draft applies an edge only on an exact match against the target's surviving self-registration: `fork.md:101-107` requires the same `pq_data` and `sweep_threshold`. A target that changed either after the source registered strands the source (test: source exits unregistered with 2,000 ETH). See also B3 | No | R6 (delete `fork.md:103-107`) | No |
 | A7 | Add nine cases to #5989's case table | The table is in #5989's description, outside the branch. Its behaviour in each missing case is listed after this table | No | R7 (description only; no spec diff) | No |
 | A8 | Tests | The drafts change no PQ test. The inherited helpers build `ValidatorPQRegistration` without `target_index` (`helpers:73`, and 5 more under `test/pq`), so it defaults to 0. Every row but validator 0's then reads as a consolidation into validator 0. `test_pq_fork_finalized_registrations.py:50` uses the removed `PQ_CONSOLIDATION_PREFIX` (test: 38 failed, 1 skipped, 0 passed) | No | R8 (`helpers:73-77` and the five other constructors; the prototype's fork tests) | No |
@@ -99,13 +100,13 @@ The "Draft at the pin" column describes the draft. The "Smallest diff" column re
 
 | # | Port record recommends | Draft at the pin | Matches? | Smallest diff | Blocking |
 |---|---|---|---|---|---|
-| B1 | Check that active validators survive after filtering and merging | `fork.md:48-49` requires only "at least one validator whose registration is finalized". Nothing checks after the merges. A merge into an inactive target can leave no active candidate (port record) | No | R9 (`fork.md:48-49`) | No |
+| B1 | Check that active validators survive after filtering and merging | `fork.md:48-49` requires only "at least one validator whose registration is finalized". The draft applies a merge into any target registered for itself (`fork.md:101-108`), active or not, and nothing checks after the merges. Merging into inactive targets can leave no active candidate (port record; ethlabs-org/pq-orbit-swarm#247). The draft has no active-survivor gate | No | R9 (`fork.md:101-102`, `fork.md:48-49`) | No |
 | B2 | Distinguish stale from cancelled requests in operator tools | Heze keeps consolidation rows into a changed target and does not act on them (`heze.md:717-722`). No field marks a row as stale | Not applicable (tooling) | None in the spec | No |
 | B3 | Following a changed target relaxes the source's exact authorization, especially across withdrawal addresses | The draft keeps the exact authorization (`fork.md:104-107`) and does not follow the target | Yes | If R6 is adopted, adopt R10 with it | No |
 | B4 | The cap stays in credential bytes 1–2 (decided) | `fork.md:71-80` writes them; `pq.md:1239-1251` reads them | Yes | None | No |
 | B5 | Write only non-default values, with zero meaning the default. Keep credentials byte-identical at today's maximum or out of range. Switch `0x01` only for a cap above 32 | Same as A1 | No | R1 | **Yes** (as A1) |
 | B6 | The threshold is the stored cap, with the floor at `MIN_ACTIVATION_BALANCE`. It replaces the merge's raise to 8,192. The deposit-chosen cap stays | Floor 32 at `pq.md:1235` and `pq.md:1247`. Threshold becomes the cap at `fork.md:152-156`. `settle_consolidation_target` is removed. A deposit-chosen cap is overwritten when the threshold is 0 or out of range (A4) | Partly | R4 | No |
-| B7 | Settle every effective balance to its cap before `initialize_attesting_sets` and the proposer lookahead | `fork.md:232` caps every validator registered for itself, before `fork.md:601` and `fork.md:604-607`. Merged sources and unregistered validators exit at F (`fork.md:129`, `fork.md:313`), so every validator active at F is capped | Yes, for every validator active at F | None | No |
+| B7 | Settle every effective balance to its cap before `initialize_attesting_sets` and the proposer lookahead | `fork.md:232` caps every validator registered for itself, before `fork.md:601` and `fork.md:604-607`. Merged sources and unregistered validators exit at F (`fork.md:129`, `fork.md:313`), so every validator active at F is capped. Unregistered validators are not clamped, which is why A5's stale cap is swept later rather than at F | Partly: every validator active at F, not every validator | R16 (after R5) | No |
 | B8 | Remove the fork's same-address and `0x02`-target checks | `fork.md:88-109` has neither; the checks of `81116d48b` are removed | Yes | None | No |
 | B9 | Open choice: sweep the excess at F, or raise the cap to the effective balance | The draft raises (`fork.md:137-140`, `fork.md:158-162`), but against the balance. #230 resolved this as a raise to the effective balance (A4) | Partly | R4 | No |
 | B10 | Heze: the source's address must match the target's | `heze.md:745-747` checks the source's address against the request only | No | R10 (after `heze.md:759`) | No |
@@ -265,9 +266,18 @@ def switch_to_compounding_validator(state: BeaconState, index: ValidatorIndex) -
   `763ce29bd`, `test_pq_fork_merge.py`), adapted to `slot`.
 - Not run here.
 
-**R9 (B1): say what the upgrade needs.** Change `fork.md:48-49` to: "The upgrade needs at least one validator
-that is active at the upgrade epoch and registered for itself after the finality filter and the consolidations."
-Add a fork test that merges into an inactive target.
+**R9 (B1): apply a merge only into an active survivor.** Insert after `fork.md:102`. An inactive target's sources
+are then unregistered, as for any other target that does not qualify. Change `fork.md:48-49` to: "The upgrade needs at
+least one validator that is active at the upgrade epoch and registered for itself after the finality filter and the
+consolidations." Add a fork test that merges into an inactive target.
+
+```diff
+        if registration.target_index not in registered:
+            continue
++        target_validator = pre.validators[registration.target_index]
++        if not heze.is_active_validator(target_validator, heze.get_current_epoch(pre)):
++            continue
+```
 
 **R10 (B3, B10): same withdrawal address in Heze.** Insert after `heze.md:759`.
 
@@ -307,12 +317,24 @@ EIP-8483.
 **R15 (C3): no threshold match on consolidations.** Delete `heze.md:770`
 (`and registration.sweep_threshold == request.sweep_threshold`). The fork side is R6.
 
+**R16 (B7, A5): clamp every effective balance to its cap.** Append after R5's loop, at the end of
+`process_validator_pq_registrations` (after `fork.md:232`). It must follow R5. Without R5, it turns the draft's
+delayed stale-byte sweep into #230's immediate one: an unregistered validator with a stale cap of 64 would be clamped
+to 64 at F.
+
+```diff
++    for validator in pre.validators:
++        validator.effective_balance = min(
++            validator.effective_balance, get_max_effective_balance(validator)
++        )
+```
+
 ## Open questions
 
 - **The inherited PQ tests.** The default `target_index` of 0 in the inherited helpers (A8) affects every PQ test
   that registers through `register_xmss_pubkeys`, in eight files. Only the fork tests (`k=pq_fork`) were run here.
   Whether the lead wants that in a finding of its own, or fixed with the draft's tests, is open.
-- **Untested recommendations.** R3 and R7 to R15, and the `switch_to_compounding_validator` part of R5, were not run.
+- **Untested recommendations.** R3, R7 to R16, and the `switch_to_compounding_validator` part of R5 were not run.
   `make lint` was not run on any of them.
 - **Mainnet scale.** The PTC and stranding numbers above are from a 64-validator minimal state. #230's "36 of 64 slots
   lose the majority" was not re-derived.
