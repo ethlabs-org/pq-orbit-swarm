@@ -5,7 +5,7 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md
+links: ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
 updated: 2026-12-11
 ---
 
@@ -289,7 +289,16 @@ At 30c8fc45e, by our reading, the route is open; an IGNORE for bids of F is on a
 (`pq-fast/gloas-min-ring-v3-bid-guard-trial`), not in the spec. See
 [upgrade-boundary](2026-12-10-upgrade-boundary.md).
 
-**13. Fork-choice state at the boundary.** Lighthouse holds justified balances, not states, and must
+**13. Fork-choice state at the boundary.** *Changed at
+[f7dcb5cba](https://github.com/ethlabs-org/consensus-specs/commit/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef), by
+reading:* the spec no longer upgrades the store's states at F's first tick. Blocks from before F keep their Heze
+states, and a justified checkpoint before F is read through `get_checkpoint_state` as its block's state processed
+across the upgrade to F's first slot, cached under `(F, root)`. That is a PQ state at a PQ slot, so Teku's objection
+below no longer applies. Lighthouse must still switch its justified balances at the upgrade, now to those of J's
+block state processed to F, even though J does not change. Prysm's reading of the justified block's own state still
+differs from the spec: while J < F that state is a Heze state with no core, where the spec reads it at F. No client
+was rerun.
+*The trap as it stood at 30c8fc45e:* Lighthouse holds justified balances, not states, and must
 rebuild them at the upgrade tick. Teku dispatches logic and storage by slot and cannot persist a Heze
 state upgraded at a non-fork epoch. Prysm reads justified balances from the justified block's state,
 which lacks the next epoch's set when that epoch's first slot is empty; the spec reads the checkpoint
@@ -303,6 +312,8 @@ Heze's `on_block` makes lists of 512 and PQ's of `PTC_SIZE_PQ` = 32, and `upgrad
 states, not vote lists ([L349–366](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/fork-choice.md#L349-L366)). So after the
 upgrade the store holds F−1 blocks' lists at 512 next to F's at 32, and F's first proposer reads F−1's
 last list once, in `should_extend_payload` ([L507](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/fork-choice.md#L507)).
+*At f7dcb5cba `upgrade_store_states` is gone and the store converts nothing at the upgrade; the 512-entry lists of
+F−1 blocks stay as before, so the trap is unchanged.*
 - *Found in all six.* Each client takes one PTC size from its preset for every fork and computes the
   threshold from that constant, not from the block's list, so none can hold both sizes.
 - *Run, Lighthouse and Lodestar* (each client's own fork-choice tables, driven with votes by position,
