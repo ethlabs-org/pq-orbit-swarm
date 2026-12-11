@@ -5,6 +5,17 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: checking stake-proportional proposer selection on a small registry
+
+- Tried: testing `get_beacon_proposer_indices` against stake shares on a registry of 40 candidates.
+- Scope: the proposer draw, outside a leak (#23).
+- Yield: none; the walk without replacement favours heavy candidates by about 1/Σ(b/8,192), 11% at 40 candidates and
+  0.02% at mainnet size, so stake shares are the wrong expectation for a small registry.
+- Retry of: no
+- Killed by: comparing runs against the exact expectation.
+- Worth retrying: no; compare against the exact expectation (`proposer_bias.py`), not stake shares.
+- Evidence: notes/analysis/2026-12-11-core-orbit-incentive-gaps/proposer_bias.py
+
 ## 2026-12-11: PTC seats as Bin(32, v_slot) over each slot committee's stake share
 
 - Tried: modelling a staker's PTC seats as a binomial over each slot committee's stake share, mixed over committees.
