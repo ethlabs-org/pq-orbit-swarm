@@ -5,6 +5,19 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: giving validators outside the core the core's expected leak
+
+- Tried (on paper, modelled): two ways to give validators outside the core the core's expected leak: the scaled leak of
+  ethlabs-org/consensus-specs@968fe4d994b3c914702c9f47aaa6f0a014361ded, and a sticky miss, which scores a validator every
+  epoch with the status seen at its last draw.
+- Scope: `get_inactivity_penalty_deltas` and `process_inactivity_updates` as they apply outside the core.
+- Yield: both match a validator offline throughout. Both overcharge intermittent downtime: the scaled leak 13–26× at 10%
+  downtime, the sticky miss 44–108×. The sticky miss also charges one missed draw 0.13–1.4% of stake.
+- Retry of: partly (the scaled leak is the 2026-12-10 entry "a scaled inactivity leak for the orbit").
+- Killed by: analysis.
+- Worth retrying: only with a rule that does not treat one sampled miss as C/K misses in a row.
+- Evidence: notes/analysis/2026-12-11-leak-core-and-orbit.md
+
 ## 2026-12-11: one cached total, rebuilt from the upgraded state
 
 - Tried: rebuilding a client's one cached total from the upgraded state at F as the whole port.
