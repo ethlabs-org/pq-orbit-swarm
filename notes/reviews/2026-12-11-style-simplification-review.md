@@ -43,12 +43,13 @@ inherited Gloas convention, which uses `proposer`, `validator` and `attester` fo
 
 **Differential run.** The harness [`gossip_differential.py`](gossip_differential.py) in this folder (not
 committed to consensus-specs; copy it into `tests/core/pyspec/eth_consensus_specs/test/pq/networking/` and run
-pytest with the chosen `--preset`) builds 22 cases across the five validations — each validation's valid path
+pytest with the chosen `--preset`, giving it the two spec modules through the `PQ_AFTER_SPEC` and
+`PQ_BEFORE_SPEC` environment variables — the generated pq spec files at 5db56f3d9 and 79afbba74 for that preset)
+builds 22 cases across the five validations — each validation's valid path
 plus a dummy signature, a wrong signer, a structural reject, and a duplicate that must be ignored on the second
-run — and runs every case through the built spec (after) and the spec built at 79afbba74 (before, loaded from a
-snapshot of its generated module), asserting per case that label, verdict and reason are identical and match the
-expectation. Every pair is identical on minimal (6.8 s run) and on mainnet (72 s run). No input where before and
-after differ was found.
+run — and runs every case through the generated after and before modules, asserting per case that label, verdict
+and reason are identical and match the expectation. Every pair is identical on minimal (7.1 s run) and on
+mainnet. No input where before and after differ was found.
 
 **Notes commit and conflict resolution.** The notes that 318796648 removes or shortens all survive elsewhere or
 repeat their function's own text: the introduction keeps the definition of `PQ`-alone tags at the
@@ -86,6 +87,7 @@ None found.
 
 ## Not checked
 
-- The full pq suite on both presets (only the networking gate was run); the orb that ran this review is small.
+- The full pq suite on both presets (only the networking gate was run); the machine that ran this review is
+  small (2 cores, 3 GB).
 - Equivalence beyond the 22-case input battery: the argument for the five validations is that the diff swaps
   only function-local names, which no caller sees, backed by the battery — not a walk-level proof.

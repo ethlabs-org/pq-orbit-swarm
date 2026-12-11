@@ -2,14 +2,16 @@
 Uncommitted differential harness for the style-simplification review.
 
 Runs each of the five PQ gossip validations on the same generated inputs through
-the built spec (after) and the spec built at the pre-change SHA (before, loaded
-from a snapshot of its generated module), and asserts identical verdicts and
-reasons. Each module builds its own objects, so no type crosses between the two
-worlds; the before-state is the after-state round-tripped through SSZ. Not part
-of the test suite; delete after running.
+the generated spec modules at the two SHAs, and asserts identical verdicts and
+reasons. Each module builds its own genesis state and objects, so no type
+crosses between the two worlds. The module paths come from the environment:
+PQ_AFTER_SPEC and PQ_BEFORE_SPEC point at the generated pq spec files for the
+after and before SHAs, of the preset being run. Not part of the test suite;
+delete after running.
 """
 
 import importlib.util
+import os
 from pathlib import Path
 
 from eth_consensus_specs.test.context import (
@@ -50,34 +52,32 @@ from eth_consensus_specs.test.helpers.state import (
 )
 
 
-BEFORE_SPEC_PATH = Path("/tmp/gen_before/pq/minimal.py")
-
-
-def load_before_spec():
-    module_spec = importlib.util.spec_from_file_location("pq_minimal_before", BEFORE_SPEC_PATH)
+def load_spec(env_var, name):
+    path = Path(os.environ[env_var])
+    module_spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(module)
     return module
 
 
-def mirror_config(spec, before):
+def mirror_config(reference, module):
     """Apply the fixture's fork-epoch overrides (forks at or before PQ start at genesis)
-    to the before spec's own config, in the before module's own types."""
+    to ``module``'s own config, in ``module``'s own types."""
     overrides = {
-        name: before.Epoch(int(value))
-        for name, value in spec.config._asdict().items()
-        if name.endswith("_FORK_EPOCH") and int(value) == int(spec.GENESIS_EPOCH)
+        name: module.Epoch(int(value))
+        for name, value in reference.config._asdict().items()
+        if name.endswith("_FORK_EPOCH") and int(value) == int(reference.GENESIS_EPOCH)
     }
-    before.config = before.config._replace(**overrides)
+    module.config = module.config._replace(**overrides)
 
 
-def before_world_state(spec, before):
-    """A genesis state for the before module, built like the fixture's own."""
+def genesis_state(spec):
+    """A genesis state for ``spec``, built like the test fixture's own."""
     count = int(spec.SLOTS_PER_EPOCH) * 8
     return create_genesis_state(
-        spec=before,
-        validator_balances=[before.MAX_EFFECTIVE_BALANCE] * count,
-        activation_threshold=default_activation_threshold(before),
+        spec=spec,
+        validator_balances=[spec.MAX_EFFECTIVE_BALANCE] * count,
+        activation_threshold=default_activation_threshold(spec),
     )
 
 
@@ -352,12 +352,13 @@ def scenario(spec, state):
 @with_phases([PQ])
 @spec_state_test
 def test_differential_gossip_validations(spec, state):
-    before = load_before_spec()
+    after = load_spec("PQ_AFTER_SPEC", "pq_after")
+    before = load_spec("PQ_BEFORE_SPEC", "pq_before")
+    mirror_config(spec, after)
     mirror_config(spec, before)
-    before_state = before_world_state(spec, before)
 
-    after_results = scenario(spec, state)
-    before_results = scenario(before, before_state)
+    after_results = scenario(after, genesis_state(after))
+    before_results = scenario(before, genesis_state(before))
 
     assert len(after_results) == len(before_results)
     for (a_label, a_expected, a_verdicts), (b_label, _, b_verdicts) in zip(
