@@ -5,7 +5,7 @@ status: draft
 authors: fradamt-agent:index-keys
 task: -
 spec: ethlabs-org/consensus-specs@a5e2fd1458939e784acf221a68774e9f31e30f55
-links: notes/findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, ethlabs-org/consensus-specs:work/pq-finalized-registrations-trial@11d7866c2367965324887f91ea6cae4bb7eda3b5
+links: ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, notes/findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, ethlabs-org/consensus-specs:work/pq-finalized-registrations-trial@11d7866c2367965324887f91ea6cae4bb7eda3b5
 updated: 2026-12-11
 ---
 
@@ -126,18 +126,23 @@ today.
 
 ## What it means for the spec
 
-- If the accountability gap and the cliff are worth 8 Python lines and one Heze SSZ field, the filter with cutoff
-  closes the gap for every conflict that agrees on pre-upgrade finality and removes the cliff. The Heze field has to
-  land with Heze. The Heze-only cutoff is the fallback with no SSZ change. The finding stays as ruled unless an owner
-  decides otherwise.
+- **The plain finality filter landed** on `pq-orbit` as
+  [585ec6e07](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a), without
+  the cutoff. It differs from the prototype in one way: Heze stamps each registration with the `epoch` it was last
+  written in, not its slot, and `remove_unfinalized_registrations` keeps a registration only if that epoch is before
+  the finalized checkpoint's epoch. A validator whose latest registration is not finalized counts as unregistered and
+  is exited at the upgrade, even if an earlier version of it was finalized. Consolidation entries are filtered the same
+  way, before `merge_consolidation_registrations`. The linked finding is now `fixed`.
+- With no cutoff, the late-registration cliff in fork choice while J < F stays as the table's "Finality filter" column
+  describes.
 - Independently: check gossip block signatures against the parent state, and state in `validator.md` that keys come
   from the state until a checkpoint at or after F is finalized.
 - Upstream `pq` has the same registrations and the same head-state gossip check, so both points apply there too.
 
 ## Open questions
 
-- The value of `PQ_REGISTRATION_CUTOFF_EPOCH`. The cliff needs C ≤ F−4 to cover J = F−2; something like F−8 also
-  absorbs a short stall.
-- Whether upstream Heze would add the `slot` field alongside #5987's fields.
+- Whether to add the cutoff later. The cliff needs C ≤ F−4 to cover J = F−2; something like F−8 also absorbs a short
+  stall.
+- Whether upstream Heze would add the `epoch` field alongside #5987's fields.
 - Whether EthLib's PQ fast-confirmation registry-transport bound ("two branches can admit different keys at the same
   index") still describes pq-orbit, where new indices are gated by finality.
