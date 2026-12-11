@@ -5,6 +5,39 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: one cached total, rebuilt from the upgraded state
+
+- Tried: rebuilding a client's one cached total from the upgraded state at F as the whole port.
+- Scope: a replayed pyspec chain across the upgrade, with the client's values in place of the spec's.
+- Yield: churn, quorum and slashings match the spec; every reward departs at F's first block with attestations.
+- Retry of: no
+- Killed by: replaying a spec chain with the client's values.
+- Worth retrying: no; keep two totals.
+- Evidence: notes/analysis/2026-12-10-two-totals-at-the-fork.md
+
+## 2026-12-10: mutation testing the attesting-set rules, and fast-confirmation tests that cover nothing
+
+- Tried: 71 single-line mutants of the core, orbit, upgrade, reward, fork-choice, gossip and weak subjectivity rules,
+  each a plausible client mistake, run against `test/pq`, the full suite and every generated vector.
+- Scope: `specs/_features/pq/` at ethlabs-org/consensus-specs@c058680a1 (an ancestor of `pq-orbit`), rerun on
+  `pq-orbit` as tests were added.
+- Yield: 16 mutants survived every test and vector at c058680a1, none of them equivalent. Tests added on `pq-orbit`
+  kill 12 of them, each through its own test (the last six at
+  ethlabs-org/consensus-specs@a04235c400846a5032011160afabd641892332a3). One is moot: the proposer boost and reorg
+  thresholds it mutated were taken from the attesting set of the wrong epoch, and core-only fork choice removed that
+  line. Three were never rerun and probably still survive: the proposer's inclusion reward scaled by the current
+  epoch's orbit instead of the attestation's target epoch (`process_attestation`), the attesting set fixed before
+  pending deposits, consolidations and effective-balance updates (`process_epoch` order), and gossip ignoring a
+  target one epoch before the head state's instead of two (`validate_beacon_attestation_gossip`). The inherited
+  fast-confirmation tests reach none of the mutants: nine fail on the unmutated spec at cfb86f3eb, and
+  `test_will_current_target_be_justified_fails_with_new_validator_activated_in_head_state` hangs (no result within
+  45 minutes), so they check nothing after their failing assert.
+- Retry of: no
+- Killed by: nothing dropped; new tests closed 12 of the gaps, and the three above are open.
+- Worth retrying: yes, for the three open mutants, and after each spec change to these rules; first make the
+  inherited fast-confirmation tests pass or mark them with a reason, since a mutant behind them cannot be caught.
+- Evidence: ethlabs-org/consensus-specs@a04235c400846a5032011160afabd641892332a3
+
 ## 2026-12-10: the orbit's target votes in FFG
 
 - Tried: justification weighing core and orbit target votes against the attesting set's stake.
@@ -62,7 +95,10 @@ here links the record its attempt left, if any.
   vote.
 - Retry of: no
 - Killed by: pyspec runs on minimal.
-- Worth retrying: kept from F's second slot inside every fork-choice weighting trial.
+- Worth retrying: only as part of an upgrade-epoch weighting rule. The trial rules drop pre-F votes from F's second
+  slot, and that drop is what lets half of slot 40's core move the head to a late sibling. The current
+  recommendation, no special rule, keeps pre-F votes; the owner's choice is still open
+  (notes/analysis/2026-12-11-upgrade-epoch-fork-choice-weights.md).
 - Evidence: notes/analysis/2026-12-10-upgrade-boundary.md
 
 ## 2026-12-10: proposer boost alone during the upgrade epoch

@@ -6,7 +6,7 @@ authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
 links: ethereum/consensus-specs#5982, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Question
@@ -78,7 +78,8 @@ to, and the line here is removed.
 ### More analysis needed
 
 - The late-block race at F's second slot, which no weighting rule closes.
-- Whether the target-membership rules remove the core tie-break mismatch while J < F in a run, not only by reading.
+- Answered: the core tie-break mismatch while J < F is removed by the at-upgrade checkpoint states every weighting
+  option builds on, in a run ([upgrade-boundary](2026-12-10-upgrade-boundary.md) §4).
 - The cross-upgrade accountable safety bound (2C − H)/3, inferred and never run; and how much stake escapes slashing
   because BLS evidence from Heze's last epochs cannot be processed after F.
 - The departed-balance worst case for the weak subjectivity period, not recomputed at 30c8fc45e.
