@@ -5,6 +5,37 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: checking stake-proportional proposer selection on a small registry
+
+- Tried: testing `get_beacon_proposer_indices` against stake shares on a registry of 40 candidates.
+- Scope: the proposer draw, outside a leak (#23).
+- Yield: none; the walk without replacement favours heavy candidates by about 1/Σ(b/8,192), 11% at 40 candidates and
+  0.02% at mainnet size, so stake shares are the wrong expectation for a small registry.
+- Retry of: no
+- Killed by: comparing runs against the exact expectation.
+- Worth retrying: no; compare against the exact expectation (`proposer_bias.py`), not stake shares.
+- Evidence: notes/analysis/2026-12-11-core-orbit-incentive-gaps/proposer_bias.py
+
+## 2026-12-11: PTC seats as Bin(32, v_slot) over each slot committee's stake share
+
+- Tried: modelling a staker's PTC seats as a binomial over each slot committee's stake share, mixed over committees.
+- Scope: compute_ptc at PTC_SIZE_PQ 32 on the core plus orbit.
+- Yield: seat variance 7.2 against 5.6–5.9 in spec runs; tails 17+ about 3x too high.
+- Retry of: no
+- Killed by: spec runs (randao.py); Bin(32, v) with v the share of attesting stake fits, as ptc-at-32 found.
+- Worth retrying: no.
+- Evidence: notes/analysis/2026-12-11-core-and-orbit-steering/out/randao_check_r1.txt
+
+## 2026-12-11: costing RANDAO steering as best-of-2 gain against a full withheld block
+
+- Tried: comparing E[max of two draws] − mean with the whole block's value.
+- Scope: orbit draw steering by the last proposer of an epoch.
+- Yield: said steering never pays; wrong, since the proposer sees both outcomes and withholds only when it pays.
+- Retry of: no
+- Killed by: same-family review.
+- Worth retrying: no; use the net value of the withhold-when-it-pays rule.
+- Evidence: notes/analysis/2026-12-11-core-and-orbit-steering/randao_model.py
+
 ## 2026-12-11: giving validators outside the core the core's expected leak
 
 - Tried (on paper, modelled): two ways to give validators outside the core the core's expected leak: the scaled leak of

@@ -1,0 +1,8 @@
+case,class_eth,per_eth_vs_proportional,expected_proposals_in_25600_slots
+40-candidate registry,32,0.8519,431.0
+40-candidate registry,256,0.8562,2079.3
+40-candidate registry,2048,0.8942,8686.2
+40-candidate registry,8192,1.1121,14403.5
+mainnet hegota,8192,1.000047,
+mainnet hegota,273,0.999861,
+mainnet hegota,32,0.999855,
