@@ -5,6 +5,23 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: proving the head-weight ceiling (FCR leaf L6) at PQ from the run premises
+
+- Tried: proving `CheckpointHeadWeightCeiling (2 * 10 ^ 17)` (L6, #163) at PQ from the run premises of
+  `confirmedWalk_end_on_honest_heads_pq`, through the attesting-set size and the effective-balance cap.
+- Scope: FC/HonestHeads.lean, HeadTotality.lean, ForkChoice/Head.lean, ForkChoice/Handlers.lean and
+  Transition/Block.lean at ethlabs-org/EthLib@6d2fbc5710e43dc4114d9860b638f7dc56574d92.
+- Yield: the active half follows from the core's size and the cap, but `HeadWeightAtMost` also counts every
+  equivocator the store knows. From PQ an attester slashing checks only XMSS signatures against registered keys, so it
+  can add any registered validator, and no premise caps the registry's total stake (24,415 validators at 8,192 ETH
+  exceed the 2·10^17 Gwei cap; only the ether supply, which the model does not bound, rules that out). Not a checked
+  counterexample: a concrete signed run is out of reach.
+- Retry of: no
+- Killed by: the equivocator arm of `HeadWeightAtMost`, which the weak-head test does not read from PQ.
+- Worth retrying: yes, after narrowing `HeadWeightAtMost` from PQ to active validators (then L6 reduces to L7), or
+  under a named supply premise (an owner's go under the PQ-FORK rule).
+- Evidence: the blocked status on #163 (comment 7623276028); file and line references there are at the pin.
+
 ## 2026-12-11: proving the receiver's committee-window read (FCR leaf L3) from the run premises
 
 - Tried: proving `ReceiverCommitteeWindowsRead` (L3, #160) from the run premises of `confirmedWalk_end_on_honest_heads_pq`.
