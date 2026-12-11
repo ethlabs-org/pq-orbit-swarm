@@ -11,7 +11,7 @@ permissions:
   pull-requests: read
 
 jobs:
-  check:
+  commit-messages:
     runs-on: ubuntu-latest
     steps:
       - name: No internal thread links in commit messages
