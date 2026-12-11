@@ -6,7 +6,7 @@ authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
 links: ethereum/consensus-specs#5982, ethereum/consensus-specs#5976, ethereum/consensus-specs#5975, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-open-questions.md
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Question
@@ -127,6 +127,14 @@ records; [LESSONS.md](../../LESSONS.md) lists them in short form.
 - The fork itself: [upgrade-boundary](2026-12-10-upgrade-boundary.md),
   [client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md).
 - What is not settled: [open-questions](2026-12-10-open-questions.md).
+
+### Spec rationale by function
+
+The spec keeps one or two sentences per function, as upstream specs do. The reasoning behind each rule, its edge
+cases and its history are in one record per spec file:
+[beacon-chain](2026-12-10-spec-rationale-beacon-chain.md), [upgrade](2026-12-10-spec-rationale-fork.md),
+[fork choice](2026-12-10-spec-rationale-fork-choice.md), [p2p](2026-12-10-spec-rationale-p2p.md) and
+[validator](2026-12-10-spec-rationale-validator.md).
 
 ## What it means for the spec
 
