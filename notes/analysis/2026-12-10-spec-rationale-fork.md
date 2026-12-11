@@ -114,7 +114,9 @@ deposit made after the upgrade is.
 The exit queue starts again at the upgrade, as at the Electra upgrade. Every validator that was exiting did not
 register, since Heze removes the registration on an exit or a consolidation, so the upgrade exits it at the upgrade
 epoch, and the queue holds no exit still to come. Without the reset, later exits and partial withdrawals would wait
-behind exits that already happened.
+behind exits that already happened. *Changed after 6ebfd376d in
+[1747ff569](https://github.com/ethlabs-org/consensus-specs/commit/1747ff569be33c94f41d36284506caa94d1d72b6): the upgrade carries the exit queue over, as upstream pq does,
+and no longer resets it.*
 
 The consolidation queue is carried, as in EIP-8530. A pending consolidation applies in queue order once its source is
 withdrawable, and the upgrade can leave a source withdrawable up to `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY`
