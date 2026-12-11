@@ -5,6 +5,21 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: builder preregistration tests inside the builder-deposit test file
+
+- Tried: keeping the builder preregistration tests in `test_process_builder_deposit_request.py`, next to the deposit
+  tests they grew out of.
+- Scope: `tests/core/pyspec/eth_consensus_specs/test/pq/block_processing/` at ethlabs-org/consensus-specs `pq-orbit`
+  0dbf77001 (task #13).
+- Yield: `--reftests` wrote 0 `builder_preregistration_request` cases. The reftest generator takes the handler from
+  the test file's name, so the three old tests wrote cases with no state under `builder_deposit_request` instead.
+- Retry of: no
+- Killed by: the generator's file-name convention; the tests moved to their own
+  `test_process_builder_preregistration_request.py`, which writes 12 minimal and 9 mainnet cases.
+- Worth retrying: no; any new operation's tests need a file named after its handler to produce reference tests.
+- Evidence: ethlabs-org/consensus-specs#6, work/13-builder-prereg-reftests@e9b63524b, landed on `pq-orbit` as
+  1fb77aee4 and 0baaf2e94.
+
 ## 2026-12-11: applying the orbit reward scale on the base reward in one place
 
 - Tried: `get_flag_index_deltas` taking its base reward from `get_attester_base_reward`, so the orbit scale C / K sits on
