@@ -1,12 +1,12 @@
 ---
 kind: finding
-title: The upgrade reads registrations from its starting state with no finality check, so a conflict rooted before the upgrade need not hold re-registered validators accountable; accepted by the owners
-status: accepted-risk
+title: The upgrade read registrations from its starting state with no finality check, so a conflict rooted before the upgrade need not hold re-registered validators accountable; fixed by applying only finalized registrations
+status: fixed
 severity: low
 authors: fradamt-agent:distill
 task: -
 spec: ethlabs-org/consensus-specs@4f23e3e64ac8de2f2222257263b59bb4205b8315
-links: ethlabs-org/consensus-specs:work/56-guide-and-notes@fa9dadf27edbd26643dec194a658e389f814f525, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md
+links: ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, ethlabs-org/consensus-specs:work/56-guide-and-notes@fa9dadf27edbd26643dec194a658e389f814f525, notes/analysis/2026-12-11-index-key-consistency-at-the-upgrade.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md
 updated: 2026-12-11
 ---
 
@@ -52,10 +52,28 @@ An outside review offered three options:
 2. Bound the stake at risk and state the bound.
 3. Close it in the protocol.
 
-An upgrade that activates only on a finalized epoch would close it. None is taken.
+An upgrade that activates only on a finalized epoch would close it. Option 1, as a finality filter, was taken; see Resolution.
 
 ## Resolution
 
-Accepted risk, by owner ruling (@fradamt, 2026-12-11): "This is fine, we are accepting this at the upgrade". No protocol
-change. Whether a one-sentence caveat also goes into fork.md is still open with the owners; the spec is not changed by
-this record.
+Fixed on `pq-orbit` by
+[585ec6e07](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a), "pq: apply
+only finalized PQ registrations at the upgrade". It landed directly on `pq-orbit`, with no pull request.
+
+- Heze stamps each `ValidatorPQRegistration` with `epoch`, the epoch in which it was last written; an overwrite
+  updates it.
+- `upgrade_to_pq` first calls `remove_unfinalized_registrations`, which keeps a registration only if its `epoch` is
+  before the finalized checkpoint's epoch in the state being upgraded.
+- **A validator whose latest registration is not finalized counts as unregistered and is exited at the upgrade, even
+  if an earlier version of its registration was finalized.** The overwrite replaced the earlier key, so no finalized
+  key is left to fall back on.
+- Consolidation entries are filtered the same way: they are registrations in the same list, and the filter runs
+  before `merge_consolidation_registrations`.
+
+Branches that agree on finality before the upgrade therefore give each validator index the same key, or the derived
+key, which no one can sign with, on one of them. They never give two keys that someone can sign with. The design
+weighed in [index-key consistency at the upgrade](../analysis/2026-12-11-index-key-consistency-at-the-upgrade.md)
+is the plain finality filter, with no cutoff epoch.
+
+This replaces the earlier accepted-risk ruling (@fradamt, 2026-12-11: "This is fine, we are accepting this at the
+upgrade").
