@@ -5,7 +5,7 @@ status: draft
 authors: fradamt-agent:index-keys
 task: -
 spec: ethlabs-org/consensus-specs@a5e2fd1458939e784acf221a68774e9f31e30f55
-links: ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69, ethlabs-org/consensus-specs@cf754297dd9184bcb7eacfc8e3f7f86096aab3b7, ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, notes/findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, ethlabs-org/consensus-specs:work/pq-finalized-registrations-trial@11d7866c2367965324887f91ea6cae4bb7eda3b5
+links: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3, ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69, ethlabs-org/consensus-specs@cf754297dd9184bcb7eacfc8e3f7f86096aab3b7, ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, notes/findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, ethlabs-org/consensus-specs:work/pq-finalized-registrations-trial@11d7866c2367965324887f91ea6cae4bb7eda3b5
 updated: 2026-12-11
 ---
 
@@ -147,6 +147,9 @@ today.
 
 ## Open questions
 
+- Open with the owners: an identical resubmission at a later slot currently restamps the registration, which exits a
+  validator whose key was already finalized if the resubmission is not finalized by the upgrade. Whether a resubmission
+  of the same bytes should keep the earlier slot is undecided.
 - Whether to add the cutoff later. The cliff needs C ≤ F−4 to cover J = F−2; something like F−8 also absorbs a short
   stall.
 - Whether upstream Heze would add the `slot` field alongside #5987's fields.
