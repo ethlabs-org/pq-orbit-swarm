@@ -1,0 +1,13 @@
+scenario core_empties: 7000 epochs
+  epoch      6  fin      0  leak 1  core 16 (512 ETH, online 0)  carry 454  churn 12.0  ws 256  [0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15]
+  epoch   4468  fin      0  leak 1  core 12 (192 ETH, online 0)  carry 582  churn 134.5  ws 256  [4 5 6 7 8 9 10 11 12 13 14 15]
+  epoch   4469  fin      0  leak 1  core  8 (128 ETH, online 0)  carry 646  churn 6.0  ws 256  [8 9 10 11 12 13 14 15]
+  epoch   4470  fin      0  leak 1  core  4 (64 ETH, online 0)  carry 716  churn 132.5  ws 256  [12 13 14 15]
+  epoch   4471  fin      0  leak 1  core  0 (0 ETH, online 0)  carry 849  churn 4.0  ws 256  []
+  epoch   4473  fin   4471  leak 0  core  0 (0 ETH, online 0)  carry 984  churn 4.0  ws 256  []
+  epoch   4571  fin   4569  leak 0  core  2 (8225 ETH, online 8225)  carry 4  churn 132.5  ws 256  [16 28]
+  epoch   4572  fin   4570  leak 0  core  3 (8258 ETH, online 8258)  carry 4  churn 133.0  ws 256  [16 27 28]
+  epoch   4573  fin   4571  leak 0  core  7 (8390 ETH, online 8390)  carry 5  churn 135.0  ws 256  [16 17 21 27 28 29 31]
+  epoch   4574  fin   4572  leak 0  core 11 (8522 ETH, online 8522)  carry 8  churn 135.5  ws 256  [16 17 18 19 21 24 25 27 28 29 31]
+  epoch   4575  fin   4573  leak 0  core 15 (8654 ETH, online 8654)  carry 0  churn 135.5  ws 256  [16 17 18 19 20 21 22 23 24 25 26 27 28 29 31]
+  epoch   4576  fin   4574  leak 0  core 16 (8687 ETH, online 8687)  carry 0  churn 135.5  ws 256  [16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31]

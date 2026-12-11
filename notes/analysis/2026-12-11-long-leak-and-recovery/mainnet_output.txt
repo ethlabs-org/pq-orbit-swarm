@@ -1,0 +1,112 @@
+
+## A. Part of the core offline from epoch 0, nobody exits voluntarily
+population | offline share of core | days to finality | core seats / stake at return | departed seats | WS period at return (start) | days, if every validator counted (counterfactual)
+Hegota forecast | 0.34 | 4.5 | 6144 / 33.32M (online 22.22M) | 0 | 1148 (1148) | no leak
+Hegota forecast | 0.40 | 13.8 | 6144 / 30.29M (online 20.19M) | 0 | 1143 (1148) | no leak
+Hegota forecast | 0.50 | 21.4 | 6144 / 25.24M (online 16.83M) | 0 | 1134 (1148) | 12.5
+Hegota forecast | 0.60 | 27.0 | 6144 / 20.19M (online 13.46M) | 0 | 1120 (1148) | 19.1
+Hegota forecast | 0.75 | 34.5 | 6144 / 12.62M (online 8.41M) | 0 | 1084 (1148) | 26.0
+Hegota forecast | 0.90 | 43.7 | 5453 / 5.05M (online 3.37M) | 691 | 1032 (1148) | 31.8
+Hegota forecast | 0.99 | 58.9 | 3922 / 0.50M (online 0.34M) | 2222 | 393 (1148) | 35.3
+plateau | 0.34 | 4.5 | 6144 / 39.47M (online 26.32M) | 0 | 1154 (1154) | no leak
+plateau | 0.40 | 13.8 | 6144 / 35.88M (online 23.92M) | 0 | 1150 (1154) | 9.8
+plateau | 0.50 | 21.4 | 6144 / 29.90M (online 19.93M) | 0 | 1143 (1154) | 18.6
+plateau | 0.60 | 27.0 | 6144 / 23.91M (online 15.95M) | 0 | 1131 (1154) | 24.3
+plateau | 0.75 | 34.5 | 6144 / 14.95M (online 9.97M) | 0 | 1098 (1154) | 31.3
+plateau | 0.90 | 43.8 | 6144 / 5.98M (online 3.99M) | 0 | 1033 (1154) | 38.5
+plateau | 0.99 | 59.1 | 4714 / 0.59M (online 0.40M) | 1430 | 415 (1154) | 44.3
+today's credentials | 0.34 | 4.5 | 6144 / 12.13M (online 8.08M) | 0 | 1079 (1079) | no leak
+today's credentials | 0.40 | 13.8 | 6144 / 11.02M (online 7.35M) | 0 | 1069 (1079) | no leak
+today's credentials | 0.50 | 21.5 | 6144 / 9.19M (online 6.13M) | 0 | 1048 (1079) | no leak
+today's credentials | 0.60 | 27.0 | 6144 / 7.35M (online 4.90M) | 0 | 1034 (1079) | no leak
+today's credentials | 0.75 | 34.5 | 6144 / 4.59M (online 3.06M) | 0 | 1032 (1079) | no leak
+today's credentials | 0.90 | 43.8 | 6144 / 1.83M (online 1.22M) | 0 | 684 (1079) | no leak
+today's credentials | 0.99 | 57.2 | 4104 / 0.18M (online 0.12M) | 2040 | 307 (1079) | no leak
+
+## B. Half the core offline, and online core members exit at the full exit churn
+Hegota forecast | exits: none | days to finality 21.4 | core 6144 seats, 25.24M ETH, online 16.83M
+Hegota forecast | exits: full exit churn | days to finality 27.8 | core 5371 seats, 15.74M ETH, online 10.50M
+plateau | exits: none | days to finality 21.4 | core 6144 seats, 29.90M ETH, online 19.93M
+plateau | exits: full exit churn | days to finality 27.8 | core 5232 seats, 18.69M ETH, online 12.46M
+today's credentials | exits: none | days to finality 21.5 | core 6144 seats, 9.19M ETH, online 6.13M
+today's credentials | exits: full exit churn | days to finality 27.8 | core 5024 seats, 5.75M ETH, online 3.83M
+
+## C. The whole core offline from epoch 0
+[spec] Hegota forecast, 50 waiting 8,192-ETH validators outside (0 offline, ranked first): first ejection day 43.4, last original member gone at day 66.3, core then 1 seats / 8,192 ETH ['big'], finality back day 66.3
+    core seat count changes after that (day, seats): [(66.3, 1), (138.8, 2), (211.6, 3), (284.4, 4), (357.2, 5), (430.0, 6), (502.8, 7), (575.7, 8), (612.1, 9), (648.5, 10), (684.9, 11), (721.3, 12)]
+     30 days after finality: 1 seats, 8,192 ETH, WS period 258 epochs
+     90 days after finality: 2 seats, 16,384 ETH, WS period 260 epochs
+    180 days after finality: 3 seats, 24,576 ETH, WS period 263 epochs
+    365 days after finality: 6 seats, 49,152 ETH, WS period 270 epochs
+[spec] plateau, 50 waiting 8,192-ETH validators outside (0 offline, ranked first): first ejection day 50.7, last original member gone at day 66.8, core then 1 seats / 8,192 ETH ['big'], finality back day 66.8
+    core seat count changes after that (day, seats): [(66.8, 1), (139.2, 2), (212.0, 3), (284.9, 4), (357.7, 5), (394.1, 6), (430.5, 7), (466.9, 8), (503.3, 9), (539.7, 10), (576.1, 11), (612.5, 12)]
+     30 days after finality: 1 seats, 8,192 ETH, WS period 258 epochs
+     90 days after finality: 2 seats, 16,384 ETH, WS period 260 epochs
+    180 days after finality: 3 seats, 24,576 ETH, WS period 263 epochs
+    365 days after finality: 7 seats, 57,344 ETH, WS period 272 epochs
+[spec] today's credentials, 50 waiting 8,192-ETH validators outside (0 offline, ranked first): first ejection day 56.1, last original member gone at day 59.5, core then 1 seats / 8,192 ETH ['big'], finality back day 59.5
+    core seat count changes after that (day, seats): [(59.5, 1), (131.6, 2), (204.4, 3), (277.2, 4), (350.1, 5), (386.5, 6), (422.9, 7), (459.3, 8), (495.7, 9), (532.1, 10), (568.5, 11), (604.9, 12)]
+     30 days after finality: 1 seats, 8,192 ETH, WS period 258 epochs
+     90 days after finality: 2 seats, 16,384 ETH, WS period 260 epochs
+    180 days after finality: 3 seats, 24,576 ETH, WS period 263 epochs
+    365 days after finality: 7 seats, 57,344 ETH, WS period 272 epochs
+
+## C2. As C, but the one 8,192-ETH validator outside is offline, and the next largest is an online 7,000 ETH
+[spec] Hegota forecast, 1 waiting 8,192-ETH validators outside (1 offline, ranked first), plus online outside [(1, 7000)]: first ejection day 43.4, last original member gone at day 66.3, core then 1 seats / 8,189 ETH ['bigoff'], finality back day 130.0
+    epochs with an empty core and a recent justified checkpoint: 13871, from day 130.0 to day 191.6
+    core seat count changes after that (day, seats): [(66.3, 1), (130.0, 0), (191.6, 1), (193.9, 2), (196.1, 3), (198.3, 4), (200.5, 5), (202.8, 6), (205.0, 7), (207.2, 8), (209.4, 9), (211.6, 10)]
+     30 days after finality: 0 seats, 0 ETH, WS period 256 epochs
+     90 days after finality: 13 seats, 10,024 ETH, WS period 258 epochs
+    180 days after finality: 54 seats, 20,425 ETH, WS period 261 epochs
+[spec] plateau, 1 waiting 8,192-ETH validators outside (1 offline, ranked first), plus online outside [(1, 7000)]: first ejection day 50.7, last original member gone at day 66.8, core then 1 seats / 8,163 ETH ['bigoff'], finality back day 129.4
+    epochs with an empty core and a recent justified checkpoint: 13827, from day 129.4 to day 190.8
+    core seat count changes after that (day, seats): [(66.8, 1), (129.4, 0), (190.8, 1), (192.5, 2), (194.2, 3), (195.9, 4), (197.6, 5), (199.3, 6), (201.0, 7), (202.7, 8), (204.3, 9), (206.0, 10)]
+     30 days after finality: 0 seats, 0 ETH, WS period 256 epochs
+     90 days after finality: 17 seats, 10,081 ETH, WS period 258 epochs
+    180 days after finality: 71 seats, 20,584 ETH, WS period 261 epochs
+[spec] today's credentials, 1 waiting 8,192-ETH validators outside (1 offline, ranked first), plus online outside [(1, 7000)]: first ejection day 56.1, last original member gone at day 59.5, core then 1 seats / 8,191 ETH ['bigoff'], finality back day 123.5
+    epochs with an empty core and a recent justified checkpoint: 13803, from day 123.5 to day 184.8
+    core seat count changes after that (day, seats): [(59.5, 1), (123.5, 0), (184.8, 1), (190.3, 2), (195.8, 3), (201.4, 4), (206.9, 5), (212.4, 6), (217.9, 7), (223.4, 8), (228.9, 9), (234.4, 10)]
+     30 days after finality: 0 seats, 0 ETH, WS period 256 epochs
+     90 days after finality: 6 seats, 10,114 ETH, WS period 258 epochs
+    180 days after finality: 22 seats, 20,119 ETH, WS period 261 epochs
+
+## D. Recovery: offline members return when finality returns
+Hegota forecast | p=0.75 | finality day 34.5 | seats freed 0 | refilled after 0.0 days | core stake at return 12.62M, +30d 13.21M, +180d 13.27M, +365d 13.35M
+Hegota forecast | p=0.9 | finality day 43.7 | seats freed 691 | refilled after 68.6 days | core stake at return 5.05M, +30d 5.33M, +180d 5.77M, +365d 5.81M
+Hegota forecast | p=0.99 | finality day 58.9 | seats freed 2222 | refilled after never days | core stake at return 0.50M, +30d 0.54M, +180d 0.70M, +365d 0.99M
+plateau | p=0.75 | finality day 34.5 | seats freed 0 | refilled after 0.0 days | core stake at return 14.95M, +30d 15.39M, +180d 15.47M, +365d 15.56M
+plateau | p=0.9 | finality day 43.8 | seats freed 0 | refilled after 0.0 days | core stake at return 5.98M, +30d 6.30M, +180d 6.61M, +365d 6.66M
+plateau | p=0.99 | finality day 59.1 | seats freed 1430 | refilled after never days | core stake at return 0.59M, +30d 0.63M, +180d 0.84M, +365d 1.19M
+today's credentials | p=0.75 | finality day 34.5 | seats freed 0 | refilled after 0.0 days | core stake at return 4.59M, +30d 4.83M, +180d 5.62M, +365d 6.40M
+today's credentials | p=0.9 | finality day 43.8 | seats freed 0 | refilled after 0.0 days | core stake at return 1.83M, +30d 1.93M, +180d 2.48M, +365d 3.29M
+today's credentials | p=0.99 | finality day 57.2 | seats freed 2040 | refilled after never days | core stake at return 0.18M, +30d 0.20M, +180d 0.28M, +365d 0.40M
+
+## E. Proposals for an emptied core (Hegota forecast, as C)
+[floor] Hegota forecast, 50 waiting 8,192-ETH validators outside (0 offline, ranked first): first ejection day 43.4, last original member gone at day 66.3, core then 1 seats / 8,192 ETH ['big'], finality back day 66.3
+    core seat count changes after that (day, seats): [(66.3, 1), (66.9, 2), (67.5, 3), (68.0, 4), (68.6, 5), (69.2, 6), (69.7, 7), (70.3, 8), (70.9, 9), (71.4, 10), (72.0, 11), (72.6, 12)]
+     30 days after finality: 172 seats, 440,100 ETH, WS period 347 epochs
+     90 days after finality: 6144 seats, 872,445 ETH, WS period 431 epochs
+    180 days after finality: 6144 seats, 876,114 ETH, WS period 432 epochs
+[all_stake] Hegota forecast, 50 waiting 8,192-ETH validators outside (0 offline, ranked first): first ejection day 43.4, last original member gone at day 66.3, core then 1 seats / 8,192 ETH ['big'], finality back day 66.3
+    core seat count changes after that (day, seats): [(66.3, 1), (66.8, 2), (67.3, 3), (67.7, 4), (68.2, 5), (68.7, 6), (69.1, 7), (69.6, 8), (70.1, 9), (70.6, 10), (71.0, 11), (71.5, 12)]
+     30 days after finality: 537 seats, 531,350 ETH, WS period 359 epochs
+     90 days after finality: 6144 seats, 872,445 ETH, WS period 422 epochs
+    180 days after finality: 6144 seats, 876,114 ETH, WS period 422 epochs
+[rebuild] Hegota forecast, 50 waiting 8,192-ETH validators outside (0 offline, ranked first): first ejection day 43.4, last original member gone at day 66.3, core then 6144 seats / 871,222 ETH ['big', 'out'], finality back day 66.3
+    core seat count changes after that (day, seats): [(66.3, 6144)]
+     30 days after finality: 6144 seats, 871,222 ETH, WS period 483 epochs
+     90 days after finality: 6144 seats, 873,668 ETH, WS period 483 epochs
+    180 days after finality: 6144 seats, 877,337 ETH, WS period 484 epochs
+[rebuild_floor] Hegota forecast, 50 waiting 8,192-ETH validators outside (0 offline, ranked first): first ejection day 43.4, last original member gone at day 66.3, core then 6144 seats / 871,222 ETH ['big', 'out'], finality back day 66.3
+    core seat count changes after that (day, seats): [(66.3, 6144)]
+     30 days after finality: 6144 seats, 871,222 ETH, WS period 431 epochs
+     90 days after finality: 6144 seats, 873,668 ETH, WS period 431 epochs
+    180 days after finality: 6144 seats, 877,337 ETH, WS period 432 epochs
+
+## E2. fund_first, as C2 (Hegota forecast)
+[fund_first] Hegota forecast, 1 waiting 8,192-ETH validators outside (1 offline, ranked first), plus online outside [(1, 7000)]: first ejection day 43.4, last original member gone at day 66.3, core then 1 seats / 8,189 ETH ['bigoff'], finality back day 130.0
+    core seat count changes after that (day, seats): [(66.3, 1), (132.2, 2), (134.4, 3), (136.7, 4), (138.9, 5), (141.1, 6), (143.3, 7), (145.6, 8), (147.8, 9), (150.0, 10), (152.2, 11), (154.4, 12)]
+     30 days after finality: 14 seats, 10,276 ETH, WS period 258 epochs
+     90 days after finality: 41 seats, 17,115 ETH, WS period 260 epochs
+    180 days after finality: 82 seats, 27,586 ETH, WS period 264 epochs

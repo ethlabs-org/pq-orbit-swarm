@@ -1,0 +1,16 @@
+half_offline: 123 epochs compared with the pyspec run; largest differences: core_size 0, core_stake 0, carry 0, finalized 0, leak 0
+  (epoch, core size, leak) where either changes
+  pyspec: [(1, 16, 0), (6, 16, 1), (4702, 16, 0)]
+  model:  [(1, 16, 0), (6, 16, 1), (4702, 16, 0)]
+two_thirds_offline: 186 epochs compared with the pyspec run; largest differences: core_size 0, core_stake 8, carry 255, finalized 0, leak 0
+  (epoch, core size, leak) where either changes
+  pyspec: [(1, 16, 0), (6, 16, 1), (5328, 12, 1), (6708, 12, 0), (6724, 13, 0), (6745, 16, 0)]
+  model:  [(1, 16, 0), (6, 16, 1), (5328, 12, 1), (6708, 12, 0), (6724, 13, 0), (6745, 16, 0)]
+core_empties: 153 epochs compared with the pyspec run; largest differences: core_size 16, core_stake 8687, carry 8142, finalized 4469, leak 1
+  (epoch, core size, leak) where either changes
+  pyspec: [(1, 16, 0), (6, 16, 1), (4468, 12, 1), (4469, 8, 1), (4470, 4, 1), (4471, 0, 1), (4473, 0, 0), (4571, 2, 0), (4572, 3, 0), (4573, 7, 0), (4574, 11, 0), (4575, 15, 0), (4576, 16, 0)]
+  model:  [(1, 16, 0), (6, 16, 1), (4468, 0, 1), (4470, 0, 0), (4578, 1, 0), (4579, 3, 0), (4580, 7, 0), (4581, 11, 0), (4582, 15, 0), (4583, 16, 0)]
+core_empties_twice: 435 epochs compared with the pyspec run; largest differences: core_size 16, core_stake 8020, carry 7935, finalized 18174, leak 1
+  (epoch, core size, leak) where either changes
+  pyspec: [(1, 16, 0), (6, 16, 1), (29, 15, 1), (4531, 11, 1), (4532, 7, 1), (4533, 3, 1), (4534, 1, 1), (18174, 0, 1), (18176, 0, 0), (18532, 1, 0), (18534, 4, 0), (18535, 8, 0), (18536, 11, 0), (18537, 15, 0), (18538, 16, 0)]
+  model:  [(1, 16, 0), (6, 16, 1), (27, 15, 1), (4531, 6, 1), (4532, 1, 1), (18196, 0, 1), (18198, 0, 0), (18580, 1, 0), (18582, 5, 0), (18583, 8, 0), (18584, 12, 0), (18585, 15, 0), (18586, 16, 0)]
