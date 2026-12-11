@@ -5,6 +5,21 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: deriving the justified pin at PQ (FCR leaf L8) from the headline's premises
+
+- Tried: deriving `JustifiedPinned` at PQ (L8, #181) from the headline's premises, through the PQ signer lemma, the
+  CoreDrift turnover bounds, the L9 producers and the ExitReserveBound envelope.
+- Scope: FC/PinJustified.lean, PinDriftBound/*, QuorumReserve.lean, CoreDrift.lean, CoreWindow.lean, CoreReserves.lean,
+  ExitReserveBound.lean and HistoricalSigners.lean at ethlabs-org/EthLib@d4a2fe3215e0e99a9e7315d7bbdd7f41a1a75ccc.
+- Yield: the pin reduces to one PQ drift inequality. Its membership half has bounds, but `pinReserve` has no core term
+  to absorb them: one `update_core` can admit 8,192 + 512 ETH of entrants that no term charges. Its balance half has no
+  PQ law, because `PinDriftBound` is fixed to forks before Glamsterdam. Not checked as a run.
+- Retry of: no
+- Killed by: the statement's reserve, and the missing PQ balance-drift laws.
+- Worth retrying: yes, after the reserve is restated with a core term and a slashed-stake alternative, and once the PQ
+  balance drift is a named premise or proved (L11).
+- Evidence: the blocked status on #181 (comment 7625260039).
+
 ## 2026-12-11: deriving the caller's epoch-window read (FCR leaf L2) with only the anchor guard
 
 - Tried: deriving `CallerEpochWindowsRead` (L2, #159) from the headline's premises with only the anchor guard
