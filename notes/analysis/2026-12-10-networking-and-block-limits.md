@@ -5,8 +5,8 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@5fac263895bd28b68420eeada66c3fb91f806e44, ethlabs-org/consensus-specs@294c2a6abaf858f61a2a3f6ab7d87f2dd74c1258, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs@8e74df4e0d7f069bb8ae4c0bb85d4679b814ab1a, ethlabs-org/consensus-specs@eff8706136a7e0ebebc3be6e9520ce6ab96b5b6e, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-slashing-budget-trial@46043d44526d68d570a92086598a03ae3093e474, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md
-updated: 2026-12-10
+links: ethlabs-org/consensus-specs@55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@5fac263895bd28b68420eeada66c3fb91f806e44, ethlabs-org/consensus-specs@294c2a6abaf858f61a2a3f6ab7d87f2dd74c1258, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs@8e74df4e0d7f069bb8ae4c0bb85d4679b814ab1a, ethlabs-org/consensus-specs@eff8706136a7e0ebebc3be6e9520ce6ab96b5b6e, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-slashing-budget-trial@46043d44526d68d570a92086598a03ae3093e474, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md
+updated: 2026-12-11
 ---
 
 ## Question
@@ -48,20 +48,26 @@ block sizes in the normal and worst case, and whether simulated propagation supp
 | Aggregation | none: no aggregators, no `beacon_aggregate_and_proof` topic |
 | `MAX_ATTESTATION_SIGNATURES_PER_BLOCK` | 1,024; 128 on minimal. Counts attestations' set bits plus both indexed attestations of every attester slashing |
 | Distinct `AttestationData` per block | `MAX_ATTESTATIONS_ELECTRA` = 8, inherited |
-| Attester slashings per block | `MAX_ATTESTER_SLASHINGS_ELECTRA` = 1, inherited; no separate signature limit |
+| Attester slashings per block | Since [`55b1cd6c3`](https://github.com/ethlabs-org/consensus-specs/commit/55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495): at most `MAX_ATTESTER_SLASHINGS_PQ` = 64 slashings carrying at most `MAX_ATTESTER_SLASHING_SIGNATURES_PER_BLOCK` = 128 signatures (32 and 64 on minimal), within the 1,024, so attestations keep at least 896. Earlier: `MAX_ATTESTER_SLASHINGS_ELECTRA` = 1, no separate limit |
 | Proposer slashings | 16 per block, inherited; their signatures are outside the cap |
-| `attester_slashing` gossip | REJECT if both attestations together carry more than 1,024 indices |
+| `attester_slashing` gossip | REJECT if both attestations together carry more than 128 indices (1,024 before 55b1cd6c3) |
 
 An attestation in a block carries its attesters' signatures concatenated in validator-index order.
 The proposer builds one `Attestation` per `AttestationData` from the single attestations it received
 (`compute_block_attestations`), re-verifying each in its pre-state.
 
-**The second slashing limit of 128 is not in the spec at 30c8fc45e.** The owners decided it on
-2026-12-10 (128 slashing signatures a block, up to 64 attester slashings, the same 128 on the gossip
-topic). It exists only on the public trial branch `pq-fast/gloas-min-ring-v3-slashing-budget-trial`
-(`MAX_ATTESTER_SLASHING_SIGNATURES_PER_BLOCK` 128, `MAX_ATTESTER_SLASHINGS_PQ` 64). At 30c8fc45e one
-attester slashing of up to 1,024 signatures shares the single budget with votes, and validator.md
-splits evidence into slashings of at most 512 indices a side.
+**The second slashing limit landed on `pq-orbit` at [`55b1cd6c3`](https://github.com/ethlabs-org/consensus-specs/commit/55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495)**, approved by fradamt (decided 2026-12-10). Attester
+slashings in a block carry at most `MAX_ATTESTER_SLASHING_SIGNATURES_PER_BLOCK` = 128 of the block's 1,024 signatures,
+so attestations keep at least 896, and the `AttesterSlashings` list holds `MAX_ATTESTER_SLASHINGS_PQ` = 64 (64 and 32
+on minimal). A new `has_valid_signature_counts(body)` checks both limits; block processing asserts it and
+`beacon_block` gossip rejects a block that fails it, so the two cannot disagree. The `attester_slashing` topic rejects
+a slashing with more than 128 signatures. validator.md splits evidence at 64 indices a side, and the proposer includes
+attester slashings first, within both limits, before attestations take the signatures left. Proposer slashings are
+unaffected: their list is bounded only by its SSZ limit. The trial branch that carried the limits,
+`pq-fast/gloas-min-ring-v3-slashing-budget-trial`, is now empty.
+
+*Superseded at 55b1cd6c3; as it stood at 30c8fc45e:* one attester slashing of up to 1,024 signatures shared the
+single budget with votes, and validator.md split evidence into slashings of at most 512 indices a side.
 
 ### Sizes
 
@@ -159,14 +165,14 @@ validators (100k–720k) the formula expects 12–90 times the real traffic.
 - A slashing counts both of its indexed attestations against the 1,024. Each index carries its own
   signature, so any subset of the shared indices, with their signatures, is itself a valid slashing:
   evidence can be trimmed and split, and the smallest slashing is 2 signatures. validator.md keeps
-  only shared indices and splits at 512 a side; gossip REJECTs a slashing no block could carry
+  only shared indices and splits at 64 a side (512 before 55b1cd6c3); gossip REJECTs a slashing no block could carry
   ([`7375a227c`](https://github.com/ethlabs-org/consensus-specs/commit/7375a227c76fa2525539797b29e61cf09c8181b7)),
   checks it after decoding, and runs the cheap checks before signature verification
   ([`eff870613`](https://github.com/ethlabs-org/consensus-specs/commit/eff8706136a7e0ebebc3be6e9520ce6ab96b5b6e)).
-- **One slashing can fill a block**, and proposers prefer it, since slashing pays about 3,000 times
+- *Before 55b1cd6c3, which caps slashing signatures at 128:* **One slashing can fill a block**, and proposers prefer it, since slashing pays about 3,000 times
   what a vote's signature does. Fork choice still sees every vote on gossip, so heads are unaffected;
   inclusion and justification suffer.
-- **One slashing a block also bounds the pace.** If equivocators each sign different data, every
+- *Before 55b1cd6c3, which allows 64 slashings a block:* **One slashing a block also bounds the pace.** If equivocators each sign different data, every
   slashing covers one pair. FFG counts only the 6,144-member core, so slashing a third of it takes
   about 2,050 blocks, roughly 7 hours, while the chain counts their FFG votes until each is slashed
   (inferred from the limits).
@@ -193,8 +199,8 @@ validators (100k–720k) the formula expects 12–90 times the real traffic.
 
 - The signature size, one subnet, the 1,024 cap and the gossip rules for slashings are in the spec and
   consistent with the simulations, given chunked block propagation and D = 4.
-- The decided second limit for slashings (128 signatures, 64 slashings) still has to land; without it,
-  inherited `MAX_ATTESTER_SLASHINGS_ELECTRA` = 1 sets the pace of slashing.
+- The second limit for slashings (128 signatures, 64 slashings) landed at [`55b1cd6c3`](https://github.com/ethlabs-org/consensus-specs/commit/55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495); the modelled pace with it is in
+  the bullet above (64 / 82 slots to slash a third of the set).
 - The spec's note on `MAX_ATTESTATIONS_ELECTRA` speaks of a block after one missed slot; a block that
   carries four slots of votes has room for only two `AttestationData` per slot.
 
@@ -203,7 +209,6 @@ validators (100k–720k) the formula expects 12–90 times the real traffic.
 - Chunked block propagation: who specifies it, and is it ready in every client by the fork?
 - Should the spec or client defaults set D = 4 on the attestation and block topics, and a validator
   rule for slow proposers' block size?
-- Land the 128 / 64 slashing limits from the trial branch.
 - `AttestationData` per block: keep 8, or raise to 32 (our earlier recommendation for four-slot
   blocks; upstream has 16), which needs a PQ `Attestations` type?
 - Tighten `XMSSSignatures`' SSZ limit to the cap? It changes the hash tree root depth of every
