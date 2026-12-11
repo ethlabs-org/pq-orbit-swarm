@@ -1,0 +1,62 @@
+## 1. Core turnover (stake), from the churn limits
+
+| Population | Core entry churn a day | Worst case a day (all churn spent in the core, WS weights) | Share of core a day, entry only / worst | WS period |
+| --- | ---: | ---: | ---: | ---: |
+| today's credentials (2,048 cap) | 21k ETH | 167k ETH | 0.17% / 1.37% | 4.8 days |
+| Hegota forecast | 57k ETH | 417k ETH | 0.17% / 1.26% | 5.1 days |
+| plateau | 67k ETH | 491k ETH | 0.17% / 1.25% | 5.1 days |
+
+Today's seat holders leaving (mean 0.037 seats/epoch, 90 days): 8.3 seats a day
+
+## 2. Bytes and verifications of one certificate that 2/3 of the core voted for a checkpoint
+
+| Population | Signers for 2/3 of core stake | Raw certificate | XMSS verifications (26-43 us each) |
+| --- | ---: | ---: | ---: |
+| today's credentials (2,048 cap) | 4,092 | 7.4 MB | 4,092 (0.11-0.18 s) |
+| Hegota forecast | 2,740 | 5.0 MB | 2,740 (0.07-0.12 s) |
+| plateau | 3,245 | 5.9 MB | 3,245 (0.08-0.14 s) |
+
+## 3. Holding the core: bootstrap and refresh
+
+Branch from a validator record at index ~2,422,032 to the registry root: 35 hashes (1120 B)
+- bootstrap (whole core): ~3.2 MB (multiproof 57,857 hashes)
+- refresh with 200 new members: ~138 KB (multiproof 2,883 hashes)
+- refresh with 50 new members: ~38 KB (multiproof 829 hashes)
+- refresh with 10 new members: ~9 KB (multiproof 198 hashes)
+- core keys held by the client: 6144 x 36 B = 216 KB; with indices and balances 312 KB
+
+## 4. Sampled certificates: k core members drawn by stake with the client's own randomness
+
+P(a fake checkpoint passes) for an adversary holding share f of core stake, accept if >= t*k sampled sigs are valid:
+
+| k | t | f = 1/3 | f = 0.40 | f = 0.50 | honest miss at h = 0.95 | at h = 0.80 | at h = 0.67 | bytes |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 64 | 0.50 | 4.3e-03 | 6.7e-02 | 5.5e-01 | 1.1e-16 | 1.9e-08 | 1.6e-03 | 127 KB |
+| 64 | 0.60 | 5.6e-06 | 5.7e-04 | 5.2e-02 | 1.1e-16 | 1.3e-04 | 1.2e-01 | 127 KB |
+| 64 | 0.67 | 3.3e-08 | 1.0e-05 | 4.1e-03 | 2.5e-13 | 5.1e-03 | 4.5e-01 | 127 KB |
+| 128 | 0.50 | 7.2e-05 | 1.4e-02 | 5.4e-01 | 0.0e+00 | 9.0e-15 | 2.4e-05 | 254 KB |
+| 128 | 0.60 | 4.8e-10 | 3.3e-06 | 1.3e-02 | 0.0e+00 | 7.6e-08 | 4.3e-02 | 254 KB |
+| 128 | 0.67 | 5.6e-15 | 4.8e-10 | 6.3e-05 | 0.0e+00 | 2.2e-04 | 4.8e-01 | 254 KB |
+| 256 | 0.50 | 2.8e-08 | 7.5e-04 | 5.2e-01 | 0.0e+00 | 0.0e+00 | 6.9e-09 | 508 KB |
+| 256 | 0.60 | 1.6e-18 | 6.3e-11 | 6.9e-04 | 0.0e+00 | 1.0e-13 | 9.0e-03 | 508 KB |
+| 256 | 0.67 | 9.1e-28 | 4.5e-18 | 4.1e-08 | 0.0e+00 | 2.4e-07 | 4.4e-01 | 508 KB |
+
+## 5. Today's sync committee and the PTC, for comparison
+
+- f = 0.33: sync committee >= 342 of 512: 8.3e-54 a period; PTC >= 17 of 32: 1.64% of slots = 118 slots a day
+- f = 0.40: sync committee >= 342 of 512: 1.9e-34 a period; PTC >= 17 of 32: 9.20% of slots = 662 slots a day
+- f = 0.50: sync committee >= 342 of 512: 1.2e-14 a period; PTC >= 17 of 32: 43.00% of slots = 3,096 slots a day
+
+## 6. Light-client bytes a day
+
+| Option | One check a day | Finality every epoch | Every slot |
+| --- | ---: | ---: | ---: |
+| Today's sync committee | 26 KB | 135 KB | 2.1 MB |
+| Core, raw certificate | 5.1 MB | 1,119.1 MB | - |
+| Core, sampled k=128 | 394 KB | 55.8 MB | - |
+| Core, leanVM/zk proof of the certificate | 345 KB | 45.0 MB | - |
+| Epoch committee of 512 signing a checkpoint | 653 KB | 139.6 MB | - |
+| PTC, 32 consecutive slot majorities | 1.0 MB | 231.4 MB | - |
+| Proposer signatures, every block | - | - | 15.1 MB |
+
+(Raw certificate at today's credentials: 7.4 MB a check.)
