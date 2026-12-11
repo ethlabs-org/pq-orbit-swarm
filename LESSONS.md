@@ -5,6 +5,24 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: assembling the PQ pin (FCR leaf L8(iv)) from the two-branch term and the sibling laws
+
+- Tried: assembling `JustifiedPinned` at PQ (L8(iv), #181) from the ruled two-branch term and the sibling laws as
+  #190 and #192 state them.
+- Scope: FC/PinJustified.lean, CheckpointConsistency.lean, QuorumReserve.lean, QuorumDrift.lean,
+  HistoricalSigners.lean, CoreWindow.lean, CoreReserves.lean, ReceiverExits.lean and Consensus/AttestingSets.lean at
+  ethlabs-org/EthLib@9a3ae25d461703aa287857b36018a807afa67ae9.
+- Yield: the drift obligation is `Σ_C − Σ_P + 3·(stake_P(V) − stake_C(V ∩ core_C)) + 3·stake_C(prevCore_C \ core_C \ V)
+  ≤ R`. Departure credit refills the entry budget on both branches, so the premises support
+  `6·(o + d·c) + 6·envelope` (147,456 + 21,504·d ETH on mainnet), not the single envelope ruled. Net admissions don't
+  bound displaced members or entrants displaced again. At d = 256 the supported term is 115% of today's 80% margin.
+  Separates as arithmetic; not checked as a run.
+- Retry of: yes, the third attempt at L8 and the first on the split route.
+- Killed by: departure credit on both branches charged against one envelope, and no displacement law.
+- Worth retrying: yes, once the maintainers pick a term or a depth cap and #190 states the total-admitted form with
+  the displacement half.
+- Evidence: the blocked status on #181 (comment 7626843476).
+
 ## 2026-12-11: the cross-branch PQ exit envelope (FCR leaf L8(iii)) from the tight exit bound
 
 - Tried: generalising the tight exit-reserve bound's source to the split state and applying it on each branch
