@@ -1,11 +1,11 @@
 ---
 kind: analysis
 title: Fast confirmation's safety argument carries over to core-only fork choice with each stake bound read against the core of its source state, but the one-slot 25% bound then holds once a year only up to 10 to 12% Byzantine core stake against 18 to 24% under Heze, and all 196 inherited tests run under PQ after tests-only fixes
-status: draft
+status: final
 authors: casparschwa:orbit-20, kevaundray:t119
 task: #119
-spec: ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
-links: ethlabs-org/pq-orbit-swarm#119, ethlabs-org/consensus-specs@fcf6be6872e91266d3b3d73228f8ffb652668c17, ethlabs-org/consensus-specs@BRANCH_HEAD, ethlabs-org/EthLib work/fradamt/pq-ring@add5e171a4a569f7c6c30cd671cbf0086cb031a4, notes/analysis/2026-12-11-fcr-core-proof-plan.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-spec-rationale-fork-choice.md, notes/analysis/2026-12-10-design-overview.md, notes/findings/2026-12-11-slashed-departures-fund-displacements.md, notes/findings/2026-12-11-empty-core-justifies-without-votes.md, notes/findings/2026-12-11-core-restarts-from-one-validator.md
+spec: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3
+links: ethlabs-org/pq-orbit-swarm#119, ethlabs-org/consensus-specs@fcf6be6872e91266d3b3d73228f8ffb652668c17, ethlabs-org/consensus-specs#10, ethlabs-org/consensus-specs@cb55393e95929f733db4288e9d16b5bbc451bd6c, ethlabs-org/EthLib work/fradamt/pq-ring@75cae298989309eeea25d7bafb3eb0367b0f520c, notes/analysis/2026-12-11-fcr-core-proof-plan.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-spec-rationale-fork-choice.md, notes/analysis/2026-12-10-design-overview.md, notes/findings/2026-12-11-slashed-departures-fund-displacements.md, notes/findings/2026-12-11-empty-core-justifies-without-votes.md, notes/findings/2026-12-11-core-restarts-from-one-validator.md
 updated: 2026-12-11
 ---
 
@@ -18,24 +18,28 @@ inherited fast confirmation tests run under `fork=pq`?
 
 ## Method
 
-**Sources.** The spec at `f7dcb5cba`:
-[`specs/phase0/fast-confirmation.md`](https://github.com/ethlabs-org/consensus-specs/blob/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef/specs/phase0/fast-confirmation.md),
-[`specs/gloas/fast-confirmation.md`](https://github.com/ethlabs-org/consensus-specs/blob/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef/specs/gloas/fast-confirmation.md),
+**Sources.** The spec at `81116d48b`:
+[`specs/phase0/fast-confirmation.md`](https://github.com/ethlabs-org/consensus-specs/blob/81116d48b8ff0fa50ff4d19b22045c64d5df71d3/specs/phase0/fast-confirmation.md),
+[`specs/gloas/fast-confirmation.md`](https://github.com/ethlabs-org/consensus-specs/blob/81116d48b8ff0fa50ff4d19b22045c64d5df71d3/specs/gloas/fast-confirmation.md),
 and pq-orbit's
-[`fork-choice.md`](https://github.com/ethlabs-org/consensus-specs/blob/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef/specs/_features/pq/fork-choice.md)
+[`fork-choice.md`](https://github.com/ethlabs-org/consensus-specs/blob/81116d48b8ff0fa50ff4d19b22045c64d5df71d3/specs/_features/pq/fork-choice.md)
 and
-[`beacon-chain.md`](https://github.com/ethlabs-org/consensus-specs/blob/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef/specs/_features/pq/beacon-chain.md).
-The record was first written at `fcf6be687` and re-read at `f7dcb5cba`, which changes fork choice at the upgrade
-(the store no longer rewrites Heze states, and checkpoint states are read through `get_checkpoint_state`; see
-[spec-rationale-fork-choice](2026-12-10-spec-rationale-fork-choice.md)). The rows it changes are 2, 17 and 21; rows
-4 and 19 follow the proof plan as updated since. The fast confirmation test files are the same at both SHAs.
-EthLib at `work/fradamt/pq-ring@add5e171a4a569f7c6c30cd671cbf0086cb031a4`: the headline
-`Execution.confirmedWalk_end_on_honest_heads` (`EthLib/Consensus/Proofs/ForkChoice/FastConfirmationSafety.lean`),
-its named hypotheses, and `SOUNDNESS.md`, "Fast confirmation rule". Every EthLib name below was looked up at that SHA
-and at `c64d57ac7`, the pin of the proof plan. That headline covers the forks before Gloas;
-several of its premises already carry a PQ branch there, and the table says where. The plan for the PQ proof is
+[`beacon-chain.md`](https://github.com/ethlabs-org/consensus-specs/blob/81116d48b8ff0fa50ff4d19b22045c64d5df71d3/specs/_features/pq/beacon-chain.md).
+The record was first written at `fcf6be687` and re-read at `81116d48b`. Of the commits between, `f7dcb5cba` changes
+fork choice at the upgrade (the store no longer rewrites Heze states, and checkpoint states are read through
+`get_checkpoint_state`; see [spec-rationale-fork-choice](2026-12-10-spec-rationale-fork-choice.md)), `a5e2fd145` and
+`476f6dc50` change gossip validation at the upgrade (a PQ head state for signatures, and attestations whose target is
+before the upgrade ignored), and `55b1cd6c3` caps the attester slashings of a block. No later commit touches a
+fork-choice or fast confirmation document. The rows these change are 2, 16, 17 and 21; rows 4, 6, 15, 18, 19 follow
+EthLib and the proof plan as they stand now. The inherited fast confirmation test files are the same at both SHAs; a
+shared attestation helper changed, so Part 3 was rerun at `81116d48b`.
+EthLib at `work/fradamt/pq-ring@75cae298989309eeea25d7bafb3eb0367b0f520c`: the pre-Gloas headline
+`Execution.confirmedWalk_end_on_honest_heads` and the PQ headline `Execution.confirmedWalk_end_on_honest_heads_pq`
+(both in `EthLib/Consensus/Proofs/ForkChoice/FastConfirmationSafety.lean`), their named hypotheses, `SOUNDNESS.md`,
+"Fast confirmation rule", and PQ-FORK's list of the PQ headline's open premises. Every EthLib name below was looked
+up at that SHA. The plan for the PQ proof is
 the record [fcr-core-proof-plan](2026-12-11-fcr-core-proof-plan.md), which names this record as its companion;
-its leaves are cited below as L7, L8, L9, L11 and T2. The fast confirmation paper
+its leaves are cited below as L7, L8, L9, L11, L12 and T2. The fast confirmation paper
 (arXiv 2405.00549v4) was **not read**: it could not be opened in this work. Its Assumptions 1 to 3, Definitions 4
 and 5 and Lemmas 1 to 4 are taken as the spec's notes and EthLib's statements and comments report them. A row below
 that cites the paper cites it through those two.
@@ -46,9 +50,9 @@ that cites the paper cites it through those two.
   and no search for a counterexample was run.
 - Part 2 is computed by [`core_tail.py`](2026-12-11-fast-confirmation-core-only/core_tail.py); its output is
   [`core_tail.out.md`](2026-12-11-fast-confirmation-core-only/core_tail.out.md).
-- Part 3 is from test runs on the minimal preset, at the base and on the branch of test fixes. The first runs, at
-  `fcf6be687`, were on a machine with 8 cores and 15 GB; the runs at `f7dcb5cba` were on a machine with many more
-  cores. The commands are in Part 3.
+- Part 3 is from test runs, at the base and on the branch of test fixes. The first runs, at `fcf6be687`, were on a
+  machine with 8 cores and 15 GB; the runs at `81116d48b` were on a machine with many more cores. The commands are
+  in Part 3.
 
 **Notation.** `C` is the store's current epoch, `J` the epoch of a justified checkpoint, `F` the upgrade epoch.
 core(E), orbit(E) and set(E) are the core, the orbit and the whole attesting set of epoch E in a state that holds
@@ -79,7 +83,8 @@ and `will_no_conflicting_checkpoint_be_justified`, read the pulled-up head state
 Committees come from set(E) of each slot's epoch. Four sets therefore appear below: core(J), core(C), set(E), and,
 for proposers, all attesting candidates.
 
-"Holds?" says whether the assumption holds in pq-orbit at `fcf6be687` for `J ≥ F`. "Reasoned" marks a conclusion
+"Holds?" says whether the assumption holds in pq-orbit at `81116d48b` under the upgrade assumption above. "Reasoned"
+marks a conclusion
 from reading the spec that no run checked.
 
 #### Network and votes
@@ -89,14 +94,14 @@ from reading the spec that no run checked.
 | 1 | Synchrony: from the current slot on, honest attestations of a slot arrive by its end (spec introduction; paper §2; EthLib `Synchronous`, `DelayFits`, `Prompt`, `BlocksAdmitted`) | Only blocks and the core's attestations need it: an orbit vote changes no weight. Votes are single XMSS attestations, 256 a slot on mainnet, with no aggregation | Assumed, unchanged in form | No stake total | `on_attestation`, `validate_on_attestation` |
 | 2 | Honest duty votes pass the committee check of their target state, and duties agree with the committees the rule reads (EthLib `ValidatedDutyVotes`, `AssignmentWindowAgreement`; spec: `get_slot_committee` "MUST support committees of epochs starting from `current_epoch - 2`") | A state holds set(E) for its previous, current and next epoch only. The rule reads a slot's committees from the head's ancestor at that slot, processed to the slot's epoch. `process_attesting_set_update` fixes set(E) at the end of E − 2, and the seed of its shuffle is the RANDAO mix at that same point, so two chains agree on both when they share that state. Since `f7dcb5cba` a slot before F reads from its Heze ancestor and gives that slot's Heze committees, drawn from all active validators, not from a set(E) | Yes, for a slot at or after F of any age whose ancestor state the store holds (reasoned). Under the upgrade assumption the rule reads no slot before F: J ≤ C − 1 gives C ≥ F + 1, the descendant walk of `get_latest_confirmed` starts from a root of epoch C − 1 or later, and `is_confirmed_chain_safe` checks only strict descendants of J's root, so every window starts after a block of epoch F or later (reasoned). Its second half is needed: with J = F and a root from before F (F's first slots empty), reconfirmation at the start of F + 1 weighs the first block of F over a window that begins in F − 1, with Heze committees | set(E), core and orbit, of the slot's epoch | `get_slot_committee`, `get_attesting_set`, `process_attesting_set_update`, `get_beacon_committee`, `is_confirmed_chain_safe`, `compute_safety_threshold` |
 | 3 | Each counted supporter of a block is a member of the window that the threshold weighs (spec notes on `get_node_support_between_slots` and `get_equivocation_score`: the source is at most two epochs from the window, "less than `MAX_SEED_LOOKAHEAD`", so the committees are "consistent with the `balance_source` validator set"; EthLib `supportersOf_mem_committees`, `NewlyActiveVotersInHeadWindow`) | The quoted reason is false in pq-orbit. A seat in set(E) is fixed at the end of E − 2, with `MIN_SEED_LOOKAHEAD` epochs of lookahead, where Heze fixes activity 1 + `MAX_SEED_LOOKAHEAD` epochs ahead, and core(J) differs from core(C − 1) and core(C). The conclusion holds for another reason: support, window weight and equivocation score all keep only `get_fork_choice_indices` of the source, and a vote for a block of the previous or current epoch is cast in an epoch whose set the vote's chain and the head share | Yes for the block's supporters (reasoned). One exception, as in Heze: a vote on a branch that left the head's chain two epochs before the vote's target, by a core(J) member seated at the target epoch on that branch only. Heze has it for validators activated at the target epoch; in pq-orbit the branches can also disagree on who is seated | core(J), intersected with set(E) of each slot | `get_node_support_between_slots`, `compute_committee_weight_between_slots`, `get_equivocation_score`, `get_fork_choice_indices` |
-| 4 | A voter for the current target is in the committees the rule reads even when the head block is two or more epochs old (EthLib `StaleHeadVotersInWindow`, whose comment says a rule that read the committees from the pulled-up head state would not need it) | pq-orbit's `get_slot_committee` processes the head's ancestor to the slot's epoch. For a stale head that is the pulled-up head state, the state the vote's target check reads | Not needed at PQ: it holds by construction for votes whose target block is the stale head (reasoned). The proof plan no longer has it as a premise of the PQ headline, and EthLib gates it on `fork < .pq` (`ConfirmedCalls.lean`, `TargetCount.lean` at `add5e171a`) | set(C) of the pulled-up head state | `get_slot_committee`, `get_pulled_up_head_state` |
+| 4 | A voter for the current target is in the committees the rule reads even when the head block is two or more epochs old (EthLib `StaleHeadVotersInWindow`, whose comment says a rule that read the committees from the pulled-up head state would not need it) | pq-orbit's `get_slot_committee` processes the head's ancestor to the slot's epoch. For a stale head that is the pulled-up head state, the state the vote's target check reads | Not needed at PQ: it holds by construction for votes whose target block is the stale head (reasoned). The proof plan no longer has it as a premise of the PQ headline, and EthLib gates it on `fork < .pq` (`ConfirmedCalls.lean`, `TargetCount.lean` at `75cae2989`) | set(C) of the pulled-up head state | `get_slot_committee`, `get_pulled_up_head_state` |
 
 #### The counted set
 
 | # | Assumption and where it is stated | Under core-only fork choice | Holds? | Read against | pq-orbit functions |
 |---|---|---|---|---|---|
 | 5 | Assumption 1: the validators and their weights are fixed, and only Byzantine validators are slashed (paper §3.2, per EthLib `StaticPair` and `VoteCounted`) | The counted set is the core, and `compute_core_indices_and_update_churn` changes it at every epoch. Entrants enter within a budget: the carried `core_entry_balance`, `get_core_entry_churn_limit`, and the balance of members that left the candidates. Each entrant can displace the lowest-ranked member. The orbit is redrawn every epoch and is never counted. A vote cast before its voter was counted (as an orbit member, or by a new entrant) is kept in `store.latest_messages` and starts to count once the justified epoch reaches an epoch whose core holds the voter; Heze has the same effect for validators activated after J | Not as stated, as in Heze. Holds as a bound: per update, the entering stake is at most the budget, and the leaving stake at most the departures plus the displaced | core(J) of each justified checkpoint a store uses while the confirmation matters | `compute_core_indices_and_update_churn`, `get_core_entry_churn_limit`, `get_core_rank` |
-| 6 | Stake that leaves the counted set shows in the source as a near exit (EthLib `exitReserve`, `ReceiverWindowExitsNear`, `Preset.SeedLookaheadAtLeastThree`; from PQ `VoterLossWithin`, `RunCoreOpeningWithin`, `RunCoreChurnWithin`, `RunCoreDepartedWithin`, `RunUpdateFallWithin`, `nonExitOmitted`) | A core member can lose its seat without a near exit epoch: a higher-ranked entrant displaces it, or it is slashed, which removes it from the candidates at the next update, before its exit epoch. A source state from before the displacement or the slashing shows neither. `MAX_SEED_LOOKAHEAD ≥ 3` still holds as a parameter fact, but it no longer says who is seated | The exit form fails. The turnover form, EthLib's PQ premises (leaf L9 of the proof plan), is the one to use. Slashed departures have no churn limit ([finding](../findings/2026-12-11-slashed-departures-fund-displacements.md)) | core(J) stake. Per update: `core_entry_balance` (at most 8,192 ETH), half the consolidation churn (about 258 ETH at the Hegotá forecast, by arithmetic from the constants), and the departures | `process_attesting_set_update`, `compute_core_indices_and_update_churn` |
+| 6 | Stake that leaves the counted set shows in the source as a near exit (EthLib `exitReserve`, `ReceiverWindowExitsNear`, `Preset.SeedLookaheadAtLeastThree`; from PQ `VoterLossWithin`, `RunCoreOpeningWithin`, `RunCoreChurnWithin`, `RunCoreDepartedWithin`, `RunUpdateFallWithin`, `nonExitOmitted`) | A core member can lose its seat without a near exit epoch: a higher-ranked entrant displaces it, or it is slashed, which removes it from the candidates at the next update, before its exit epoch. A source state from before the displacement or the slashing shows neither. `MAX_SEED_LOOKAHEAD ≥ 3` still holds as a parameter fact, but it no longer says who is seated | The exit form fails. The turnover form, EthLib's PQ premises, is the one to use. Leaf L9 has landed: `runCoreOpeningWithin_of_run`, `runCoreChurnWithin_of_run` and `runCoreDepartedWithin_of_run` produce three of them from a run, with the bounds `MAX_EFFECTIVE_BALANCE_PQ`, the core entry churn cap and `CORE_SIZE · MAX_EFFECTIVE_BALANCE_PQ`. The last is the whole core: slashed departures have no churn limit ([finding](../findings/2026-12-11-slashed-departures-fund-displacements.md)), and the run bound does not narrow them | core(J) stake. Per update: `core_entry_balance` (at most 8,192 ETH), the core entry churn, and the departures | `process_attesting_set_update`, `compute_core_indices_and_update_churn`, `get_core_entry_churn_limit` |
 | 7 | One whole epoch of honest duties outweighs the rest of the counted stake and the boost (EthLib `LateDutyMajority`) | The counted stake is core(J); duties come from set(E). A member of core(J) with no seat in epoch E has no duty: it adds nothing to the honest side and stays in the total | Yes while the turnover since J is small against the margin (reasoned) | core(J) against set(E) | `get_attestation_score`, `get_beacon_committee` |
 
 #### The Byzantine share
@@ -120,24 +125,25 @@ from reading the spec that no run checked.
 
 | # | Assumption and where it is stated | Under core-only fork choice | Holds? | Read against | pq-orbit functions |
 |---|---|---|---|---|---|
-| 15 | The FFG estimate predicts the count that justification makes (spec notes on both `will_*` functions; EthLib `JustifiedPinned`, `QuorumDriftWithin`) | Both checks compare the honest support with `get_total_core_balance` of the pulled-up head state, core(C). Justification at the end of C counts core(C) votes against core(C). Justification of the same target one epoch later counts core(C) votes against the total of core(C + 1), at that epoch's balances | Exactly, for the count at the end of C. For the later count, up to the stake by which core(C + 1) exceeds core(C): one update's budget and one effective-balance update. Heze has the same gap through activations. The proof plan's leaves L8 and L11 are these two premises at PQ | core(C) in the rule; core(C + 1) in the later count | `will_no_conflicting_checkpoint_be_justified`, `will_current_target_be_justified`, `process_justification_and_finalization` |
-| 16 | Assumption 3: the votes of a target with an honest quorum are on chain and counted by the start of the epoch after next (paper §4.2, per EthLib `TargetIncluded`) | The quorum is two thirds of the core's balance, cast by members of core(E). Inclusion has less room: a block holds `MAX_ATTESTATION_SIGNATURES_PER_BLOCK` = 1,024 single signatures, four slots of the attesting set, where an Electra block holds `MAX_ATTESTATIONS_ELECTRA` = 8 aggregates. The room is shared with the orbit's votes and with attester slashings, and `compute_block_attestations` does not prefer core votes. Proposers are drawn from all attesting candidates, so the share of honest proposals is a share of active stake, not of the core | Assumed. It holds if honest proposers fill about one slot in four over the two epochs (reasoned from the capacity; not run) | core(E) for the quorum; all attesting candidates for who includes | `get_beacon_proposer_indices`, `compute_block_attestations`, `process_attestation` |
+| 15 | The FFG estimate predicts the count that justification makes (spec notes on both `will_*` functions; EthLib `JustifiedPinned`, `QuorumDriftWithin`) | Both checks compare the honest support with `get_total_core_balance` of the pulled-up head state, core(C). Justification at the end of C counts core(C) votes against core(C). Justification of the same target one epoch later counts core(C) votes against the total of core(C + 1), at that epoch's balances | Exactly, for the count at the end of C. For the later count, up to the stake by which core(C + 1) exceeds core(C): one update's budget and one effective-balance update. Heze has the same gap through activations. In EthLib's PQ headline `QuorumDriftWithin` is still an open premise (leaf L11), and `JustifiedPinned` is now derived by `justifiedPinned_of_pq_setting` within depth 4 (leaf L8, stage 1) from three open premises, `PinCoreLedgerLaw`, `PinExitEnvelopeLaw` and `PinBalanceDriftWithin`, with a new alternative `PinCoreSlashed` in the conclusion: core stake slashed near a state that an honest store reads. That alternative is the slashed departures of row 6 | core(C) in the rule; core(C + 1) in the later count | `will_no_conflicting_checkpoint_be_justified`, `will_current_target_be_justified`, `process_justification_and_finalization` |
+| 16 | Assumption 3: the votes of a target with an honest quorum are on chain and counted by the start of the epoch after next (paper §4.2, per EthLib `TargetIncluded`) | The quorum is two thirds of the core's balance, cast by members of core(E). Inclusion has less room: a block holds `MAX_ATTESTATION_SIGNATURES_PER_BLOCK` = 1,024 single signatures, four slots of the attesting set, where an Electra block holds `MAX_ATTESTATIONS_ELECTRA` = 8 aggregates. Since `55b1cd6c3` attester slashings take at most `MAX_ATTESTER_SLASHING_SIGNATURES_PER_BLOCK` = 128 of them, so attestations keep at least 896, three and a half slots. Minimal's 128 and 64 fit only small test states, not a full set. The room is shared with the orbit's votes, and `compute_block_attestations` does not prefer core votes. Proposers are drawn from all attesting candidates, so the share of honest proposals is a share of active stake, not of the core | Assumed, as in EthLib's PQ headline. On mainnet it holds if honest proposers fill about two slots in seven, 8,192 votes an epoch at 896 a block (reasoned from the capacity; not run) | core(E) for the quorum; all attesting candidates for who includes | `get_beacon_proposer_indices`, `compute_block_attestations`, `has_valid_signature_counts`, `process_attestation` |
 | 17 | The observed justified checkpoint was seen by every honest node at the epoch start, and the accepted roots have a recent realized justification (spec `FastConfirmationStore` and step 4 of `get_latest_confirmed`; EthLib `AcceptedRealizedRecent`, `AcceptedRealizedHead`, per-call obligations) | These read store and state fields that pq-orbit does not change. The state of the observed checkpoint also fixes core(J), and it is a function of the checkpoint: `store_target_checkpoint_state` processes the block state of its root to the checkpoint epoch's first slot, and both balance sources read it through `get_checkpoint_state`. At `fcf6be687` PQ's `update_checkpoints` also stored it on justification; `f7dcb5cba` removed that override, so PQ fills it as phase0 does, when `on_attestation` first sees the checkpoint as a target. Honest nodes therefore weigh the same core | Yes, unchanged | No stake total | `update_fast_confirmation_variables`, `get_current_balance_source`, `get_previous_balance_source`, `get_checkpoint_state`, `store_target_checkpoint_state` |
 
 #### Floors, ceilings, parameters and the upgrade
 
 | # | Assumption and where it is stated | Under core-only fork choice | Holds? | Read against | pq-orbit functions |
 |---|---|---|---|---|---|
-| 18 | More than 1.5 increments of justification stake in every epoch call and held state (EthLib `HeldRunStakeFloor`, `HeldTerminalStakeFloor`) | The justification stake is the core's (EthLib `justificationKeys`). pq-orbit has runs below the floor: a core emptied in a leak has a total of one increment and justifies with no votes | An assumption that excludes those runs ([empty core](../findings/2026-12-11-empty-core-justifies-without-votes.md), [core of one](../findings/2026-12-11-core-restarts-from-one-validator.md)) | The core's total | `get_total_core_balance` |
-| 19 | The active stake of each checkpoint state is at most 2·10^17 Gwei, so the weights fit 64 bits (EthLib `CheckpointStakeCeiling`, `Config.ProposerScoreFits`) | EthLib's `ActiveStakeAtMost` sums `balanceAt`, the effective balance, over the active indices, which in pq-orbit are the attesting set: `CORE_SIZE` + `ORBIT_SIZE` = 8,192 seats, 16,384 at the type's limit, each at most `MAX_EFFECTIVE_BALANCE_PQ` = 8,192 ETH, so at most 6.7·10^16 Gwei, or 1.34·10^17 at the limit | Holds while the set has at most 8,192 members and every effective balance is within the cap (arithmetic). Neither is kept by the type: the size comes from the core and orbit draws and the cap from `get_max_effective_balance` in `process_effective_balance_updates`. Leaf L7 of the proof plan proves it from runs with `AttestingSetsSized` and the cap, matching this row | The attesting set | `get_active_validator_indices`, `get_max_effective_balance`, `process_effective_balance_updates` |
+| 18 | More than 1.5 increments of justification stake in every epoch call and held state (EthLib `HeldRunStakeFloor`, `HeldTerminalStakeFloor`), and from PQ at least `SLOTS_PER_EPOCH` proposer candidates at each epoch end reached from a held state (EthLib `HeldCandidatesFloor`, the input of leaf L12) | The justification stake is the core's (EthLib `justificationKeys`). pq-orbit has runs below the floor: a core emptied in a leak has a total of one increment and justifies with no votes. The candidate floor is a liveness premise: without candidates a PQ epoch transition fails, so the rule's reads of later committees fail with it | Assumptions that exclude those runs ([empty core](../findings/2026-12-11-empty-core-justifies-without-votes.md), [core of one](../findings/2026-12-11-core-restarts-from-one-validator.md)). Both stake floors are premises of the PQ headline; the candidate floor gives the committee reads of leaves L3 and L4 a route, which the headline still takes as named premises | The core's total; for candidates, all attesting candidates | `get_total_core_balance`, `get_beacon_proposer_indices` |
+| 19 | The active stake of each checkpoint state is at most 2·10^17 Gwei, so the weights fit 64 bits (EthLib `CheckpointStakeCeiling`, `Config.ProposerScoreFits`) | EthLib's `ActiveStakeAtMost` sums `balanceAt`, the effective balance, over the active indices, which in pq-orbit are the attesting set: `CORE_SIZE` + `ORBIT_SIZE` = 8,192 seats, 16,384 at the type's limit, each at most `MAX_EFFECTIVE_BALANCE_PQ` = 8,192 ETH, so at most 6.7·10^16 Gwei, or 1.34·10^17 at the limit | Holds while the set has at most 8,192 members and every effective balance is within the cap (arithmetic). Neither is kept by the type: the size comes from the core and orbit draws and the cap from `get_max_effective_balance` in `process_effective_balance_updates`. In EthLib's PQ headline it is still an open premise; leaf L7 of the proof plan is to prove it from runs with `AttestingSetsSized` and the cap, matching this row | The attesting set | `get_active_validator_indices`, `get_max_effective_balance`, `process_effective_balance_updates` |
 | 20 | Parameter facts (EthLib's hypotheses `half` and `increment`, and `MaxEffectiveBalancesAligned`, `CapOrder`, `ActivationWithinMaxEffective`, `IncrementWithinUpwardBand`, `InclusionDelayPositive`, `Config.CommitteeWindowsFit`, `MIN_SEED_LOOKAHEAD ≥ 1`) | `CONFIRMATION_BYZANTINE_THRESHOLD` is 25, the increment is 10^9 Gwei, and `MAX_EFFECTIVE_BALANCE_PQ` is 8,192 increments | The three named values were read in the configs and presets. The other facts were not rechecked for the PQ presets | None | None |
-| 21 | No upgrade inside the horizon (EthLib `forkWindow`, `HeldStatesBeforeUpgrade`); at `fcf6be687`, the spec's note on `get_slot_committee`: no fast confirmation across the upgrade until the justified checkpoint reaches the upgrade epoch | Since `f7dcb5cba`, committees of slots before F are Heze committees read from Heze ancestors (row 2), and a checkpoint before F is read by `get_checkpoint_state` as its block state processed to F, whose core the upgrade computed. The note on `get_slot_committee` was removed with the store upgrade | Assumed here, in the form of the paragraph "The upgrade" above. At the base the spec states no such rule, in prose or in code; the code guard is on the trial layer. The proof plan leaves it as T2, which it calls not stateable because the guard is only a note; at the base there is no note either | None | `get_slot_committee`, `get_checkpoint_state`, `get_previous_balance_source`, `get_current_balance_source` |
+| 21 | No upgrade inside the horizon (EthLib `forkWindow`, `HeldStatesBeforeUpgrade`); at `fcf6be687`, the spec's note on `get_slot_committee`: no fast confirmation across the upgrade until the justified checkpoint reaches the upgrade epoch | Since `f7dcb5cba`, committees of slots before F are Heze committees read from Heze ancestors (row 2), and a checkpoint before F is read by `get_checkpoint_state` as its block state processed to F, whose core the upgrade computed. The note on `get_slot_committee` was removed with the store upgrade. Since `476f6dc50` gossip also ignores attestations whose target is before F, as `validate_on_attestation` already did | Assumed here, in the form of the paragraph "The upgrade" above. At the base the spec states no such rule, in prose or in code; the code guard is on the trial layer. EthLib's PQ headline is anchored at PQ (`pq : .pq ≤ fork`) with a single-fork store, and the proof plan now treats the cross-upgrade case (T2) as out of that model's scope. The plan reports that a re-run at `f7dcb5cba` of the known wrong-confirmation construction found none; that run is not this record's, and was not repeated here | None | `get_slot_committee`, `get_checkpoint_state`, `get_previous_balance_source`, `get_current_balance_source`, `validate_on_attestation` |
 
 EthLib's per-call obligations (`CallObligations`, `MemberObligations`) are rows 9 and 17, the reserves of rows 6
 and 8, rows 3 and 7, a read of the source checkpoint that pq-orbit does not change (`EarlyJustifiedReadsSource`),
 and two terms that ask more than the rule checks: a margin `shift + 2B` above `is_one_confirmed`'s inequality, and
 `RunDriftReserve` for the drift of later windows. `is_one_confirmed` has no slack for a counted set that moves. So
-the planned theorem will cover fewer calls than the rule confirms, in pq-orbit by the turnover of rows 5 and 6.
+the planned theorem will cover fewer calls than the rule confirms, in pq-orbit by the turnover of rows 5 and 6. The
+PQ headline keeps `CallObligations` as a premise of each call.
 
 Three points for the premises of the proof plan ([fcr-core-proof-plan](2026-12-11-fcr-core-proof-plan.md)):
 
@@ -175,8 +181,42 @@ hypergeometric. The script sums that distribution over the failing region, in fl
 no sampling. It rechecks 30 cells with integer binomials (largest relative error 2.6e-11), compares two cells with a
 seeded simulation of the draw (4.04e-2 against 0.0399 ± 0.0016, and 6.80e-2 against 0.0688 ± 0.0021), and
 reproduces the four figures of the record's section 1 (23.86%, 16.58%, 17.74%, 20.36%) under that record's
-convention. It needs Python 3.10 or later and no packages, and runs in about a minute on one core:
-`python3 core_tail.py > core_tail.out.md`.
+convention. It needs Python 3.10 or later and no packages, and runs in under a minute on one core:
+`python3 core_tail.py > core_tail.out.md` (sha256 of the script `b242f134…f5af7846`, of the output
+`ed213122…c309acf6`; rerun for this revision of the record, the output is identical byte for byte). Slots a year
+are mainnet's 2,629,800 on both presets, so the presets compare.
+
+The equal-balance column of both one-slot tables can be reproduced without the companion file. This snippet sums
+the same distribution with integer binomials, exactly, in a few seconds; its output matches the column to the
+printed digits (mainnet: 5.73e-10, 2.09e-07, 1.09e-04, 6.36e-03, 4.04e-02 at β = 10, 12, 15, 18, 20%; minimal:
+6.82e-39, 3.53e-27, 3.46e-15, 9.44e-08, 1.43e-04):
+
+```python
+from fractions import Fraction
+from math import comb
+
+CORE_SIZE, ORBIT_SIZE, YEAR = 6144, 2048, 2629800  # slots a year at 12 s
+
+
+def one_slot_fail(beta, slots_per_epoch):
+    """Exact P(Byzantine > 25% of a slot's counted weight), equal balances, core and orbit shuffled together."""
+    byz = round(beta * CORE_SIZE)
+    hon = CORE_SIZE - byz
+    seats = (CORE_SIZE + ORBIT_SIZE) // slots_per_epoch
+    c_byz = [comb(byz, k) for k in range(seats + 1)]
+    c_hon = [comb(hon, h) for h in range(seats + 1)]
+    c_orb = [comb(ORBIT_SIZE, o) for o in range(seats + 1)]
+    ways = 0
+    for k in range(1, seats + 1):  # fails iff 4k > k + h, i.e. h < 3k
+        ways += c_byz[k] * sum(c_hon[h] * c_orb[seats - k - h] for h in range(min(3 * k, seats - k + 1)))
+    return Fraction(ways, comb(CORE_SIZE + ORBIT_SIZE, seats))
+
+
+for preset, slots in (("mainnet", 32), ("minimal", 8)):
+    for beta in (0.10, 0.12, 0.15, 0.18, 0.20, 0.22, 0.24, 0.25, 0.30, 0.33):
+        p = one_slot_fail(beta, slots)
+        print(f"{preset} beta={beta:.2f} P={float(p):.2e} per_year={float(p) * YEAR:.3g}")
+```
 
 **Balance models.** *Equal*: every core validator has the same balance. *Heavy*: the Byzantine validators are at
 8,192 ETH and the honest ones share the rest of the core's stake equally over the remaining seats. *Mixed*: honest
@@ -252,19 +292,23 @@ a slot fails as soon as 3 of its 8 members are Byzantine: with probability 0.022
 There are 196: 193 in `test/phase0/fast_confirmation/` and 3 in `test/gloas/fast_confirmation/`. All are limited to
 the minimal preset (`with_presets([MINIMAL], reason="too slow")`), and 194 run only when test vectors are generated
 (`only_generator("too slow")`), which `make test` does with `reftests=true`. So the two commands of SWARM.md say
-little about them, and the inventory needs the vector-generating run.
+little about them, and the inventory needs the vector-generating run. The filter `k=fast_confirmation` also
+matches two PQ tests that are not inherited, `test_fast_confirmation_helpers_across_the_upgrade` and
+`test_fast_confirmation_end_to_end_across_upgrade` in `test/pq/unittests/test_fork_choice_upgrade.py`; they are
+counted apart below.
 
-**At the base** (`fcf6be687`; a machine with 8 cores and 15 GB):
+**At the base** (`81116d48b`), vector-generating run on minimal,
+`make test fork=pq preset=minimal k=fast_confirmation reftests=true`, on a machine with many cores, with a limit of
+40 minutes for the run (it took 6):
 
-| Run | Passed | Failed | Skipped | No result in 30 minutes |
+| Inherited tests | Passed | Failed | Skipped | No result |
 |---|---:|---:|---:|---:|
-| The pytest command of `make test fork=pq k=fast_confirmation`, without the build step | 2 | 0 | 194, "too slow" | 0 |
-| The same with `preset=mainnet` | 0 | 0 | 196 | 0 |
-| Vector-generating run on minimal: `pytest --fork=pq --preset=minimal --reftests -k fast_confirmation`, 6 workers, with a 30-minute limit per test, 40 minutes in all | 153 | 4 | 39, not run for PQ | 0 |
+| 196 | 153 | 4 | 39, "none of the recognized phases are executable" (not run for PQ) | 0 |
 
-LESSONS.md (2026-12-10) reports nine failures and one test with no result in 45 minutes at `cfb86f3eb`. At the base
-four fail and none hangs. The test named there,
-`test_will_current_target_be_justified_fails_with_new_validator_activated_in_head_state`, now fails within
+The two PQ tests pass. The first count, at `fcf6be687` on a machine with 8 cores, was the same: 153, 4 and 39, none
+hanging. LESSONS.md (2026-12-10) reports nine failures and one test with no result in 45 minutes at `cfb86f3eb`.
+At the base the test named there,
+`test_will_current_target_be_justified_fails_with_new_validator_activated_in_head_state`, fails within
 minutes, at its assertion that the FFG check does not pass.
 
 **The four failures have one cause.** Each deposits a large validator and needs it active in the head state but
@@ -285,17 +329,22 @@ This is the scenario of row 5, and it is the only place where the inherited test
 [b9f4367c7](https://github.com/ethlabs-org/consensus-specs/commit/b9f4367c7a97ca1adb3c982426a84c1cc8451286)
 with upstream pq's test changes, by `with_all_phases_from_except(..., [PQ])` and with no reason given: 24 of
 `test_fcr_previous_epoch_*`, 8 in `test_is_one_confirmed.py`, 4 in `test_restart_gu.py`, 2 in
-`test_revert_finality.py` and 1 in `test_reconfirmation.py`. Run for PQ again at the base, 35 pass unchanged and 4
-fail:
+`test_revert_finality.py` and 1 in `test_reconfirmation.py`. Run for PQ again at the base, with only their
+decorators changed, 35 pass unchanged (the run above with the branch's first commit laid over the base: 190 passed,
+4 failed, 4 still not run) and 4 fail (those four run alone over the base with their decorators changed too: all
+four fail, at `assert 35 in` the committee, at `assert None is not None` for the searched slot, and at the weight
+assertion of the recently activated validator):
 
 | Test (`test_is_one_confirmed.py`) | Why it fails under PQ | Ring-only? |
 |---|---|---|
 | `test_is_one_confirmed_fails_recently_activated_validator_voting_in_empty_slot` | The same cause as the four above: it expects the new validator's vote to count one epoch after activation | Yes: the core's entry budget |
-| `test_is_one_confirmed_with_empty_slot_and_attester_in_two_consecutive_slots_1` and `_2` | They hard-code validator 35 and slot 55, a pair in which the validator sits in the last slot of an epoch and the first of the next. Post-PQ the RANDAO mix takes the proposer's VRF output, so the shuffle differs and the pair does not hold | No: upstream's VRF change, not the core or the orbit |
+| `test_is_one_confirmed_with_empty_slot_and_attester_in_two_consecutive_slots_1` and `_2` | They hard-code validator 35 and slot 55, a pair in which the validator sits in the last slot of an epoch and the first of the next. Post-PQ the RANDAO mix takes the proposer's VRF output (`process_randao`), so the shuffle differs and the pair does not hold | No: upstream pq's VRF change, not the core or the orbit |
 | `test_is_one_confirmed_fails_with_precise_committee_weight` | It needs the large validator in one of the first six slots of epoch 3; PQ's shuffle puts it in one of the last two | No: the same shuffle difference |
 
-**Fixes, tests only** (ethlabs-org/consensus-specs, `work/119-fcr-tests@bb2445fe4`; its pull request against
-`pq-orbit` is not open yet), four commits:
+No inherited test hangs or times out, and none needs a recorded reason not to run for PQ.
+
+**Fixes, tests only** (ethlabs-org/consensus-specs, `work/119-fcr-tests@cb55393e9`, [ethlabs-org/consensus-specs#10](https://github.com/ethlabs-org/consensus-specs/pull/10)), four commits on
+`fcf6be687` and two merges of `pq-orbit`:
 
 1. The 35 tests that pass unchanged run for PQ again.
 2. The tests of a newly counted validator read fork-choice voters. Two helpers in
@@ -311,16 +360,22 @@ fail:
    candidate index.
 
 For forks before PQ the helpers return what the tests read before, and the two other changes are not reached.
-For Fulu and Heze the nine changed tests generate the same vectors before and after: 4,116 files, compared byte for
-byte with `diff -r`.
+For Fulu and Heze the nine changed tests generate the same vectors with and without the fixes: at `81116d48b`, 1,739
+files for Fulu and 2,377 for Heze, compared byte for byte with `diff -r`.
 
-**After the fixes**, the same vector-generating run: 196 passed, and none failed, was skipped or ran out of time, in
-60 minutes with 8 workers on a machine shared with other runs. At `bb2445fe4`, `make test fork=pq
-k=fast_confirmation` gives 2 passed and 195 skipped (the 194 generator-only tests and one module-level skip that the
-filter also matches), the same with `preset=mainnet` gives 197 skipped, and `make lint` is clean. `pq-orbit` moved
-to `0baaf2e94` during the work. The same run on a merge of it into the branch was stopped after 93 of the 196 tests,
-all passed, so the merged state is not yet checked. No test is skipped for PQ, none is weakened, and no
-inherited test needed a recorded reason not to run.
+**After the fixes**, on the branch merged with `81116d48b`:
+
+| Run | Inherited: passed | Failed | Skipped | Note |
+|---|---:|---:|---:|---|
+| Vector-generating run on minimal, as above (14 minutes) | 196 | 0 | 0 | the two PQ tests pass |
+| `make test fork=pq k=fast_confirmation` | 2 | 0 | 194, generator-only | the two PQ tests pass; one more module-level skip matches the filter |
+| `make test fork=pq preset=mainnet k=fast_confirmation` | 0 | 0 | 196, minimal only | the PQ test `test_fast_confirmation_end_to_end_across_upgrade[mainnet]` ran past this run's 15-minute limit; the full `make test fork=pq preset=mainnet`, 25 minutes, finished with no failure in it |
+
+No test is skipped for PQ and none is weakened. The whole `make test fork=pq` gives the same counts on the base and
+on the branch: on minimal 1,355 passed and 1,669 skipped; on mainnet 1,223 passed, 1,796 skipped and the same 5
+failures, none of them a fast confirmation test (`test_full_random_operations_1` and `_3`,
+`test_outside_attesting_set_proposes_blocks`, `test_compute_weak_subjectivity_period_weighted_delta`,
+`test_is_sync_committee_aggregator`).
 
 **What the tests still do not cover.** Their state has 64 validators against a `CORE_SIZE` of 6,144, so every
 validator is in the core and the orbit is empty, except for the deposited validator of the six tests above while it
@@ -353,10 +408,11 @@ No change to behaviour is proposed, and none was made. For the owners and the le
   runs of two open findings.
 - **Fast confirmation across the upgrade is not ruled on at the base.** `f7dcb5cba` removed the note that told
   clients not to fast-confirm until the justified checkpoint reaches the upgrade epoch, and put nothing in its place.
-  This record assumes the rule is not run across the upgrade (paragraph "The upgrade"), and the proof plan's T2
-  rests on a note that no longer exists. Whether the rule is safe across the upgrade with real Heze committees before
-  F is the open question that [upgrade-boundary](2026-12-10-upgrade-boundary.md) also lists; this record does not
-  answer it.
+  This record assumes the rule is not run across the upgrade (paragraph "The upgrade"), and the proof plan now leaves
+  that case (T2) outside EthLib's single-fork model. Whether the rule is safe across the upgrade with real Heze
+  committees before F is the open question that [upgrade-boundary](2026-12-10-upgrade-boundary.md) also lists. This
+  record does not answer it; row 2 names one window, at J = F with a root from before F, that the spec would weigh
+  with Heze committees.
 - **Tests.** With the fixes, six inherited tests have a validator that the head state counts and the balance source
   does not, the turnover of row 5. No inherited test has an orbit beyond that one validator. A test state with a
   registry above `CORE_SIZE` would be needed to cover rows 3, 7 and 8; none was added, since the task covers the

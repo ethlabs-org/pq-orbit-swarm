@@ -3,8 +3,10 @@ The three flows of test/phase0/fast_confirmation/test_basic.py on a state with
 a core smaller than the registry and a non-empty orbit.
 
 Not part of the test suite. It was run in ethlabs-org/consensus-specs on
-work/119-fcr-tests at bb2445fe44d05d246ba07bb12842cb3329d627cb, whose test
-changes do not touch what this file uses. To rerun: copy this file to
+work/119-fcr-tests at bb2445fe44d05d246ba07bb12842cb3329d627cb, and again at
+cb55393e95929f733db4288e9d16b5bbc451bd6c (a merge of pq-orbit at
+81116d48b8ff0fa50ff4d19b22045c64d5df71d3), whose test changes do not touch what
+this file uses. To rerun: copy this file to
 tests/core/pyspec/eth_consensus_specs/test/pq/fast_confirmation/ (with an empty
 __init__.py) and run
 
