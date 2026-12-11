@@ -388,6 +388,7 @@ here links the record its attempt left, if any.
 - Yield: issuance at 432/448 (about 61.7/64) of the curve; proposers at 54/448 instead of 8/64.
 - Retry of: no
 - Killed by: owners chose 15/27/14/8, ethlabs-org/consensus-specs@cf229747eaf8424d2b26a0a2f5a34e2b04272f9e.
+  Re-decided as 15/26/15/8 on 2026-12-11, ethlabs-org/consensus-specs@2bd5af7172e96eff235714486e67532d2408b818.
 - Worth retrying: no.
 - Evidence: notes/analysis/2026-12-10-rewards-and-issuance.md
 

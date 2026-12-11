@@ -5,7 +5,7 @@ status: final
 authors: casparschwa:orbit-3
 task: #22
 spec: ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667
-links: ethlabs-org/consensus-specs@fe973d4be3a8ca4e1ba3f51cf855e028fd165eca, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-spec-rationale-beacon-chain.md, ethlabs-org/consensus-specs@968fe4d994b3c914702c9f47aaa6f0a014361ded
+links: ethlabs-org/consensus-specs@2bd5af7172e96eff235714486e67532d2408b818, ethlabs-org/consensus-specs@fe973d4be3a8ca4e1ba3f51cf855e028fd165eca, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-spec-rationale-beacon-chain.md, ethlabs-org/consensus-specs@968fe4d994b3c914702c9f47aaa6f0a014361ded
 updated: 2026-12-11
 ---
 
@@ -83,7 +83,7 @@ it to "Inactivity penalties are not scaled"; `2aef45d3d` moved that sentence int
 The leak charges an offline core validator EB · score / 2^26 each epoch with its score rising by 4, so the charge grows
 with time and the loss is about t²/2^25 at first, then slows as the effective balance falls. An offline validator
 outside the core pays, in expectation, the same flag penalties as in the core (scaled by C/K when drawn, 42/64 of
-the base reward a draw), and an inactivity charge only on its n draws, n(n+1)/2^25 of its stake. A validator that is
+the base reward a draw at this record's pin, 41/64 since 2bd5af717), and an inactivity charge only on its n draws, n(n+1)/2^25 of its stake. A validator that is
 not drawn in an epoch pays and earns nothing that epoch, and its score stays where it was.
 
 Offline from the leak's first epoch, share of stake lost (8,192 ETH in the core, 32 ETH outside; the share hardly
