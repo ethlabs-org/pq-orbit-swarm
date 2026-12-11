@@ -6,7 +6,7 @@ severity: low
 authors: fradamt-agent:distill
 task: -
 spec: ethlabs-org/consensus-specs@4f23e3e64ac8de2f2222257263b59bb4205b8315
-links: ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, ethlabs-org/consensus-specs:work/56-guide-and-notes@fa9dadf27edbd26643dec194a658e389f814f525, notes/analysis/2026-12-11-index-key-consistency-at-the-upgrade.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md
+links: ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69, ethlabs-org/consensus-specs@cf754297dd9184bcb7eacfc8e3f7f86096aab3b7, ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, ethlabs-org/consensus-specs:work/56-guide-and-notes@fa9dadf27edbd26643dec194a658e389f814f525, notes/analysis/2026-12-11-index-key-consistency-at-the-upgrade.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md
 updated: 2026-12-11
 ---
 
@@ -56,24 +56,32 @@ An upgrade that activates only on a finalized epoch would close it. Option 1, as
 
 ## Resolution
 
-Fixed on `pq-orbit` by
-[585ec6e07](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a), "pq: apply
-only finalized PQ registrations at the upgrade". It landed directly on `pq-orbit`, with no pull request.
+Fixed on `pq-orbit` at [`895561cf3`](https://github.com/ethlabs-org/consensus-specs/commit/895561cf369882efc5597d4683b96e71878a2b69), approved by fradamt, by fast-forward commits [`585ec6e07`](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a) ("apply only finalized PQ
+registrations at the upgrade"), [`cf754297d`](https://github.com/ethlabs-org/consensus-specs/commit/cf754297dd9184bcb7eacfc8e3f7f86096aab3b7) ("compare PQ registrations with the finalized slot, as pending deposits") and
+[`895561cf3`](https://github.com/ethlabs-org/consensus-specs/commit/895561cf369882efc5597d4683b96e71878a2b69) (tests). It landed directly on `pq-orbit`, with no pull request.
 
-- Heze stamps each `ValidatorPQRegistration` with `epoch`, the epoch in which it was last written; an overwrite
-  updates it.
-- `upgrade_to_pq` first calls `remove_unfinalized_registrations`, which keeps a registration only if its `epoch` is
-  before the finalized checkpoint's epoch in the state being upgraded.
+- Heze's `ValidatorPQRegistration` records `slot: Slot`, the slot in which it was last written; an overwrite updates
+  it.
+- `upgrade_to_pq` first calls `remove_unfinalized_registrations`, which keeps a registration only if its `slot` is at
+  or before the finalized slot (the start of the finalized checkpoint's epoch) of the state being upgraded, the same
+  gate pending deposits use.
+- A slot is used rather than an epoch: an epoch rule cannot count the registrations of a genesis state, which are
+  finalized (54 pq fork, transition and upgrade tests failed with it and pass with the slot rule), and the slot
+  matches the deposit rule exactly. On mainnet the two differ only for a registration in the finalized checkpoint's
+  own slot. ([`585ec6e07`](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a) first used an epoch; [`cf754297d`](https://github.com/ethlabs-org/consensus-specs/commit/cf754297dd9184bcb7eacfc8e3f7f86096aab3b7) replaced it.)
 - **A validator whose latest registration is not finalized counts as unregistered and is exited at the upgrade, even
   if an earlier version of its registration was finalized.** The overwrite replaced the earlier key, so no finalized
   key is left to fall back on.
 - Consolidation entries are filtered the same way: they are registrations in the same list, and the filter runs
   before `merge_consolidation_registrations`.
 
-Branches that agree on finality before the upgrade therefore give each validator index the same key, or the derived
-key, which no one can sign with, on one of them. They never give two keys that someone can sign with. The design
+This closes the finding for every conflict whose pre-upgrade finalized checkpoints lie in the shared prefix: such
+branches give each validator index the same key, or the derived key, which no one can sign with, on one of them, and
+never two keys that someone can sign with. What remains is a conflict that straddles the upgrade, where one branch
+lacks the other's pre-upgrade finalized checkpoint. Such a conflict also conflicts with a checkpoint finalized under
+BLS, and no registration rule makes it accountable. The design
 weighed in [index-key consistency at the upgrade](../analysis/2026-12-11-index-key-consistency-at-the-upgrade.md)
 is the plain finality filter, with no cutoff epoch.
 
-This replaces the earlier accepted-risk ruling (@fradamt, 2026-12-11: "This is fine, we are accepting this at the
+The status moves from `accepted-risk` to `fixed` on the owner's approval of the fix. This replaces the earlier accepted-risk ruling (@fradamt, 2026-12-11: "This is fine, we are accepting this at the
 upgrade").

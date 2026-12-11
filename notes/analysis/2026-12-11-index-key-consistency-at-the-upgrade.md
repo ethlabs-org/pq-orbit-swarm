@@ -5,7 +5,7 @@ status: draft
 authors: fradamt-agent:index-keys
 task: -
 spec: ethlabs-org/consensus-specs@a5e2fd1458939e784acf221a68774e9f31e30f55
-links: ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, notes/findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, ethlabs-org/consensus-specs:work/pq-finalized-registrations-trial@11d7866c2367965324887f91ea6cae4bb7eda3b5
+links: ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69, ethlabs-org/consensus-specs@cf754297dd9184bcb7eacfc8e3f7f86096aab3b7, ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, notes/findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, ethlabs-org/consensus-specs:work/pq-finalized-registrations-trial@11d7866c2367965324887f91ea6cae4bb7eda3b5
 updated: 2026-12-11
 ---
 
@@ -126,15 +126,21 @@ today.
 
 ## What it means for the spec
 
-- **The plain finality filter landed** on `pq-orbit` as
-  [585ec6e07](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a), without
-  the cutoff. It differs from the prototype in one way: Heze stamps each registration with the `epoch` it was last
-  written in, not its slot, and `remove_unfinalized_registrations` keeps a registration only if that epoch is before
-  the finalized checkpoint's epoch. A validator whose latest registration is not finalized counts as unregistered and
+- **The plain finality filter landed** on `pq-orbit` at [`895561cf3`](https://github.com/ethlabs-org/consensus-specs/commit/895561cf369882efc5597d4683b96e71878a2b69) ([`585ec6e07`](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a), [`cf754297d`](https://github.com/ethlabs-org/consensus-specs/commit/cf754297dd9184bcb7eacfc8e3f7f86096aab3b7), tests in [`895561cf3`](https://github.com/ethlabs-org/consensus-specs/commit/895561cf369882efc5597d4683b96e71878a2b69)), approved by
+  fradamt, without the cutoff. This is the table's "Finality filter" column, with a slot as prototyped: Heze's
+  `ValidatorPQRegistration` records `slot`, written on append and on overwrite, and `remove_unfinalized_registrations`
+  keeps a registration only if its slot is at or before the finalized slot of the state being upgraded, as pending
+  deposits do. [`585ec6e07`](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a) first stamped an epoch; an epoch cannot count a genesis state's registrations, which are
+  finalized, so 54 pq fork, transition and upgrade tests failed with it, and [`cf754297d`](https://github.com/ethlabs-org/consensus-specs/commit/cf754297dd9184bcb7eacfc8e3f7f86096aab3b7) switched to the slot. On mainnet
+  the two differ only for a registration in the finalized checkpoint's own slot. A validator whose latest registration is not finalized counts as unregistered and
   is exited at the upgrade, even if an earlier version of it was finalized. Consolidation entries are filtered the same
   way, before `merge_consolidation_registrations`. The linked finding is now `fixed`.
-- With no cutoff, the late-registration cliff in fork choice while J < F stays as the table's "Finality filter" column
-  describes.
+- **The cutoff was not chosen** and stays a possible follow-up. It would remove fork choice's late-registration cliff
+  while J < F and make keys identical whenever both branches finalized C, at the cost of one config value
+  (`PQ_REGISTRATION_CUTOFF_EPOCH`) and a fixed staker deadline. Without it, the cliff stays as the table's "Finality
+  filter" column describes.
+- Unchanged by the landing: clients must read keys from the state until F is finalized; the gossip edge case closes
+  fully only by checking the block signature against the parent state; and `get_head_state` stays.
 - Independently: check gossip block signatures against the parent state, and state in `validator.md` that keys come
   from the state until a checkpoint at or after F is finalized.
 - Upstream `pq` has the same registrations and the same head-state gossip check, so both points apply there too.
@@ -143,6 +149,6 @@ today.
 
 - Whether to add the cutoff later. The cliff needs C ≤ F−4 to cover J = F−2; something like F−8 also absorbs a short
   stall.
-- Whether upstream Heze would add the `epoch` field alongside #5987's fields.
+- Whether upstream Heze would add the `slot` field alongside #5987's fields.
 - Whether EthLib's PQ fast-confirmation registry-transport bound ("two branches can admit different keys at the same
   index") still describes pq-orbit, where new indices are gated by finality.
