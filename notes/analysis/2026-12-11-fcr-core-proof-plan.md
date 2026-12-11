@@ -59,7 +59,7 @@ is not on the critical path.
 ```text
 T0  confirmedWalk_end_on_honest_heads_pq                      skeleton (#134)
 ├─ T1  the call invariant without `early`                     skeleton (#134)
-├─ L1  pqFits on mainnet and minimal                          open now (#135)
+├─ L1  pqFits on mainnet and minimal                          done at the base (#135)
 ├─ L2  CallerEpochWindowsRead at PQ                           after the skeleton
 ├─ L3  ReceiverCommitteeWindowsRead at PQ                     after the skeleton
 ├─ L4  NearWindowCounts / ShufflingSourcesAdvance at PQ       after the skeleton
@@ -97,7 +97,7 @@ T0 and T1 are one skeleton PR, #134.
   - `QuorumDriftWithin` and `JustifiedPinned` are unconditional premises;
   - `upgraded` is included as above, only if the proof reads it;
   - every PQ-gated hypothesis of T1 is a named premise: `room`, `weights`, `supply`, `ringWindow`, `windowsRead`, `callerWindows`, `voterTotals`, `counts` and `pqFits`.
-- Corollaries `_mainnet` and `_minimal` discharge `RingWindow`, `HeadWeightsFit` and L1.
+- Corollaries `_mainnet` and `_minimal` discharge `RingWindow`, `HeadWeightsFit` and L1 (`windowVoterStakeFits_mainnet`/`_minimal`).
 
 **T1:** the four `early` binders are removed. `pqFits` becomes the hypothesis
 `.pq ≤ fork → 4 * preset.ATTESTING_SET_LIMIT.toNat * preset.MAX_EFFECTIVE_BALANCE_PQ.toNat < 2 ^ 64`. The
@@ -114,7 +114,7 @@ statement is at PQ, that is under `.pq ≤ fork`.
 
 | Leaf | Statement to prove | Size | Done when |
 | --- | --- | --- | --- |
-| L1 | `4 * preset.ATTESTING_SET_LIMIT.toNat * preset.MAX_EFFECTIVE_BALANCE_PQ.toNat < 2 ^ 64` for `.mainnet` and `.minimal` (mainnet ≈ 5.4·10^17) | XS | both by a kernel-checked proof |
+| L1 | `4 * preset.ATTESTING_SET_LIMIT.toNat * preset.MAX_EFFECTIVE_BALANCE_PQ.toNat < 2 ^ 64` for `.mainnet` and `.minimal` (mainnet ≈ 5.4·10^17) | XS | **done before the plan:** `windowVoterStakeFits_mainnet` and `windowVoterStakeFits_minimal`, `FC/ReceiverExits.lean:1061–1071` at c64d57ac7, by `decide`, with no axioms. The skeleton cites them |
 | L2 | `CallerEpochWindowsRead (e := e) limit` (`FC/RootViability.lean:188`) from T0's run premises: every active validator of the window's epoch is among the participants that `getCommitteesBetweenSlots` reads from the head, for windows from the anchor slot on. The form without the anchor guard is false | L | proved, or a counterexample with the guard |
 | L3 | `∀ parentRoot parent n, ReceiverCommitteeWindowsRead (e := e) parentRoot parent n limit` (`FC/HistoricalCoverage.lean:535`): the receiver's window from `parent.slot + 1` reads, within two epochs of the parent | L | proved, or a counterexample |
 | L4 | `∀ parentRoot parent n callerHead, NearWindowCounts (e := e) parentRoot parent u n callerHead limit` (`FC/HistoricalCoverage.lean:559`): `ShufflingSourcesAdvance` for the caller's head over the receiver's window | M–L | proved, or a counterexample |
