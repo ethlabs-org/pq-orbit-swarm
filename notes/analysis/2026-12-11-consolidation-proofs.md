@@ -5,7 +5,7 @@ status: draft
 authors: fradamt:consolidation-proofs
 task: -
 spec: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3
-links: pq-orbit-consolidations@05eaf56ecde3e42010e1331a101acd3481f97f50, ethereum/consensus-specs#5987, ethereum/consensus-specs#5989, ethlabs-org/EthLib#36, notes/analysis/2026-12-11-registration-consolidations-fork-design.md
+links: pq-orbit-consolidations@05eaf56ecde3e42010e1331a101acd3481f97f50, ethereum/consensus-specs#5987, ethereum/consensus-specs#5989, ethlabs-org/EthLib#36, ethlabs-org/EthLib#37, notes/analysis/2026-12-11-registration-consolidations-fork-design.md
 updated: 2026-12-11
 ---
 
@@ -37,6 +37,24 @@ For whole-balance transfers with distinct endpoints inside a registry listed onc
 | Withdrawals M | Exit, Deposits | Copied partial requests fail the exited source's eligibility test. At a full sweep visit with capacity, execution credentials, positive balance and reached withdrawability, pay the source address. No timing guarantee. |
 | Carry M | Queue, Selection | Copy the pending consolidation queue. At a mature unslashed head with distinct endpoints move min(actual,effective) to the queued target, without rerunning fork settlement. Cover slashed skip and immature stop. |
 | Caps M | Bridge | With positive increment and checked arithmetic, use the requested in-range cap or Heze fallback. Raise only when balance exceeds cap plus one increment, then floor and bound by the PQ maximum. Clamp the rounded target balance or previous non-target weight. Registered execution addresses survive the credential rewrite. |
+
+### A registration alone does not establish readiness
+
+Lean checked [the abstract survivor and threshold proofs](https://github.com/ethlabs-org/EthLib/commit/3d9ca0770a74f4f88a131a9e4206d280aed69a50) with the same module target. These results remain conditional on the port. The executable proofs must preserve activation, implement the exit equations and show that a moved source cannot hold a surviving key. Under those assumptions the active indices at F are exactly the eligible self-registrants with activation ≤ F < old exit. This is a test for a nonempty active set, not a proof of proposer selection or upgrade success.
+
+Hold initial balances, activation, exits and eligible self-registrations fixed. If all selected targets are pending, `pendingBaseline` proves the same total actual balance at active indices as omitting the sources' consolidation requests. Owners could already [omit registration and exit at F](https://github.com/ethlabs-org/consensus-specs/blob/81116d48b8ff0fa50ff4d19b22045c64d5df71d3/specs/_features/pq/fork.md#L317-L330). An empty set refutes readiness from registration alone. It adds no demonstrated power to remove other owners' active stake.
+
+The comparison ends there. Omission keeps the funds at the source, normally subject to the unregistered delay. A successful transfer leaves a zero source withdrawable at F. The transferred stake follows the target's credentials and withdrawal schedule, with no promise of payment at F. The [base merge](https://github.com/ethlabs-org/consensus-specs/blob/81116d48b8ff0fa50ff4d19b22045c64d5df71d3/specs/_features/pq/fork.md#L98-L119) already allowed pending compounding targets at the same address. The companion also permits another address with a matching registration. The source must authorize the request. `unrelatedBalance` proves the transfer pass leaves balances outside the pairs unchanged, without claiming unchanged rewards or queue timing.
+
+### A larger request can lower the cap
+
+At 65 ETH with one-ETH increments, a resolved request of 63 raises to 65, while 64 stays at 64. `wholeExcess` proves that at or below the protocol maximum, at least one full increment remains above the cap exactly when balance equals the resolved request plus one increment. `targetSweep` gives the weight test for a target, not a promise of a sweep. Compare the same owner requesting 65: the difference is one increment of weight and possible excess, not a new way to remove more active stake than omission. The distinction matters for the owner's withdrawal timing and the draft's claim about excess.
+
+`transferFits` needs initial total below 2^64 and valid distinct endpoints. The threshold proofs need a positive increment, aligned fallback and maximum, an in-range fallback, a maximum below 65536 increments, and room for both the largest request product and maximum plus one increment in Gwei. The executable port must prove the credential write and read agree. `staleExcess` isolates excess effective weight to unregistered non-movers, using their old weight and the cap decoded after the fork.
+
+### Alternative only: raise at equality
+
+`Threshold.Alternative` proves that replacing the strict comparison with an inclusive one changes nothing away from equality and makes the cap monotone in the aligned, resolved request. This does not cover raw out-of-range values that fall back to Heze. It would retain the extra increment rather than make it available to sweep. The draft and executable policy have not changed.
 
 ## What it means for the spec
 
