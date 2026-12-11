@@ -7,7 +7,7 @@ model: Anthropic Claude
 subject: ethlabs-org/consensus-specs@7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2 specs/_features/pq/, read from grandinetech/grandine@51e86ee4ddf00caefdd67c2c0550035b5d336ba9 (develop)
 task: #47
 spec: ethlabs-org/consensus-specs@7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2
-links: grandinetech/grandine@51e86ee4ddf00caefdd67c2c0550035b5d336ba9, grandinetech/eth2_libp2p@41a5ac01a5023692d4d5e173a31b890c6baf1aca, notes/reviews/2026-12-11-lighthouse-client-review.md, notes/reviews/2026-12-11-prysm-client-review.md, notes/reviews/2026-12-11-nimbus-client-review.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/findings/2026-12-11-upgrade-cache-rule-drops-epoch-before.md, notes/findings/2026-12-11-signature-cache-wording.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-networking-and-block-limits.md
+links: ethlabs-org/consensus-specs@f66bfa8c918d4c07161b2ca9a254647a3e400092, grandinetech/grandine@51e86ee4ddf00caefdd67c2c0550035b5d336ba9, grandinetech/eth2_libp2p@41a5ac01a5023692d4d5e173a31b890c6baf1aca, notes/reviews/2026-12-11-lighthouse-client-review.md, notes/reviews/2026-12-11-prysm-client-review.md, notes/reviews/2026-12-11-nimbus-client-review.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/findings/2026-12-11-upgrade-cache-rule-drops-epoch-before.md, notes/findings/2026-12-11-signature-cache-wording.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-networking-and-block-limits.md
 updated: 2026-12-11
 ---
 
@@ -385,7 +385,7 @@ About 30 lines to read the new state field into the cache. Spec change: none.
   ([G gloas/containers.rs L57–62](https://github.com/grandinetech/grandine/blob/51e86ee4ddf00caefdd67c2c0550035b5d336ba9/types/src/gloas/containers.rs#L54-L62),
   [L74–81](https://github.com/grandinetech/grandine/blob/51e86ee4ddf00caefdd67c2c0550035b5d336ba9/types/src/gloas/containers.rs#L71-L81), [L100](https://github.com/grandinetech/grandine/blob/51e86ee4ddf00caefdd67c2c0550035b5d336ba9/types/src/gloas/containers.rs#L100)), as
   is `SingleAttestation.signature` ([G electra/containers.rs L253–260](https://github.com/grandinetech/grandine/blob/51e86ee4ddf00caefdd67c2c0550035b5d336ba9/types/src/electra/containers.rs#L253-L260)).
-  PQ needs 1,894-byte signatures concatenated in a byte list, a VRF proof and 36-byte keys
+  PQ needs 1,894-byte signatures concatenated in a byte list (Since [`f66bfa8c9`](https://github.com/ethlabs-org/consensus-specs/commit/f66bfa8c918d4c07161b2ca9a254647a3e400092), `XMSSSignatures` is a `ProgressiveList[XMSSSignature]`, one signature per attester in validator-index order, not a byte list; the wire bytes are the same and the hash tree root changes.), a VRF proof and 36-byte keys
   ([spec beacon-chain.md L222–282](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L222-L282),
   [L400](https://github.com/ethlabs-org/consensus-specs/blob/7122a2a9d557a59a5f10f17a907d1f65a4a1a6d2/specs/_features/pq/beacon-chain.md#L400)). Grandine's containers are already progressive, as PQ's are.
   Verification goes through one `verify_aggregate` per attestation with the attesters' BLS keys

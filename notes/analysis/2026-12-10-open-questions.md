@@ -5,7 +5,7 @@ status: draft
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethlabs-org/consensus-specs@55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495, ethereum/consensus-specs#5982, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
+links: ethlabs-org/consensus-specs@f66bfa8c918d4c07161b2ca9a254647a3e400092, ethlabs-org/consensus-specs@55b1cd6c34f451bc3dd67c121ceb1e6bb2e34495, ethereum/consensus-specs#5982, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
 updated: 2026-12-11
 ---
 
@@ -42,7 +42,8 @@ to, and the line here is removed.
 - The note on `process_attesting_set_update` says caches keyed by the seed stay correct. Two equivocating blocks
   share a seed while one can carry a slashing that changes the set, so the seed half looks false; either correct the
   note or change the seed ([client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md)).
-- The `XMSSSignatures` SSZ limit (about 248 MB) bounds nothing; it could be tightened to the cap
+- The `XMSSSignatures` SSZ limit (131,072 signatures since f66bfa8c9, which made it a progressive list; about 248 MB as
+  bytes before) bounds nothing; it could be tightened to the cap, which no longer changes any root
   ([networking-and-block-limits](2026-12-10-networking-and-block-limits.md)).
 - Missing test vectors at 30c8fc45e: carried Heze votes or totals at the end of F; the core-entry budget reading the
   total after effective-balance updates; a block pushed over the cap by slashing signatures

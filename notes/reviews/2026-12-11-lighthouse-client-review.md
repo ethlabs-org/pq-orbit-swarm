@@ -7,7 +7,7 @@ model: Anthropic Claude
 subject: ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667 specs/_features/pq/, read from sigp/lighthouse@21af7dd03cdcda2b42fc3d00f31c48d2057f8d0a (unstable)
 task: #28
 spec: ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667
-links: sigp/lighthouse@21af7dd03cdcda2b42fc3d00f31c48d2057f8d0a, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/findings/2026-12-11-block-attestations-ignore-slashing-signatures.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md
+links: ethlabs-org/consensus-specs@f66bfa8c918d4c07161b2ca9a254647a3e400092, sigp/lighthouse@21af7dd03cdcda2b42fc3d00f31c48d2057f8d0a, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/findings/2026-12-11-block-attestations-ignore-slashing-signatures.md, notes/analysis/2026-12-11-ptc-at-32.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md
 updated: 2026-12-11
 ---
 
@@ -269,7 +269,7 @@ About 30 lines. Spec change: none.
   ([validator.rs L22](https://github.com/sigp/lighthouse/blob/21af7dd03cdcda2b42fc3d00f31c48d2057f8d0a/consensus/types/src/validator/validator.rs#L22)).
   PQ needs 1,894-byte signatures
   ([spec L400](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/beacon-chain.md#L400)),
-  concatenated in a byte list for attestations, a 36-byte key
+  concatenated in a byte list for attestations (Since [`f66bfa8c9`](https://github.com/ethlabs-org/consensus-specs/commit/f66bfa8c918d4c07161b2ca9a254647a3e400092), `XMSSSignatures` is a `ProgressiveList[XMSSSignature]`, one signature per attester in validator-index order, not a byte list; the wire bytes are the same and the hash tree root changes.), a 36-byte key
   ([L227](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/beacon-chain.md#L227)),
   a VRF proof
   ([L275](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/beacon-chain.md#L275))
