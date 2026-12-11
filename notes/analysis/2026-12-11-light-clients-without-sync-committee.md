@@ -136,6 +136,58 @@ casts, and it adds a consensus change and a duty.
   200 KB against the core keys it already holds. On upstream's full validator set, the statement's keys are the whole
   registry (3.6–25 MB) unless the proof also opens them against a committed root.
 
+### The proof form, used early at the application layer
+
+M marks a figure measured by the cited source; m marks one modelled here.
+
+- **What it proves.** The core's existing target votes: (core key, AttestationData signing root) pairs, about 32
+  distinct messages an epoch. It needs no duty and no committee. Anyone with a beacon node can prove (light-client
+  servers, bridge operators, RPC providers), with no in-protocol incentive, as in EIP-8390. A prover can stop but
+  cannot forge.
+- **Time.**
+  - M: [leanVM @ `b55aa8f`](https://github.com/leanEthereum/leanVM/blob/b55aa8f1cdefcdefc6020d22c4aa1e57ad2dc1cf/README.md)
+    proves 1,300 leanXMSS signatures in 0.382 s (M4 Max, CPU only, experimental prover, 2.7 GiB). The proof is
+    204.4 KiB and verifies in 5.2 ms. A 2→1 recursion takes 0.118 s.
+  - m: 2,740–4,092 signatures take about 1–1.5 s; slower machines take several times longer. One proof an epoch costs
+    minutes of CPU a day.
+- **Latency** (m): proving adds seconds to finality's roughly 13 minutes.
+- **Maturity** (M): leanVM's README says it is "not (yet) production ready", and its parameters are "not the
+  definitive parameter set". Formal audits begin in February 2027. A soundness bug misleads only the applications that
+  opt in, not consensus. That is why the application layer can adopt it first, though a bridge that holds value
+  carries the risk in full.
+- **On-chain verification.**
+  - Raw XMSS (M, `ethereum/leanxmss-evm-verifier`): 15.1k gas of execution per signature, plus about 30k gas of
+    calldata. m: 0.12–0.2 billion gas per update. Infeasible.
+  - A leanVM proof: no EVM verifier exists. M: standalone WHIR verifiers cost 1.1–5.6 MGas. m: leanVM's binary-field
+    proofs, plus about 3.4 MGas of proof calldata and the core's keys, come to roughly 5–15 MGas per update.
+  - Wrapping in Groth16 (about 0.35 MGas) is pairing-based, so it is forgeable in the quantum scenario this fork exists
+    for.
+- **EIP-4788 and EIP-8390.** On L1, EIP-4788 needs nothing: the EL gets beacon roots from its own CL. EIP-8390 has the
+  same architecture over about 1M BLS voters. Here the voters are 6,144, with raw signatures on chain and a
+  post-quantum proof system.
+
+### After a move to upstream `pq`
+
+All of this is modelled, from upstream `pq` @ `ba67f6b06`.
+
+**The setting.** Every active validator votes, MaxEB stays at 2,048, and each block carries one STARK over its
+attestations. Its statements list every participating key. Raw signatures stay in gossip only, so the raw and sampled
+forms disappear, and every client trusts proof soundness, as pq-gasper's consensus does anyway.
+
+**What the client tracks.**
+
+- **The full registry** (about 60 B a validator: 43 / 19 / 6 MB at 700k / 310k / 100k validators), refreshed once per
+  weak subjectivity period. The update is then the epoch's 32 block proofs (5.8–7.2 MiB) or one merged proof (about
+  250 KiB).
+- **Or a proof that also opens keys against the state root**, EIP-8390-style: about 250 KiB, but a heavy prover.
+- **Or a client-chosen "virtual core"**: a recursive proof that keeps only the claims of the top 17–20k validators
+  (0.6–0.7 MB of keys), counted against total stake. This works after consolidation, when the top validators hold
+  77–93% of stake, but not on today's credentials (49%).
+
+**What changes against the core.** The certificate becomes 2/3 of all stake, which is less concentrated. The update
+structure, the refresh rule and hop catch-up carry over. At the switch, one handoff update certified by the core hands
+over to the new set. Neither side needs a sync committee.
+
 ## What it means for the spec
 
 Nothing changes in pq-orbit. The light-client document can follow the fork by weeks; light clients pause at the
