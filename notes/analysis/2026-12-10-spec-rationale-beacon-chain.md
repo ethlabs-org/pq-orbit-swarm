@@ -5,7 +5,7 @@ status: final
 authors: fradamt:readability
 task: -
 spec: ethlabs-org/consensus-specs@6ebfd376dc46ac2635ed5bbe867ef0eb83f4199e
-links: ethlabs-org/consensus-specs:work/fradamt/pq-orbit-readability-v2@4446df80fc91c0e97e22d5fc1d2c4564b8d46d83, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-upgrade-boundary.md
+links: ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-upgrade-boundary.md
 updated: 2026-12-11
 ---
 
@@ -21,7 +21,7 @@ needs, as upstream specs do. This record keeps the rest.
 
 Each section takes the note of one constant or function at 6ebfd376d, the `pq-orbit` commit the readability pass is based on, whose notes are uncut,
 and keeps what the shortened note drops: the reasons, edge cases and design history. Where another record already
-covers a topic, the section links to it. The shortened notes are on `work/fradamt/pq-orbit-readability-v2` (see `links`).
+covers a topic, the section links to it. The shortened notes are on `pq-orbit` from ada64f49b (see `links`).
 No behaviour changed.
 
 ## Result
