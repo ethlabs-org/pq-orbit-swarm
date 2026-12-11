@@ -6,7 +6,7 @@ severity: low
 authors: fradamt-agent:distill
 task: -
 spec: ethlabs-org/consensus-specs@4f23e3e64ac8de2f2222257263b59bb4205b8315
-links: ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69, ethlabs-org/consensus-specs@cf754297dd9184bcb7eacfc8e3f7f86096aab3b7, ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, ethlabs-org/consensus-specs:work/56-guide-and-notes@fa9dadf27edbd26643dec194a658e389f814f525, notes/analysis/2026-12-11-index-key-consistency-at-the-upgrade.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md
+links: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3, ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69, ethlabs-org/consensus-specs@cf754297dd9184bcb7eacfc8e3f7f86096aab3b7, ethlabs-org/consensus-specs@585ec6e07896fe0b1b9401cf8679db860221685a, ethlabs-org/consensus-specs:work/56-guide-and-notes@fa9dadf27edbd26643dec194a658e389f814f525, notes/analysis/2026-12-11-index-key-consistency-at-the-upgrade.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md
 updated: 2026-12-11
 ---
 
@@ -72,7 +72,12 @@ registrations at the upgrade"), [`cf754297d`](https://github.com/ethlabs-org/con
   own slot. ([`585ec6e07`](https://github.com/ethlabs-org/consensus-specs/commit/585ec6e07896fe0b1b9401cf8679db860221685a) first used an epoch; [`cf754297d`](https://github.com/ethlabs-org/consensus-specs/commit/cf754297dd9184bcb7eacfc8e3f7f86096aab3b7) replaced it.)
 - **A validator whose latest registration is not finalized counts as unregistered and is exited at the upgrade, even
   if an earlier version of its registration was finalized.** The overwrite replaced the earlier key, so no finalized
-  key is left to fall back on.
+  key is left to fall back on. Since [`81116d48b`](https://github.com/ethlabs-org/consensus-specs/commit/81116d48b8ff0fa50ff4d19b22045c64d5df71d3), the Heze validator guide states the deadline: a registration counts at the upgrade only if the block
+  that last wrote it is finalized in the state being upgraded, so it has to be written by the first slot of epoch
+  `PQ_FORK_EPOCH - 2` at the latest, and earlier if finality lags. Writing it again resets that deadline.
+  Open with the owners: an identical resubmission at a later slot currently restamps the registration, which exits a
+  validator whose key was already finalized if the resubmission is not finalized by the upgrade. Whether a resubmission
+  of the same bytes should keep the earlier slot is undecided.
 - Consolidation entries are filtered the same way: they are registrations in the same list, and the filter runs
   before `merge_consolidation_registrations`.
 

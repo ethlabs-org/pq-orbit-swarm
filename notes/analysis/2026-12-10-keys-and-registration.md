@@ -5,7 +5,7 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethlabs-org/consensus-specs@f7f5bf9973d8ff7c9474573d3bf4d8e84238cd39, ethereum/consensus-specs#5982, ethereum/consensus-specs#5975, ethereum/consensus-specs#5976, ethereum/consensus-specs#5956, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@2f7a0fe3575a70c84f05786593cbd05a8f6520b9, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@0696477df0fa66ca49790755971a3f01f0a2165d, ethlabs-org/consensus-specs@cebea6d816fd37c1bed706bfeb32040a8982b38d, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md
+links: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3, ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethlabs-org/consensus-specs@f7f5bf9973d8ff7c9474573d3bf4d8e84238cd39, ethereum/consensus-specs#5982, ethereum/consensus-specs#5975, ethereum/consensus-specs#5976, ethereum/consensus-specs#5956, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@2f7a0fe3575a70c84f05786593cbd05a8f6520b9, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@0696477df0fa66ca49790755971a3f01f0a2165d, ethlabs-org/consensus-specs@cebea6d816fd37c1bed706bfeb32040a8982b38d, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md
 updated: 2026-12-11
 ---
 
@@ -98,7 +98,7 @@ be kept for the validator's life.
 **Who is exited at the fork.** `compute_validators` exits every validator without a registration at the fork
 epoch, with no churn, withdrawable `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY` = 2^14 epochs (about 72.8 days)
 later, unless it was due sooner; a slashed one keeps its withdrawable epoch so its penalty still applies.
-Registration ends at the fork: an exited validator can come back only as a new deposit. Unregistered builders exit
+Registration ends at the fork: an exited validator can come back only as a new deposit. Since [`81116d48b`](https://github.com/ethlabs-org/consensus-specs/commit/81116d48b8ff0fa50ff4d19b22045c64d5df71d3), the Heze validator guide states the deadline: a registration counts at the upgrade only if the block that last wrote it is finalized in the state being upgraded, so it has to be written by the first slot of epoch `PQ_FORK_EPOCH - 2` at the latest, and earlier if finality lags. Writing it again resets that deadline. Unregistered builders exit
 too (`compute_builders`, as upstream EIP-8530 does,
 [`cebea6d81`](https://github.com/ethlabs-org/consensus-specs/commit/cebea6d816fd37c1bed706bfeb32040a8982b38d)).
 Validators already exiting at the fork are among the exited, because Heze removes the registration of a validator
@@ -224,6 +224,7 @@ an XMSS proof of possession.
 - Can contracts handle a protocol-forced full withdrawal at the fork plus 2^14 epochs? Lido's accounting oracle sanity
   check passed about 9,435 newly exited validators a day, against 152,382 in one epoch if the vault misses.
 - Distributed validators had no leanXMSS key generation in December 2026; their keys cannot register.
+- Open with the owners: an identical resubmission at a later slot currently restamps the registration, which exits a validator whose key was already finalized if the resubmission is not finalized by the upgrade. Whether a resubmission of the same bytes should keep the earlier slot is undecided.
 - No standard format carries XMSS leaf state between clients or machines.
 - No builder joins after the fork at this SHA: builders do not preregister, and a new builder exits at once. Builder
   entry with EIP-8205 builder preregistrations landed on `pq-orbit` after this SHA

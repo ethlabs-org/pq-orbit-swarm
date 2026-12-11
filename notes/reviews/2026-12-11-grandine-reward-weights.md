@@ -1,13 +1,13 @@
 ---
 kind: review
-title: Grandine holds one global Altair weight table and carries no total across the upgrade, but its inline eligibility at the end of the upgrade epoch rewards or penalizes Heze's set; the flag reset only flips that error's sign, and skipping the end of the upgrade epoch removes it
+title: Grandine holds one global Altair weight table and carries no total across the upgrade, but its inline eligibility at the end of the upgrade epoch rewards or penalizes Heze's set; the flag reset turns that error into penalties on the whole set, and skipping the end of the upgrade epoch removes it
 status: accept
 authors: casparschwa:orbit-31
 model: Anthropic Claude
 subject: ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69 specs/_features/pq/ reward weights and the trial layers pq-fast/gloas-min-ring-v3-combined-trial@d0cc183d3846ecb6f837dec39c45974d62328039 and pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@8ae51d434bd85301589a41d663e336f013628eeb, read from grandinetech/grandine@eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd (develop)
 task: #221
-spec: ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69
-links: #215, #221, grandinetech/grandine@eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-combined-trial@d0cc183d3846ecb6f837dec39c45974d62328039, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@8ae51d434bd85301589a41d663e336f013628eeb, ethlabs-org/consensus-specs@e140ec164bba29b12423763f2d800f93fe225d5b, ethlabs-org/consensus-specs@894bfb9014910644e98e04c989bf7df00324fbc3, ethlabs-org/consensus-specs@abc758c06e7b7675a366f160f42692a5a6a8773c, ethlabs-org/consensus-specs@60cdd0746c5dbd74445d844ad7cb7a36bfa29e7e, notes/findings/2026-12-11-fork-dependent-reward-weights.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/reviews/2026-12-11-grandine-client-review.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md
+spec: ethlabs-org/consensus-specs@60cdd0746c5dbd74445d844ad7cb7a36bfa29e7e
+links: #215, #221, #229, ethlabs-org/consensus-specs@895561cf369882efc5597d4683b96e71878a2b69, grandinetech/grandine@eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-combined-trial@d0cc183d3846ecb6f837dec39c45974d62328039, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@8ae51d434bd85301589a41d663e336f013628eeb, ethlabs-org/consensus-specs@e140ec164bba29b12423763f2d800f93fe225d5b, ethlabs-org/consensus-specs@894bfb9014910644e98e04c989bf7df00324fbc3, ethlabs-org/consensus-specs@abc758c06e7b7675a366f160f42692a5a6a8773c, ethlabs-org/consensus-specs@60cdd0746c5dbd74445d844ad7cb7a36bfa29e7e, notes/findings/2026-12-11-fork-dependent-reward-weights.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/reviews/2026-12-11-grandine-client-review.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md
 updated: 2026-12-11
 ---
 
@@ -17,7 +17,8 @@ updated: 2026-12-11
 for it. The risk is in the port. Four things matter for #215:
 
 - **One global weight table.** Grandine defines the Altair weights once, as `pub const` in
-  `types::altair::consts`, and seven production files import them by path. No preset, config or fork
+  `types::altair::consts`, and ten production files import them by path, seven of them reachable from
+  Gloas. No preset, config or fork
   value selects them. A per-fork table still needs no redesign: Grandine already passes the fork's
   inactivity quotient into the same shared reward code and picks it by `Phase` in the rewards API.
   The compile-time check that the weights sum to 64 passes for both Heze's and PQ's tables, so it
@@ -29,8 +30,9 @@ for it. The risk is in the port. Four things matter for #215:
   for F−1 with inline `is_active_validator` and `is_eligible_for_penalties` checks, so Heze's whole
   active set is eligible. In the spec only slashed validators are, since F−1's attesting set is empty.
   At the pin, an unported Grandine pays F−1's Heze voters, penalizes Heze's non-voters, updates their
-  inactivity scores, and can justify F−1. **The combined layer's flag reset removes the justification
-  but not the rest**: with every flag zero, Grandine penalizes every Heze-active validator instead.
+  inactivity scores, and can justify F−1. **The combined layer's flag reset removes the justification,
+  once Grandine's committee cache is ported, but not the rest**: with every flag zero, Grandine
+  penalizes every Heze-active validator instead.
   **The skip-end-of-F layer removes all four**, as long as the port adds its three guards.
 - **Which table applies at the end of F.** At the pin, and with the combined layer, slashed validators
   are penalized at the end of F with PQ's source weight, 15, although the votes are F−1's. Grandine
@@ -44,13 +46,15 @@ node would do is marked *reasoned* when it depends on runtime behaviour I did no
 ## Checked
 
 **Pins.** Spec `pq-orbit` at
-[`895561cf3`](https://github.com/ethlabs-org/consensus-specs/tree/895561cf369882efc5597d4683b96e71878a2b69),
-the issue's base. Since then `pq-orbit` has moved to
-[`60cdd0746`](https://github.com/ethlabs-org/consensus-specs/commit/60cdd0746c5dbd74445d844ad7cb7a36bfa29e7e),
-which changes only `p2p-interface.md` (gossip guards before the upgrade), so nothing below changes at
-that head. Both trial heads branch from
+[`60cdd0746`](https://github.com/ethlabs-org/consensus-specs/tree/60cdd0746c5dbd74445d844ad7cb7a36bfa29e7e),
+the head when this record was finished. The task's base is
+[`895561cf3`](https://github.com/ethlabs-org/consensus-specs/tree/895561cf369882efc5597d4683b96e71878a2b69).
+Between the two, the specs change only `p2p-interface.md` (gossip guards before the upgrade); the tests
+change `sanity/test_blocks.py` and add two unit tests. No reward rule changes, so the spec links
+below, made at `895561cf3`, give the same lines at `60cdd0746`. Both trial heads branch from
 [`f66bfa8c9`](https://github.com/ethlabs-org/consensus-specs/commit/f66bfa8c918d4c07161b2ca9a254647a3e400092),
-which differs from the pin only in registration finality in `fork.md`. Both keep PQ's weight table
+which differs from the base only in registration finality: `fork.md`, and `specs/heze/beacon-chain.md`,
+where a registration's `epoch` becomes `slot`. Both keep PQ's weight table
 ([combined beacon-chain.md L409–414](https://github.com/ethlabs-org/consensus-specs/blob/d0cc183d3846ecb6f837dec39c45974d62328039/specs/_features/pq/beacon-chain.md#L409-L414),
 [skip L414–419](https://github.com/ethlabs-org/consensus-specs/blob/8ae51d434bd85301589a41d663e336f013628eeb/specs/_features/pq/beacon-chain.md#L414-L419)).
 
@@ -150,8 +154,10 @@ Gloas but changes none of the files cited here. `pq-devnet-2` (upstream's leanVM
   rotated the lists and zeroed `current_epoch_participation`
   ([G gloas/epoch_processing.rs L90](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/gloas/epoch_processing.rs#L90),
   [altair/epoch_processing.rs L299](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/altair/epoch_processing.rs#L299)).
-  No F−1 attestation can enter an F block either, because F−1's committees are empty. So the reset
-  changes only the carried `previous_epoch_participation`.
+  No F−1 attestation can enter an F block either, because F−1's committees are empty, once the port
+  starts the PQ state with an empty committee cache. Unported, the cache is carried and F−1
+  attestations still pass (§5). With that port, the reset changes only the carried
+  `previous_epoch_participation`.
 
 ## Issues
 
@@ -183,7 +189,8 @@ Gloas but changes none of the files cited here. `pq-devnet-2` (upstream's leanVM
 
 ### 2. Readers
 
-Every production reader at the pin, with what a PQ port must do. "Consensus" means the value enters
+Ten production files read the weights; seven are reachable from Gloas. The table lists every reader,
+with what a PQ port must do. "Consensus" means the value enters
 the state root.
 
 | Reader | Where | Reads | Consensus | PQ port |
@@ -192,7 +199,7 @@ the state root.
 | Proposer's attestation share | Gloas `apply_attestation`, [G gloas/block_processing.rs L1022–1071](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/gloas/block_processing.rs#L1022-L1071) | `PARTICIPATION_FLAG_WEIGHTS`, `PROPOSER_WEIGHT`, `WEIGHT_DENOMINATOR` | yes | PQ's table. Unchanged 8/64 keeps the 448 denominator. Base reward through `get_attester_base_reward`, where Grandine uses effective balance alone ([L1027–1029](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/gloas/block_processing.rs#L1027-L1029)) |
 | Proposer's payload-attestation share | none | — | — | Gloas pays none; PQ removes the operation |
 | Sync rewards | `sync_committee_rewards`, [G altair/block_processing.rs L532–547](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/altair/block_processing.rs#L532-L547), called from Gloas `process_block` ([G gloas/block_processing.rs L197–204](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/gloas/block_processing.rs#L197-L204)) | `SYNC_REWARD_WEIGHT`, `PROPOSER_WEIGHT` | yes, until F | drop the call. PQ blocks carry no aggregate |
-| Whistleblower's proposer share | `slash_validator`, [G bellatrix.rs L50](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/bellatrix.rs#L50), [electra.rs L196](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/electra.rs#L196) | `PROPOSER_WEIGHT`, `WEIGHT_DENOMINATOR` | yes | none: 8/64 is unchanged |
+| Whistleblower's proposer share | `slash_validator`, [G electra.rs L196](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/electra.rs#L196), which Gloas calls ([G gloas.rs L71](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/gloas.rs#L71)) | `PROPOSER_WEIGHT`, `WEIGHT_DENOMINATOR` | yes | none: 8/64 is unchanged |
 | Inactivity | `process_inactivity_updates`, [G altair/epoch_processing.rs L176–228](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/altair/epoch_processing.rs#L176-L228); penalty in `epoch_deltas` L452–457 | no weight; flags and eligibility | yes | eligibility from the attesting set (§4) |
 | Base reward | [G accessors.rs L904–934](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/accessors.rs#L904-L934) | no weight; the cached total | yes | none: the total already sums all active stake, as `get_total_active_stake` does |
 | Rewards API, attestations | live: [G attestation_rewards.rs L311–406](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/attestation_rewards.rs#L311-L406); ideal rewards L194–213; stored: [G http_api standard.rs L2903–2967](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/http_api/src/standard.rs#L2903-L2967) | the flag weights, through `epoch_deltas` and directly | no | pick the table by the phase both paths already compute: the state's phase, and `phase_at_epoch(epoch + 1)` (L2960) |
@@ -201,6 +208,7 @@ the state root.
 | Config endpoint | [G full_config.rs L259–265](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/http_api/src/full_config.rs#L259-L265) | all six as single values | no | decide what to report. The format has one value per name |
 | Block packing | `added_weight`, [G attestation_packer.rs L324–360](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/operation_pools/src/attestation_agg_pool/attestation_packer.rs#L324-L360) | `PARTICIPATION_FLAG_WEIGHTS` | no | Heze's weights price PQ votes slightly off, so packing is a little worse (*reasoned*); other uses at L1083 and L1231 are in tests |
 | Light-client endpoints | none | — | — | Grandine serves none at this pin |
+| Copies PQ does not reach | Altair and Bellatrix `slash_validator`, [G altair.rs L51](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/altair.rs#L51), [G bellatrix.rs L50](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/bellatrix.rs#L50); Altair and Electra proposer shares, [G altair/block_processing.rs L365–386](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/altair/block_processing.rs#L365-L386), [G electra/block_processing.rs L729–750](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/electra/block_processing.rs#L729-L750) | the same constants | for their own forks | none: keep Heze's table. A port that copies one of them for PQ must pass PQ's |
 | Validator performance | [G validator_statistics attestations.rs](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/validator_statistics/src/attestations.rs) | no weight | no | none |
 
 ### 3. Caches
@@ -215,7 +223,7 @@ the state root.
   reward per increment is recomputed per block from the total
   ([G gloas/block_processing.rs L995](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/gloas/block_processing.rs#L995)).
   `Statistics` is rebuilt each epoch end and on each pulled-up block
-  ([G combined.rs L776–779](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/combined.rs#L776-L779),
+  ([G combined.rs L779–782](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/combined.rs#L779-L782),
   [G store.rs L2700](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/fork_choice_store/src/store.rs#L2700)).
 - *Read, new since the earlier review.* Grandine persists **derived fields** for finalized epochs to
   serve historical queries. Each record holds the epoch start state's total
@@ -284,6 +292,13 @@ that has not.
   split on every slashed validator not yet withdrawable. The spec states this nowhere: it follows
   only from `process_epoch` being PQ's.
 
+**How this relates to the earlier records.** T1 and T3 restate the
+[earlier Grandine review](2026-12-11-grandine-client-review.md)'s §2 ("the end of F counts and pays F−1's
+Heze votes", and the same in unrealized justification). T2 and T4 are new. The
+[client-traps record](../analysis/2026-12-10-client-traps-at-the-fork.md)'s trap 5 says "Grandine reaches
+no reader as it stands"; that holds for carried totals only. Like Prysm, Grandine reads the carried flags
+through inline predicates.
+
 **The rewards API mirrors all four.** It runs justification and inactivity itself
 ([G attestation_rewards.rs L311–345](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/transition_functions/src/attestation_rewards.rs#L311-L345)),
 and so do the stored inputs of §3. Unported, they report F−1's Heze voters as rewarded.
@@ -293,9 +308,9 @@ and so do the stored inputs of §3. Unported, they report F−1's Heze voters as
 | Trap | Pin | Combined (`d0cc183d3`, flag reset) | Skip end of F (`8ae51d434`, reset + three guards) |
 |---|---|---|---|
 | Carried totals or participation caches | absent in Grandine | absent | absent |
-| T1 rewards for F−1 | Heze voters paid, non-voters penalized | **not removed**: all flags are zero, so every Heze-active validator is penalized for source and target | removed: no rewards or penalties at the end of F |
-| T2 inactivity | voters −1, non-voters +4, then −16 | **not removed**: every unslashed eligible validator +4 then −16, so nonzero scores fall by 12 where the spec keeps them | removed: no updates at the end of F |
-| T3 justification of F−1 (end of F and pull-ups) | can justify F−1 | removed: no F−1 flags left to count | removed |
+| T1 rewards for F−1 | Heze voters paid, non-voters penalized | **not removed**: all flags are zero, so every Heze-active validator is penalized for source and target (and F−1 votes are paid again if the committee cache is not ported, see T3) | removed: no rewards or penalties at the end of F |
+| T2 inactivity | voters −1, non-voters +4, then −16 | **not removed**: every unslashed eligible validator +4, then −16 outside a leak, so scores fall by min(score, 12) outside a leak and rise by 4 during one, where the spec keeps them | removed: no updates at the end of F |
+| T3 justification of F−1 (end of F and pull-ups) | can justify F−1 | removed only once the committee cache is ported: no F−1 flags are left to count. With the cache carried, an F−1 attestation in an F block sets the flags again | removed |
 | T4 which table at the end of F | PQ's, for slashed validators | same as the pin | removed: no penalty applied |
 | Weights in F's blocks and from F+1 | port must pass PQ's table | unchanged | unchanged |
 
@@ -304,6 +319,14 @@ The reasons:
 - **The reset removes only what reads flags without eligibility.** It removes justification, which
   sums flags. T1 and T2 come from Grandine's eligibility, which the reset leaves alone. Zero flags turn
   "paid" into "penalized" for the same set.
+- **The reset holds for T3 only with a fresh committee cache.** At this pin Grandine still moves its
+  committee cache through every upgrade
+  ([G cache.rs L43–44](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/types/src/cache.rs#L43-L44),
+  [G fork.rs L858, L942](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/fork.rs#L858)), so F's previous-epoch committees
+  are Heze's F−1 committees, and an F block can include an F−1 attestation, as the earlier review's §1
+  ("F−1 attestations pass in F blocks") found. That attestation sets F−1 flags after the reset, so T3
+  returns and T1 pays those votes. The reset closes T3 only once the port starts the PQ state with an
+  empty cache.
 - **The reset needs no port in Grandine, but adds no protection beyond T3.** Grandine's upgrade copies
   the lists from the pre-state
   ([G fork.rs L835–836, L903–904](https://github.com/grandinetech/grandine/blob/eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd/helper_functions/src/fork.rs#L903-L904)),
@@ -322,7 +345,8 @@ The reasons:
 
 **Recommendation for #215, Grandine only.**
 
-- The reset alone is not enough for Grandine. It closes T3 and turns T1 and T2 into a different split.
+- The reset alone is not enough for Grandine. It closes T3, once the committee cache is ported, and
+  turns T1 and T2 into a different split.
 - The skip layer closes everything at the end of F.
 - The pin is also correct for Grandine, and its eligibility port is needed for every later epoch
   anyway.
