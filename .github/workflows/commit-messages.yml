@@ -1,0 +1,28 @@
+name: commit messages
+
+# Commit messages are public: no internal thread IDs or links (SWARM.md, "Confidentiality and disclosure").
+# Agents that add such trailers automatically (for example `Amp-Thread-ID:`) must strip them before pushing.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: No internal thread links in commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          bad=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/commits" \
+            --jq '.[] | select(.commit.message | test("Amp-Thread-ID|ampcode\\.com/threads|\\bT-[0-9a-f]{8}-[0-9a-f]{4}-")) | .sha[0:9] + " " + (.commit.message | split("\n")[0])')
+          if [ -n "$bad" ]; then
+            echo "These commits name an internal thread; reword them without it and force-push the branch:"
+            echo "$bad"
+            exit 1
+          fi
