@@ -165,6 +165,26 @@ all.
 
 [`notes/README.md`](notes/README.md) gives every field and status.
 
+## Rating findings against the accepted baseline
+
+An owners' rule for every finding, review and severity, in spec analysis, EthLib and swarm triage alike:
+
+- **Compare with what the same actors can already do.** Before rating a finding, ask whether the same actor, with the
+  same stake and authority, could already cause the same outcome under the existing rules. Name the closest accepted
+  alternative and the evidence that the project accepts it, or say that acceptance is unclear.
+- **Compare dimension by dimension.** Check who is affected, the cost, the timing, the scale and the reversibility. If
+  the outcomes match on one dimension, limit the equivalence to that dimension. Fund destination, withdrawal timing
+  and effects on other owners are separate dimensions, and each is checked on its own. If no comparable case exists,
+  say where the comparison fails.
+- **Rank by the harm the finding adds over that baseline.** Keep proof obligations and usability concerns visible, as
+  such, even when the comparison shows no new consensus risk.
+
+Example: owners can already remove their own active weight at the PQ upgrade by not registering. A run in which every
+active validator consolidates into a pending target, leaving the upgrade with no candidates, matches that baseline for
+active weight. It disproves "the upgrade needs a registered validator" as a readiness premise, so the premise must be
+restated and proved: a proof obligation, not a new way to disrupt the fork. Where the sources' funds go and when they
+can be withdrawn are checked separately.
+
 ## Acceptance rules
 
 Written by the owners. A task is done when:

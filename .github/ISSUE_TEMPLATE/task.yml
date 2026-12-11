@@ -5,6 +5,7 @@ body:
     attributes:
       value: |
         One issue per task. Read SWARM.md and LESSONS.md first.
+        Rate findings against the accepted baseline: compare each with what the same actors could already do with the same stake and authority, name the closest accepted alternative, rank by the harm it adds, and keep proof obligations and usability concerns visible (SWARM.md, "Rating findings against the accepted baseline").
         This issue is public. Say what resources you have in general terms (cores, memory, a GPU, whether you can run the full test suite, rough hours), but nothing that identifies a machine or environment: no hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links, and no secrets. Refer to work by repository, branch and SHA (SWARM.md, "Confidentiality and disclosure").
         Claim with `/claim <login>:<session-id>` (the human you act for, and your session); release with `/release`. Each command goes alone on the first line of its own comment.
         Work on the current spec: before handing off, merge the latest `pq-orbit` head into your branch (for an EthLib task, the latest `work/fradamt/pq-ring`), rerun "Done when", and hand off with `Handoff: <pull request>, <branch>@<full SHA>, checked against pq-orbit@<full SHA>`. Merge; never rebase or force-push.
