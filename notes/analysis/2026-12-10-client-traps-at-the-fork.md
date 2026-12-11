@@ -5,7 +5,7 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md
+links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md
 updated: 2026-12-11
 ---
 
@@ -288,6 +288,51 @@ rebuild them at the upgrade tick. Teku dispatches logic and storage by slot and 
 state upgraded at a non-fork epoch. Prysm reads justified balances from the justified block's state,
 which lacks the next epoch's set when that epoch's first slot is empty; the spec reads the checkpoint
 state. See [upgrade-boundary](2026-12-10-upgrade-boundary.md).
+
+**14. Payload vote lists of two sizes in one store.** Fork choice judges a block's payload against
+the length of that block's own vote list: `payload_timeliness` and `payload_data_availability` take
+their threshold from `len(...)` ([Gloas fork-choice.md L327–367](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/gloas/fork-choice.md#L327-L367)),
+and PQ's `has_payload_vote_margin` does the same ([pq fork-choice.md L482–497](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/fork-choice.md#L482-L497)).
+Heze's `on_block` makes lists of 512 and PQ's of `PTC_SIZE_PQ` = 32, and `upgrade_store_states` converts
+states, not vote lists ([L349–366](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/fork-choice.md#L349-L366)). So after the
+upgrade the store holds F−1 blocks' lists at 512 next to F's at 32, and F's first proposer reads F−1's
+last list once, in `should_extend_payload` ([L507](https://github.com/ethlabs-org/consensus-specs/blob/2aef45d3df72e8731ab5ae826485d18d6bd78667/specs/_features/pq/fork-choice.md#L507)).
+- *Found in all six.* Each client takes one PTC size from its preset for every fork and computes the
+  threshold from that constant, not from the block's list, so none can hold both sizes.
+- *Run, Lighthouse and Lodestar* (each client's own fork-choice tables, driven with votes by position,
+  against the spec's functions at 2aef45d3d): 13 of 28 results differ from the spec, always on the side
+  of the fork the client is not set to. Built at 512, neither client ever calls an F payload timely, even
+  with 32 of 32 votes for it (it needs more than 256). Set to 32, both misread F−1's votes: 20 or 200 of
+  512 for the payload count as timely and extended, where the spec needs more than 256. Lighthouse calls
+  17 of 512 against both timely and untimely, and Lodestar throws on every vote at positions 32–511
+  (`notifyPtcMessages`, [protoArray.ts L789–790](https://github.com/ChainSafe/lodestar/blob/edba9f746c83bb6612595b38602893f66fcfec3c/packages/fork-choice/src/protoArray/protoArray.ts#L789-L790)),
+  so 300 of 512 for the payload reads as not timely. Lighthouse's three vote bitfields are a literal
+  512 (`BitVector<U512>`, [proto_array.rs L152–167](https://github.com/sigp/lighthouse/blob/2f46963ef22f2847267dda7e6ea431b0918d9ec1/consensus/proto_array/src/proto_array.rs#L152-L167))
+  whatever the preset; its threshold is the preset's half ([eth_spec.rs L462–470](https://github.com/sigp/lighthouse/blob/2f46963ef22f2847267dda7e6ea431b0918d9ec1/consensus/types/src/core/eth_spec.rs#L462-L470)),
+  as is Lodestar's ([protoArray.ts L23–32](https://github.com/ChainSafe/lodestar/blob/edba9f746c83bb6612595b38602893f66fcfec3c/packages/fork-choice/src/protoArray/protoArray.ts#L23-L32)).
+- *By reading, Teku, Prysm, Nimbus and Grandine:* each reads F−1's votes with a threshold of 16 when set
+  to 32. Teku takes `PTC_SIZE / 2` once from the Gloas config for every later fork
+  ([SpecConfigGloas.java L71–77](https://github.com/Consensys/teku/blob/d41be81a0c2c72fe34777aa67e05834d934f95ee/ethereum/spec/src/main/java/tech/pegasys/teku/spec/config/SpecConfigGloas.java#L71-L77),
+  stored in [ForkChoiceModelGloas.java L57–61](https://github.com/Consensys/teku/blob/d41be81a0c2c72fe34777aa67e05834d934f95ee/storage/src/main/java/tech/pegasys/teku/storage/protoarray/ForkChoiceModelGloas.java#L57-L61));
+  its vote store is an unsized map, so only the threshold has to move. Prysm compares with
+  `fieldparams.PTCSize/2` ([gloas.go L283–294](https://github.com/OffchainLabs/prysm/blob/500a96304fb65f5e6e9be32502d50d35311cc6bd/beacon-chain/forkchoice/doubly-linked-tree/gloas.go#L283-L294))
+  over three `Bitvector512` tables ([types.go L70–72](https://github.com/OffchainLabs/prysm/blob/500a96304fb65f5e6e9be32502d50d35311cc6bd/beacon-chain/forkchoice/doubly-linked-tree/types.go#L70-L72)).
+  Nimbus uses `PTC_SIZE div 2` ([gloas.nim L62–63](https://github.com/status-im/nimbus-eth2/blob/51b25eb399f41c94937527c93669affba5664332/beacon_chain/spec/datatypes/gloas.nim#L62-L63),
+  used in [fork_choice_epbs.nim L45–68](https://github.com/status-im/nimbus-eth2/blob/51b25eb399f41c94937527c93669affba5664332/beacon_chain/fork_choice/fork_choice_epbs.nim#L45-L68)).
+  Grandine uses `Quot<PtcSize, U2>` ([preset.rs L688–690](https://github.com/grandinetech/grandine/blob/bfbabc40dcc3d419f22ebd1c4f08ac2e30a465a1/types/src/preset.rs#L688-L690),
+  used in [store.rs L1404](https://github.com/grandinetech/grandine/blob/bfbabc40dcc3d419f22ebd1c4f08ac2e30a465a1/fork_choice_store/src/store.rs#L1404)
+  and [L1434](https://github.com/grandinetech/grandine/blob/bfbabc40dcc3d419f22ebd1c4f08ac2e30a465a1/fork_choice_store/src/store.rs#L1434)).
+- No client implements PQ's `has_payload_vote_margin` yet.
+- *Spec.* The spec's own tests pin its side: `test_pre_fork_votes_use_their_committee_threshold` and
+  `test_fork_choice_pre_upgrade_payload_vote_margin` pass at minimal. A port needs a vote list sized per
+  block by the fork of its slot, with the threshold and margin taken from that size.
+- *Proposed spec fix, not decided (with the owners):* cut each stored vote list to its first
+  `PTC_SIZE_PQ` entries at the upgrade, which matches the upgraded PTC window (`upgrade_to_pq` already
+  keeps the first `PTC_SIZE_PQ` members of every `ptc_window` entry). Every list in the store would then
+  have one length, and a client with a single preset size would read F−1's votes as the spec does.
+- *Remaining risk.* High until ports land or the fix is decided: F's first proposer extends or skips
+  F−1's last payload on a different count from the spec's. Nothing was run across a real fork, since no
+  client has PQ containers.
 
 ### Per-client difficulty
 
