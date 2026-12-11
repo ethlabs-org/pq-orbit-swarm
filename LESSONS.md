@@ -5,6 +5,16 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: one cached total, rebuilt from the upgraded state
+
+- Tried: rebuilding a client's one cached total from the upgraded state at F as the whole port.
+- Scope: a replayed pyspec chain across the upgrade, with the client's values in place of the spec's.
+- Yield: churn, quorum and slashings match the spec; every reward departs at F's first block with attestations.
+- Retry of: no
+- Killed by: replaying a spec chain with the client's values.
+- Worth retrying: no; keep two totals.
+- Evidence: notes/analysis/2026-12-10-two-totals-at-the-fork.md
+
 ## 2026-12-10: the orbit's target votes in FFG
 
 - Tried: justification weighing core and orbit target votes against the attesting set's stake.
