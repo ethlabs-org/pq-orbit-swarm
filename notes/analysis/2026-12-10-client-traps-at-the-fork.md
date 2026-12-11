@@ -1,0 +1,271 @@
+---
+kind: analysis
+title: Every client we checked falls into at least one fork-boundary cache trap; the spec now forbids them, but several still rest on ports and missing vectors
+status: final
+authors: fradamt:distill
+task: -
+spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
+links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@0c2ecc6513d2cfeec3960a028f5cef73239fa1ba, ethlabs-org/consensus-specs@d14f5c96ac9b659306aee9c540611f8b212db3f1, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@d0cc96123afd6f0131273f3e3a13f0a11f356f47, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@7375a227c76fa2525539797b29e61cf09c8181b7, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-seed-domain-trial@b1e328501a1cb085a8d5e756279338c0c27623cb, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-ptc-ignore-trial@eeb82d268fb0b997e6d9062919939393419ca825, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-bid-guard-trial@d22bb16f49902d10647f39affff4d4b92618ca72, ethlabs-org/consensus-specs:pq-fast/gloas-min-ring-v3-skip-end-of-f-trial@3655bbb23a9c6426925aa6dafbef6f749e7f1f54, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-design-overview.md
+updated: 2026-12-10
+---
+
+## Question
+
+Which mistakes are client teams likely to make when they implement pq-orbit, above all at the upgrade
+epoch? For each: which public clients have the code pattern today, what the spec at 30c8fc45e says
+about it or which test catches it, and what risk is left. And is any client blocked?
+
+Throughout, **F** is the upgrade epoch (`PQ_FORK_EPOCH`). F−1 is the last Heze epoch.
+
+## Method
+
+- **Code reading** of the six consensus clients at pinned public commits: Lighthouse `unstable`
+  [`2f46963ef2`](https://github.com/sigp/lighthouse/tree/2f46963ef22f2847267dda7e6ea431b0918d9ec1),
+  Prysm `develop`
+  [`500a96304f`](https://github.com/OffchainLabs/prysm/tree/500a96304fb65f5e6e9be32502d50d35311cc6bd),
+  Teku `master`
+  [`d41be81a0c`](https://github.com/Consensys/teku/tree/d41be81a0c2c72fe34777aa67e05834d934f95ee),
+  Lodestar `v2.0.0`
+  [`edba9f746c`](https://github.com/ChainSafe/lodestar/tree/edba9f746c83bb6612595b38602893f66fcfec3c),
+  Nimbus `v26.12.0`
+  [`51b25eb399`](https://github.com/status-im/nimbus-eth2/tree/51b25eb399f41c94937527c93669affba5664332),
+  Grandine `3.0.0-rc.5`
+  [`bfbabc40dc`](https://github.com/grandinetech/grandine/tree/bfbabc40dcc3d419f22ebd1c4f08ac2e30a465a1),
+  plus each team's `pq-devnet-2` branch (upstream's leanVM design) for existing XMSS work.
+- **Runs.** No client has a pq-orbit fork, so for the fork-boundary cache traps we ran each client's
+  own Gloas → Heze fork as a stand-in, with a test-only hook in its upgrade function that turns the
+  upgraded state into a pq-orbit-like one (validators outside the attesting set exited at F, the PTC
+  window cut to 128). We then imported blocks through F−1 and sent correctly signed attestations for
+  F's first slot through each client's real gossip validation. Lighthouse, Prysm, Lodestar, Teku and
+  Grandine were run; Nimbus was run for the block-import failure and emulated for the rest.
+- **Spec.** The runs were against earlier versions of the spec (2026-12-08 to 2026-12-10). Every
+  statement below about the spec was rechecked by reading
+  [fork.md](https://github.com/ethlabs-org/consensus-specs/blob/30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8/specs/_features/pq/fork.md),
+  [beacon-chain.md](https://github.com/ethlabs-org/consensus-specs/blob/30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8/specs/_features/pq/beacon-chain.md),
+  [p2p-interface.md](https://github.com/ethlabs-org/consensus-specs/blob/30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8/specs/_features/pq/p2p-interface.md),
+  [validator.md](https://github.com/ethlabs-org/consensus-specs/blob/30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8/specs/_features/pq/validator.md)
+  and the `test/pq` directory at 30c8fc45e.
+- Client line references are at the pins above and may have moved since.
+
+## Result
+
+**No client is blocked.** Every team has, or can bind, a leanXMSS library, and nothing in pq-orbit
+fights a client's architecture. The risk sits at the upgrade boundary: **all six clients, unported,
+serve Heze's committees for epoch F**, each by a different path, and accept wrong attestations while
+rejecting correct ones. The spec now states the rule that forbids this, but no client test runner
+exercises it yet.
+
+### Why the boundary is hard
+
+In steady state the attesting set of epoch E is fixed at the end of E−2, together with its seed, so
+caches keyed by (epoch, dependent root) stay correct. The upgrade breaks that once: `upgrade_to_pq`
+empties the attesting set of F−1 and computes those of F and F+1 from the state at the start of F,
+after their seeds and dependent roots were fixed. That state carries every registration, slashing and
+balance change of F−1. So F's committees depend on the last block of F−1, while every client's cache
+key, and the beacon API's `dependent_root`, point at the end of F−2.
+
+### The traps
+
+**1. Committee and shuffling caches filled from a Heze state for epochs ≥ F.**
+- *Found in all six.* Lighthouse's state-advance timer and block import insert F's shuffling during
+  F−1 under (F, block at the end of F−2), and later imports skip the insert because the key exists
+  ([`beacon_chain.rs` L5232–5256](https://github.com/sigp/lighthouse/blob/2f46963ef22f2847267dda7e6ea431b0918d9ec1/beacon_node/beacon_chain/src/beacon_chain.rs#L5232-L5256)).
+  Lodestar's `ShufflingCache.processState` does the same. Prysm keys committees and the active count
+  by seed alone
+  ([`cache/committee.go` L254–260](https://github.com/OffchainLabs/prysm/blob/500a96304fb65f5e6e9be32502d50d35311cc6bd/beacon-chain/cache/committee.go#L254-L260)),
+  and F's seed is the same in Heze and upgraded states. Teku's attestation-state selector uses the
+  pre-fork head. Grandine's per-state cache is filled from pre-fork states and moved through the
+  upgrade. Nimbus pre-heats a `ShufflingRef` from its Heze head.
+- *Measured.* At F's first slot, unported clients accepted 0–3 of 20–80 correct attestations and
+  nearly all attestations from Heze's committees, many from validators outside the attesting set.
+  Prysm and Grandine stayed wrong after F's first block; Prysm also rejected F's second block, and
+  Nimbus rejected F's first block (its cached shuffling gave a total of 8,192 ETH instead of 5,120,
+  so its state root differed). A restarted Lodestar node rebuilt its cache and agreed with the spec,
+  so restarted and long-running Lodestar nodes would split.
+- *Spec.* fork.md: the committees of F−1, F and F+1 "change at the upgrade, after their seeds are
+  fixed, so duties, committees and committee caches for them must be computed from the upgraded
+  state". validator.md: a client drops every shuffling, committee and proposer lookahead it computed
+  for these epochs before the upgrade, "whatever key it cached them under".
+- *Fixes that worked* each needed two halves: no pre-fork insert for epochs ≥ F, and miss paths that
+  advance the head state through the upgrade (Lighthouse +19/−2 lines, Lodestar +36/−7). Either half
+  alone failed.
+- *Remaining risk.* High until ports land. No vector exercises it: client `fork_choice` runners take
+  one fork per store, and Lighthouse's runner bypasses its cache. A `gossip_validation` vector with
+  fork metadata would, but that format does not exist. An attester seed domain that changes F's seed
+  closes Prysm's version with no port (run), as long as the domain follows the fork of the state
+  doing the computing; it is on a public trial branch
+  (`pq-fast/gloas-min-ring-v3-seed-domain-trial`), not in the spec, and does not help the
+  root-keyed caches.
+
+**2. Seed-keyed caches outside the upgrade.**
+- *Found in* Prysm (committees and active count by seed).
+- Two equivocating blocks in epoch E−2 share a RANDAO reveal, because reveals are VRF proofs, so they
+  share the seed of epoch E. If one carries a slashing, the attesting set of E differs between the two
+  branches under one seed.
+- *Spec.* The note on `process_attesting_set_update` at 30c8fc45e still says that "caches keyed by the
+  seed or the dependent root stay correct". By our reading the seed half is false; see Open questions.
+- *Remaining risk.* A split after an equivocation with a slashing. No vector: one needs two fork-choice
+  branches with one seed.
+
+**3. Proposer lookahead and PTC computed from the wrong state.**
+- *Found in* Prysm: its upgrade-time lookahead (`InitializeProposerLookahead`, as at Fulu) reads the
+  seed-keyed cache, gives F's slots to Heze's proposers, and rejects F's first block (run). Lighthouse's
+  lookahead must bypass its cached proposer indices. Lighthouse's node and Lodestar's JS path hold a
+  512-member PTC view for F and F+1 if they keep Heze's caches.
+- *Spec.* The upgrade recomputes the proposer lookahead of F and F+1 from the upgraded state with the
+  same seeds, so only registered validators propose. It keeps Heze's PTC window, each committee cut to
+  its first 128 members (`test_fork_ptc_window_matches_smaller_selection`,
+  `test_fork_proposers_are_registered`). The PTC gossip check REJECTs a non-member.
+- *Remaining risk.* A node with a stale 512 view forwards votes its peers REJECT, so it loses peer
+  score and mesh links during F and F+1. An IGNORE for votes cut from Heze's window would make a stale
+  view cost only the stale votes; it is on a public trial branch
+  (`pq-fast/gloas-min-ring-v3-ptc-ignore-trial`), not in the spec.
+
+**4. Two notions of "active".**
+- *Found in all six.* Each client has one "active" predicate behind 16–50 call sites, some inline
+  (Prysm recomputes activity from epochs in `state/stateutil/unrealized_justification.go`). pq-orbit
+  needs two meanings: committees, totals, churn and fork-choice weights need the attesting set, while
+  proposing, ejection, exits and the sweep need every active validator.
+- *Spec.* Instead of naming the two sets apart, the spec keeps the inherited name and redefines
+  `get_active_validator_indices` to return the attesting set (core and orbit), so every inherited
+  caller that weighs votes or totals stake gets the attesting set without edits. `is_active_validator`
+  keeps its meaning. Only the base reward reads all active stake, through a new `get_total_active_stake`.
+- *Remaining risk.* The redefinition helps only callers of the accessor. In Lighthouse 25 of 40
+  "active" sites are predicate calls the accessor does not reach. Each missed site is a consensus
+  split.
+
+**5. Carried totals and participation at the end of F.**
+- *Found in* Teku (progressive totals carried through the upgrade), Lighthouse (progressive-balances
+  cache), Prysm (counts F−1 flags through validator records), Lodestar (epoch cache for F set during
+  F−1 and kept by the upgrade), Nimbus (its node's `loadStateCache`). Grandine reaches no reader as it
+  stands. Run in Teku, Lighthouse and Prysm: counting Heze's F−1 target votes against the attesting
+  set justified F−1 and finalized F−2 where the spec does not, a consensus split.
+- *Spec.* The upgrade writes an empty attesting set for F−1; Heze's F−1 votes count only in Heze's
+  own processing of F−1. fork.md: at the end of F no validator is rewarded for F−1. The participation
+  lists are carried, not zeroed.
+- *Remaining risk.* We found no emitted vector at 30c8fc45e that targets this.
+  `test_fork_epoch_before_not_rewarded_for_attesting` asserts it in Python but emits only the upgrade.
+  Transition vectors for the end-of-F readers of the total (ejections, slashings, deposits, builder
+  quorum, core entry) were built and replayed in all six clients in our earlier work (each carried
+  shape failed exactly the readers it reaches); they sit on the public trial branch
+  `pq-fast/gloas-min-ring-v3-combined-trial`
+  ([bc3da1f9e](https://github.com/ethlabs-org/consensus-specs/commit/bc3da1f9e931ef46b6aa9d6d42970265a7729ad9)),
+  not in the spec's tests. Skipping
+  justification weighting and rewards at the end of F (public trial branch
+  `pq-fast/gloas-min-ring-v3-skip-end-of-f-trial`) removes the trap for Lighthouse and Prysm, but not
+  for Teku, which carries its total every epoch.
+
+**6. Effective-balance caps.**
+- *Found in* Prysm (`MaxEffectiveBalanceElectra` hard-coded in effective-balance updates, proposer
+  selection and the PTC), Lodestar, Nimbus and Grandine (the same threshold in balance-weighted
+  selection). Lodestar's Zig state transition also sizes reward and slashing tables at 2,049 entries
+  and would panic, halting every Lodestar node, once a validator above 2,048 ETH attests. Lodestar's
+  hysteresis guard compares against a fixed limit and would mis-handle a stored cap.
+- *Spec.* `compute_balance_weighted_selection` uses `MAX_EFFECTIVE_BALANCE_PQ`;
+  `get_max_effective_balance` reads a stored cap (2,048–8,192 ETH) from 0x02 credentials. Vectors:
+  `test_transition_merged_target_above_electra_cap_attests` and
+  `test_stored_cap_below_effective_balance`. See [maxeb-8192](2026-12-10-maxeb-8192.md).
+- *Remaining risk.* Low once those vectors run; we did not confirm that the transition vector fails
+  under the wrong selection threshold specifically.
+
+**7. The core-entry budget read from a start-of-epoch total.**
+- *Found in* Lighthouse (the total errors after effective-balance updates until re-keyed) and Prysm
+  (a balance cache keyed at the start of the epoch can return the old total).
+- *Spec.* `process_attesting_set_update` runs after `process_effective_balance_updates`, and the entry
+  budget (half the consolidation churn) reads the total after those updates.
+- *Remaining risk.* We found no vector at 30c8fc45e that pins the order; one was built in our earlier
+  work (core validators step down in the epoch, expecting the post-update total).
+
+**8. Gossip validation of attestations.**
+- *Found in* Prysm (committee count from the head state before the epoch checks, committees from the
+  target state) and Lighthouse (fast confirmation reads two epochs back).
+- *Spec.* A state holds only three attesting sets, and `get_attesting_set` asserts on any other epoch
+  (`test_read_outside_held_epochs_fails`). Gossip now runs the epoch checks before reading any
+  committee, reads committees from the head state processed to the target epoch, and IGNOREs a target
+  two epochs before the head state's, which clock disparity admits at an epoch start (three networking
+  tests). Proposers re-verify each signature in the block's pre-state in `compute_block_attestations`,
+  since gossip checked it against another state.
+- *Remaining risk.* Medium. Ports that keep reading the voted block's state across F read Heze sets.
+
+**9. Signature counting.**
+- *Spec.* A block carries at most 1,024 attestation signatures, counting set aggregation bits of its
+  attestations plus both indexed attestations of its attester slashings (`get_attestation_signature_count`).
+  No SSZ type bounds this count, so it is checked after decoding, on gossip and in `process_operations`.
+  Vectors: `test_attestation_signatures_at_limit` and `test_invalid_attestation_signatures_over_limit`
+  (minimal, 128).
+- *Found in* Lighthouse: its packing knows only the 8-attestation limit, not a signature budget shared
+  with slashings.
+- *Remaining risk.* We found no block vector at 30c8fc45e where slashing signatures push a block over
+  the cap. See [networking-and-block-limits](2026-12-10-networking-and-block-limits.md).
+
+**10. XMSS-named validators in pubkey caches.**
+- *Found in* Lodestar (eager decompression) and Nimbus (assert at import and startup), which halt on a
+  deposit named by `XMSS_DEPOSIT_PREFIX` and a key, since it is not a BLS key. Lighthouse's pubkey
+  cache rejects it as an invalid BLS key and stops importing blocks. Grandine is safe (lazy, keyed by
+  bytes).
+- *Spec.* `test_xmss_named_deposit_then_blocks`. Also: Lodestar's and Nimbus's `pq-devnet-2` keep a
+  global index-to-XMSS-key cache, which is wrong when two branches carry different registrations, as
+  fork.md accepts.
+
+**11. Epoch-F attester duties.** Validator clients fetch F's duties during F−1 and refetch only when
+the dependent root changes, but F's duties depend on the last block of F−1. validator.md tells a
+validator to compute its F attestation and proposer duties from the upgraded state, and to compute
+F's proposals again if its head changes; it states no such rule for attester duties. The beacon
+API's `dependent_root` is outside the consensus specs and has no such rule yet. Only Teku refetches on
+a head event; Lodestar lacks a retry, and Grandine checks the head event's root.
+
+**12. Builder bids for F through the Heze topic.** PQ gossip ignores proposer preferences for F, since
+F's proposers are redrawn. But after an F−1 with no block, the two epochs share a dependent root, so a
+BLS preference for an F slot sent on the Heze topic during F−1 lands in the same cache key that F's
+bid check reads, so a bid paying the Heze-lookahead proposer's address
+passes gossip, and F's real proposer can include it; nothing in the state transition checks the fee
+recipient. By reading, five of six clients would include such a bid if it beat their own payload.
+At 30c8fc45e, by our reading, the route is open; an IGNORE for bids of F is on a public trial branch
+(`pq-fast/gloas-min-ring-v3-bid-guard-trial`), not in the spec. See
+[upgrade-boundary](2026-12-10-upgrade-boundary.md).
+
+**13. Fork-choice state at the boundary.** Lighthouse holds justified balances, not states, and must
+rebuild them at the upgrade tick. Teku dispatches logic and storage by slot and cannot persist a Heze
+state upgraded at a non-fork epoch. Prysm reads justified balances from the justified block's state,
+which lacks the next epoch's set when that epoch's first slot is empty; the spec reads the checkpoint
+state. See [upgrade-boundary](2026-12-10-upgrade-boundary.md).
+
+### Per-client difficulty
+
+Estimates are inferences by one reader per client, for one engineer who knows the codebase.
+
+| Client | Blocker? | XMSS library and existing work | Estimate | Hardest parts |
+| --- | --- | --- | --- | --- |
+| Lighthouse | none | Spec-exact leanXMSS wrapper, VRF RANDAO, EIP-8205, 0x09 exits, XMSS keystores and leaf record on `pq-devnet-2`; library is research code (unpublished crate, panics) | 8–12 weeks on top of a Heze with EIP-8483 | caches carried through upgrades, fork-choice balances, op-pool packing |
+| Prysm | none | `leanvm.org/go` (cgo), 26–43 µs a verify; a fast-path prototype already uses one subnet | 2–3 months | seed-keyed caches, two meanings of active, fork choice |
+| Teku | none | `lean-pq` on Maven Central, 26.5 µs a verify; XMSS, VRF, leaf protection, PQ VC on `pq-devnet-2`; EIP-8483 on `hegota-devnet-0` | 6–10 weeks | slot-based dispatch at the boundary, carried totals |
+| Lodestar | none found | `pq-devnet-2` (upstream design) | not estimated | carried epoch cache (restart split), 2,049-entry tables, pubkey cache |
+| Nimbus | none found | `pq-devnet-2` (upstream design) | not estimated | pre-heated shuffling (wrong state root at F), pubkey cache |
+| Grandine | none found | `pq-devnet-2` reads keys from state (the safe model); no EIP-8483 | not estimated | cache moved through the upgrade |
+
+Verification is cheap in every client measured: a full 1,024-signature block takes 27–59 ms on one
+core (measured at older signature sizes). Every client must first implement Heze's EIP-8483
+registrations, which only some have on branches.
+
+## What it means for the spec
+
+- The cache rule in fork.md and validator.md covers trap 1, but only as prose; the trap rests on
+  ports until a gossip vector format with fork metadata exists.
+- The redefinition of `get_active_validator_indices` removes most accessor edits but not inline
+  predicates.
+- Candidate changes that remove a trap at the source and exist as public trial branches, none adopted
+  at 30c8fc45e: the attester and proposer seed domains (trap 1 for Prysm, trap 2), the PTC IGNORE
+  guard (trap 3), the bid guard for F (trap 12), and skipping end-of-F weighting (trap 5, partly).
+- Vectors that would catch remaining traps: the carried F−1 flags at the end of F, the end-of-F
+  readers of the total, the entry budget's read order, and a block whose slashing signatures exceed
+  the cap.
+
+## Open questions
+
+- The `process_attesting_set_update` note says seed-keyed caches stay correct. Should it be corrected,
+  or should a seed domain or the set's root enter the seed? Mixing the set's root into the seed gives
+  the last proposer of E−2 some control over committee placement.
+- Will the beacon-APIs specify `dependent_root` for epoch F's duties?
+- Should the consensus tests grow a cross-fork `gossip_validation` format, the only kind of vector that
+  reaches the cache traps?
+- Adopt any of the four trial branches above?
