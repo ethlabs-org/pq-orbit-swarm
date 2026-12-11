@@ -1,11 +1,11 @@
 ---
 kind: analysis
-title: PQ reward weights are consistent at the boundary; resetting flags does not repair cached totals, and skipping F changes slashed penalties and justification
-status: draft
+title: Adopt the flag reset and skip-end-of-F rules with explicit cache and fork-dispatch guidance; neither replaces the six clients' steady-state port
+status: final
 authors: skylenet:astra-6
 task: #215
 spec: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3
-links: #215, #216, #217, #218, #219, #220, #221, #151, https://github.com/ethlabs-org/EthLib/pull/8, ethlabs-org/consensus-specs@d0cc183d3846ecb6f837dec39c45974d62328039, ethlabs-org/consensus-specs@8ae51d434bd85301589a41d663e336f013628eeb, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/findings/2026-12-11-fork-dependent-reward-weights.md
+links: #215, #216, #217, #218, #219, #220, #221, #151, https://github.com/ethlabs-org/EthLib/pull/8, ethlabs-org/consensus-specs@d0cc183d3846ecb6f837dec39c45974d62328039, ethlabs-org/consensus-specs@8ae51d434bd85301589a41d663e336f013628eeb, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-two-totals-at-the-fork.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/findings/2026-12-11-fork-dependent-reward-weights.md, notes/reviews/2026-12-11-lighthouse-reward-weights-survey.md, notes/reviews/2026-12-11-prysm-reward-weights.md, notes/reviews/2026-12-11-teku-reward-weights.md, notes/reviews/2026-12-11-lodestar-reward-weights.md, notes/reviews/2026-12-11-nimbus-reward-weights.md, notes/reviews/2026-12-11-grandine-reward-weights.md
 updated: 2026-12-11
 ---
 
@@ -40,8 +40,7 @@ and changes none of this record's conclusions. The added prose shifts subsequent
 numbers by one at the current head; the two non-trial fork citations use that head and its shifted ranges.
 The new gossip guards reject pre-PQ payload attestations and ignore pre-PQ beacon attestations,
 and read the advanced head state for payload gossip; they introduce no reward payment.
-Before handoff, read the then-current head again and rerun the record check. The handoff must name
-that full checked-against SHA, not assume this head is still current.
+The remote head was checked again at handoff and remained this SHA.
 
 The trial heads were read directly, not inferred from their original commits. They contain other
 changes; recommendations below concern only the reset and skip rules, not adoption of either whole
@@ -53,9 +52,9 @@ Additional read-only pins are EthLib `work/fradamt/pq-ring` at
 The source ranges identify the claims so another reader can repeat the reading with `git show` and
 line-numbered files. Earlier records' executions remain evidence at their own pins, not fresh executions here.
 
-**Completion limit:** this is the spec-side draft. All six mandatory client survey records were still
-pending when it was written. Client attribution and the final recommendation must be completed from
-those records before #215 meets its Done-when condition.
+All six mandatory survey records are integrated below, with their pinned client revisions in the
+evidence ledger. They describe source-level risks in incomplete PQ ports, not six executed failures
+of released PQ implementations. The surveys' differing verdict labels do not establish a spec bug.
 
 ## Result
 
@@ -66,12 +65,18 @@ also removes penalties that the baseline deliberately still applies to eligible 
 skipping F's votes delays justification. Neither trial fixes the reward weights, totals, orbit scaling
 or API calculations used from F onward.
 
-**Neither layer is a complete client fix.** Reset alone is a possible spec simplification only
-together with actual client eligibility and cache repairs, not merely a note telling clients to
-drop flags. The skip closes more end-of-F paths, but also changes slashed penalties and justification.
-The choice between reset plus client repairs and both layers plus client repairs remains provisional
-until the six records are reconciled. The reset changes state roots even where balances and
-checkpoints agree; the skip is also a protocol behavior change.
+**Recommend both rules, plus the implementer note below.** The reset discards obsolete serialized
+inputs; the skip removes the boundary-only reward, inactivity and vote reads that partial ports
+otherwise handle inconsistently. This is an implementation-risk tradeoff, not a repair to an
+inconsistent reward formula. The six records establish that reset alone leaves eligibility errors
+and, for some clients, independently retained totals. Explicit guards make this exceptional epoch
+easier to audit, including in duplicated unrealized-checkpoint and API paths.
+
+The cost is deliberate: the reset changes state roots even where balances and checkpoints agree;
+the skip waives eligible slashed validators' flag/inactivity penalties for this pass and delays F's
+justification until a later pass. An owner must approve those behavior changes. A fully ported
+client can implement the baseline correctly without either rule; neither trial is a complete fix
+for F's blocks or later epochs. Adopt the two rules, not the unrelated changes on the trial branches.
 
 ### Boundary convention and quantities
 
@@ -111,7 +116,12 @@ effective balance, not Heze rewards retroactively priced with PQ weights. The or
 Ordinary validators receive neither F−1 flag rewards nor penalties. A port retaining Heze's
 activation-based eligibility can charge ordinary nonparticipants, even after all flags are reset.
 A port counting raw flags can instead reward validators whose F−1 attesting set is empty.
-Client attribution: pending #216–#221.
+**Clients:** all six surveys identify activation-based eligibility or participation paths that
+need attesting-set membership. Lighthouse's experimental `pq-fast` already changes eligibility,
+but is not an upgrade-capable implementation at its pin. Prysm, Lodestar, Nimbus and Grandine
+explicitly show the reset-to-penalty failure. Teku's per-validator statuses also need the correct
+eligibility contract; clearing flags alone cannot suppress its penalty branch. See the survey
+reconciliation below rather than treating Teku's "penalty reads go quiet" wording as a safe case.
 
 ### 2. Participation flags at the upgrade: safe serialized carry, cache trap
 
@@ -131,7 +141,12 @@ nonzero F−1 rewards where the spec pays none. Correct set intersections avoid 
 zeros both lists. It prevents a subsequent raw-flag scan from seeing old flags, but a cached
 participation sum survives unless the client clears or rebuilds it. It also does not change reward
 eligibility: keeping Heze eligibility with zero flags can turn the stale reward into a stale penalty.
-Client attribution: pending #216–#221.
+**Clients:** Lighthouse and Teku retain independently accumulated participation totals. Lodestar
+retains progressive target sums during F, then recounts and reconciles at the epoch boundary.
+Prysm, Nimbus and Grandine scan the serialized flags afresh for epoch participation, so the reset
+removes their old positive participation without clearing an independent consensus accumulator.
+Grandine's survey adds a prerequisite: clear stale committee membership too, or wrongly accepted
+F−1 attestations can repopulate the reset flags. All six still need correct eligibility.
 
 ### 3. Proposer and payload-attestation rewards: safe spec, wrong-fork trap
 
@@ -153,7 +168,15 @@ Payload attestations are absent from the PQ block and
 [their processing is removed L2390–2406](https://github.com/ethlabs-org/consensus-specs/blob/895561cf369882efc5597d4683b96e71878a2b69/specs/_features/pq/beacon-chain.md#L2390-L2406).
 There is no separate payload-attestation inclusion reward in F. The attestation code still updates
 builder payment weight using effective balance at L2514–2521; that weight is not a flag reward
-weight and must not be changed from 14 to 15. Client attribution: pending #216–#221.
+weight and must not be changed from 14 to 15.
+
+**Clients:** all six development pins use one Altair weight set. Each needs fork selection for
+block and epoch reward readers while preserving old-fork processing. Lighthouse's `pq-fast` shows
+an existing fork-selected getter, but still uses the superseded 15/27/14 and leaves constant readers
+in its block-rewards API and operation pool. The other five records identify missing target-epoch
+orbit scaling in the inherited proposer path; Lodestar additionally factors the base rate outside
+its accumulation, so the port must preserve per-attester scaling and floors. All six report no
+payload-attestation payment to preserve. No trial modifies these block-level obligations.
 
 ### 4. Removing sync rewards: safe spec, incomplete redistribution trap
 
@@ -170,7 +193,11 @@ Ignoring rounding and using the same reference sum of base rewards, old sync par
 do not claim identical realized issuance during F: F−1 ordinary flag rewards are not paid, duties
 change, and integer rounding remains. The sync formulas are
 [Altair L674–695](https://github.com/ethlabs-org/consensus-specs/blob/895561cf369882efc5597d4683b96e71878a2b69/specs/altair/beacon-chain.md#L674-L695).
-Client attribution: pending #216–#221.
+**Clients:** all six retain the pre-PQ sync reward path and need its PQ removal or fork gate.
+Lighthouse's optional block aggregate already gates block processing, but its epoch processor
+still reads sync committee fields unconditionally. Prysm and Lodestar have open-ended post-Altair
+gates; Teku, Nimbus and Grandine must remove their inherited calls. Historical sync payment remains
+valid. Unchanged proposer weight 8 does not preserve the removed sync proposer's share.
 
 ### 5. Inactivity scores: safe inheritance, skip changes slashed behavior
 
@@ -187,7 +214,14 @@ participation reward weight and is not multiplied by the orbit scale. It can be 
 a leak when a carried score remains positive. Resetting flags changes none of this for a correctly
 filtered baseline. The skip layer instead returns before both the score update and the reward pass,
 so even slashed validators retain their old score and escape these F−1-related penalties at F's end.
-It does not skip the separate `process_slashings` operation. Client attribution: pending #216–#221.
+It does not skip the separate `process_slashings` operation.
+
+**Clients:** all six couple inactivity processing to the eligibility/participation paths in
+case 1; none needs a new flag weight in the inactivity-penalty formula. Reset alone leaves the
+wrong eligible population. A zero score outside a leak can hide the error, but a positive carried
+score can change even outside a leak. Grandine explicitly gives that separator; Lodestar's
+"leak-free they net to zero" must therefore be restricted to initially zero scores. The skip
+suppresses the entire end-of-F update and penalty, including the baseline's slashed exception.
 
 ### 6. Base rewards and per-increment caches: safe formula, stale-input trap
 
@@ -205,7 +239,16 @@ of S remains wrong even if no value is carried across the upgrade. Orbit scaling
 target-epoch proposer helper and to each flag's final deltas, in the specified rounding order;
 moving it into a shared base-reward cache changes rounding and overflow headroom. The rejected
 one-place scaling is already recorded in LESSONS.md. Neither trial fixes these mistakes.
-Client attribution: pending #216–#221.
+**Clients:** Lighthouse carries F's epoch/base-reward table built before the upgrade and must
+invalidate it, including cached effective balances and the old maximum-balance table bound.
+Teku's epoch-keyed base-rate cache misses at F, but rebuilding through the newly redefined active
+indices would use T instead of S unless the port splits the accessor. Lodestar's epoch-end scan
+uses the right quantity S, while its block epoch context is populated before the upgrade and
+requires validation against upgrade-induced exits and merges. Prysm and Nimbus fill F's total
+from the upgraded state; Grandine empties its total at epoch advance and has no per-increment
+cache. Those three have no demonstrated carried-base-rate error on the surveyed path, but
+redirecting their single total to T would break issuance. None of these unweighted rates needs
+flag weights embedded in it. The reconciliation below qualifies Lodestar's stronger safety claim.
 
 ### 7. Total-active and participation caches: safe spec, independent cache trap
 
@@ -222,7 +265,18 @@ Cache validity must follow the values read, including epoch and membership, rath
 unchanged RANDAO seed. Freshly reconstructed and continuously running nodes must compute the same
 totals from the same state. The skip still runs deposits, slashings, attesting-set updates and
 other total readers at F's end; it is not a substitute for rebuilding those caches. From F+1 even
-its skipped reward readers run again. Client attribution: pending #216–#221.
+its skipped reward readers run again.
+
+**Clients:** Lighthouse carries epoch, total and progressive caches; Teku's progressive totals
+take precedence over fresh statuses; Lodestar carries its epoch context but recounts participation
+at epoch end. These are distinct lifetimes, not one universal cache failure. Prysm has fresh epoch
+precompute, Nimbus fresh consensus scans with an advisory participation cache, and Grandine fresh
+statistics with no progressive cache. All six must split S/T/P/C despite those safe cache lifetimes.
+Prysm's seed-keyed membership cache and Grandine's committee cache can independently defeat the
+empty F−1 set. Every separately implemented unrealized-checkpoint path must honor the skip too:
+the records identify Prysm's `UnrealizedCheckpoints`, Teku's `calculateBlockCheckpoints`, Lodestar's
+`computeUnrealizedCheckpoints`, Nimbus's `compute_unrealized_finality`, Grandine's pull-up statistics,
+and Lighthouse's progressive-cache-backed fork-choice calculation. An epoch-only guard is insufficient.
 
 ### 8. Reward APIs and light clients: reporting trap, PQ API policy still needs wording
 
@@ -246,9 +300,19 @@ identifies ideal rewards by effective balance alone. In PQ, equal-balance core a
 can have different realized flag rewards because only the orbit is scaled; a validator outside the
 set has no duty. Implementers must document whether an ideal means unscaled, core, orbit or expected
 pay. That is an API semantics question, not evidence that the consensus reward calculation is wrong.
-Client-specific performance endpoints may compute separately from consensus, and require the surveys;
-none was inspected as a substitute here. Neither trial repairs API fork selection or ideal semantics.
-Client attribution: pending #216–#221.
+Neither trial repairs API fork selection or ideal semantics. The six surveys separate these paths:
+
+| Client | Reward reporting and performance outcome | Light-client outcome |
+| --- | --- | --- |
+| Lighthouse | Attestation API uses eligibility and progressive totals; experimental PQ API still uses current rather than previous participation denominator. Block API retains constant weights. Validator-monitor reports were not checked. | No weight reader found; detailed endpoints not surveyed. |
+| Prysm | Reward APIs share precompute/replay; validator performance also invokes epoch precompute. Fork-specific config output and the skip need reporting-path coverage. | No weight, base-rate or total reader found. |
+| Teku | Epoch API builds statuses through the progressive-preferring factory; ideal and block/sync calculations have constant readers. Pool profiler has separate static-weight reporting. | No weight reader found; detailed endpoint behavior not checked. |
+| Lodestar | Attestation API invokes justification/inactivity independently, block API replays attestation processing, sync API reads its cached rate. Shared helpers do not guarantee coverage of a guard placed only in the epoch orchestrator. Validator-client performance not surveyed. | Sync-update endpoints read committee inputs, no reward weights. |
+| Nimbus | Block API replays processing; attestation ideal and sync calculations read shared weights. Offline validator-reward tooling has another flag-list reader. Validator-client performance not surveyed. | No reward-weight reader found. |
+| Grandine | Live and persisted attestation inputs both need fork/eligibility/skip semantics; an archived wrong input does not heal just by fixing live code. Block reports follow transition payments. Sync API assumes an aggregate exists after Altair. Validator statistics read no weights. | No endpoints at the pin. |
+
+All six need historical fork selection in reporting. The surveys do not settle whether PQ sync
+requests should return an error or an empty result; neither is adopted here as API policy.
 
 ### 9. EthLib proofs: fork-aware design, pending weight port
 
@@ -277,8 +341,12 @@ EthLib's [sync API gate](https://github.com/ethlabs-org/EthLib/blob/ee01ccafcac5
 already returns 400 from PQ, and its block reward path excludes the sync share from PQ. This is a
 specific formal implementation choice, not yet normative PQ beacon-API wording. Neither trial
 updates EthLib's exact weights or proves its port. No Lean gates were run for this read-only task.
-Six-client relevance is indirect: all implementations need the same pin and exact fork-dispatch
-contract; their individual status remains pending the six records.
+**Clients:** none of the six surveys claims to verify EthLib proofs. Their relevance here is the
+shared exact-weight contract, not proof coverage: all six development pins retain Altair constants,
+and Lighthouse's experimental PQ list repeats EthLib's older 15/27/14. Sum-to-64 checks in Nimbus
+and Grandine cannot distinguish the right fork or the two PQ lists. Unequal flag participation is
+needed to distinguish them; equal full participation masks the error. This remains the existing
+EthLib port item, not a new client-derived proof or a new spec finding.
 
 ### What the two trial fixes actually close
 
@@ -304,49 +372,92 @@ the serialized state and therefore its root; it must not be described as root-pr
 
 ### Mandatory client evidence ledger
 
-No absence of a client finding is inferred from a pending record. All case attributions above must
-be replaced by record-backed conclusions, including cases each client marks safe or unsupported.
+These are the six landed records, read in full. Each supplies file-and-line client evidence for
+the per-case conclusions above; this analysis does not replace their client surveys. Section
+references below refer to the numbered sections inside those records.
 
-The [Lighthouse status](https://github.com/ethlabs-org/pq-orbit-swarm/issues/216#issuecomment-7630980840)
-reports that the skip clears its end-of-F traps, whereas reset alone turns phantom rewards into
-phantom penalties and retains epoch/progressive caches. Its block rewards still need a cache drop
-at the upgrade. The [Prysm status](https://github.com/ethlabs-org/pq-orbit-swarm/issues/217#issuecomment-7630923962)
-reports that reset removes raw-flag reward and justification errors but leaves Heze eligibility,
-and that the skip must also reach `UnrealizedCheckpoints`. These are worker reports from source
-reading, not executions or substitutes for their full records, which are not yet integrated here.
-
-These reports agree with the mechanism table above: reset does not repair eligibility or independent
-caches, and skip bypasses the guarded end-of-F readers. They give the skip a practical advantage
-against partial ports. They do not show that either layer fixes F's blocks, subsequent epochs or
-other total readers, nor that the skip's protocol changes are necessary once clients implement
-the existing eligibility and cache contracts. The earlier reset-only preference is therefore not
-a claim that reset closes the observed traps. The final recommendation must weigh the extra guard
-coverage against the changed penalties and justification timing, using all six records.
-
-| Client | Survey task | Record and pinned client SHA | Cases 1–9 attribution |
+| Client | Survey and landed PR | Record and pinned client SHA | Evidence for cases 1–8 |
 | --- | --- | --- | --- |
-| Lighthouse | #216 | Pending | Pending |
-| Prysm | #217 | Pending | Pending |
-| Teku | #218 | Pending | Pending |
-| Lodestar | #219 | Pending | Pending |
-| Nimbus | #220 | Pending | Pending |
-| Grandine | #221 | Pending | Pending |
+| Lighthouse | #216, #235 | [Lighthouse survey](../reviews/2026-12-11-lighthouse-reward-weights-survey.md), unstable `b1a5f6cb5065a48bfeb9d1da918fa641877ef110`; experimental pq-fast `b949416ac4d8d55d36aa029b86b5b966f10a2f74` | §§1–2 weights/readers/APIs; §3 caches; §§4–5 boundary and layers. |
+| Prysm | #217, #237 | [Prysm survey](../reviews/2026-12-11-prysm-reward-weights.md), develop `773bf8233575af5d05aed92fba912244510e652a` | §§1–2 global config/readers/performance; §3 fresh totals and separate fork choice; §§4–5 eligibility and layers. |
+| Teku | #218, #239 | [Teku survey](../reviews/2026-12-11-teku-reward-weights.md), master `dab62cc9011281ff1ec4b689d379a65efcdb8af1` | §§1–2 static weights/readers/APIs; §3 epoch-keyed versus progressive caches; §§4–5 boundary and duplicated fork choice. |
+| Lodestar | #219, #238 | [Lodestar survey](../reviews/2026-12-11-lodestar-reward-weights.md), unstable `be51d30b9f4084aab1cf292efedc2bdbe6b477ea` | §§1–2 globals/readers/reporting; §3 carried epoch context versus fresh transition scan; §§4–5 boundary, rounding and layers. |
+| Nimbus | #220, #240 | [Nimbus survey](../reviews/2026-12-11-nimbus-reward-weights.md), unstable `a52531b974efcf37b7286b0c20cca2c171e82e75` | §§1–2 compiled weights/readers/tooling; §3 fresh consensus scans versus advisory cache; §§4–5 inline eligibility and layers. |
+| Grandine | #221, #229, #232 | [Grandine survey](../reviews/2026-12-11-grandine-reward-weights.md), develop `eb27a3dbcdac5ed2d48ad3c5540ad8717795b5bd` | Checked and §§1–3 no carried total, weight readers and persisted API inputs; §§4–5 eligibility, committee prerequisite and layers. |
+
+Case 9 is the independent EthLib reading above; no survey claims formal proof coverage. The five
+surveys at `81116d48b` and Grandine at `60cdd0746` all cover the baseline's same reward code.
+
+### Reconcile broad survey claims before using them as safety conclusions
+
+- **Zero flags do not mean zero penalties.** Teku §5 says flag-reward and penalty reads go quiet
+  regardless of the accessor. Its own §2 cites a separate missing-flag penalty branch. The safe
+  conclusion is only that flags cannot earn rewards; eligibility still controls penalties. Likewise,
+  Lodestar's shorthand that the spec "pays and penalizes no one" excludes the eligible slashed
+  validators explicitly present in its own cited predicate. Cases 1 and 5 preserve that exception.
+- **The right total's name does not prove the right snapshot.** Lodestar §§3–4 say its block base
+  rate is filled before the upgrade from validators active at F, then call it the spec's total.
+  PQ's upgrade itself exits unregistered validators and merges balances. The survey establishes the
+  right all-active quantity, but not equality after those mutations. Its fresh end-of-F scan and
+  carried F-block context must be distinguished. Teku's epoch-keyed miss is similarly safe only
+  if the rebuilt issuance rate reads S, not the redefined attesting-set accessor T. This analysis
+  does not claim a runtime failure for either unexecuted port.
+- **Skip three readers, not the epoch.** Several surveys abbreviate the result to no end-of-F
+  totals being read. The trial still obtains the core total for justification and runs the other
+  epoch operations. Its justification branch weighs zero votes and rotates bits; it is not an
+  unconditional return. Separately coded fork-choice and API calculations need the same semantics.
+- **A reset is not necessary for a correct baseline port.** Nimbus calls it necessary while also
+  accepting the baseline. Read that as protection against its unported raw-flag scan, not a spec
+  correctness requirement. Similarly, fresh participation caches in Prysm, Nimbus and Grandine
+  are safe from carried-total reuse, not safe from rebuilding the wrong membership from old flags.
+
+These qualifications follow from the cited records and spec rules. They preserve the six surveys'
+useful evidence without importing their strongest untested generalizations. No client record is
+edited by this task, and no new consensus-specs contradiction is established.
 
 ## What it means for the spec
 
-Reset alone is insufficient to close the reported client traps. It remains an option only with
-client eligibility repairs and cache invalidation; adopting the skip as well would deliberately
-bypass more end-of-F readers while changing penalties and justification timing. No reward-formula
-change is established as necessary by this source reading. A final choice awaits the six full records.
+**Take both boundary rules and restore explicit implementer guidance.** Reset alone leaves the
+same eligibility error in five explicit source-level traces and does not clear the independent totals
+in Lighthouse and Teku. Neither rule is required to make the baseline mathematically consistent;
+both together are preferable as explicit boundary behavior that porters can test without giving
+obsolete F−1 inputs a meaning in PQ. Keep the 15/26/15 reward formulas and their existing rounding.
+The owners must decide whether this narrower boundary risk is worth the skipped slashed penalties
+and delayed justification. If they reject that cost, keep the baseline plus the same cache and
+eligibility guidance; do not describe reset alone as resolving the surveyed traps.
 
-An implementer note should require fork-specific flag weights and derived lists, preserving historical
-14/26/14 processing; clear both serialized flags and separately computed participation totals if the
-reset is adopted; rebuild issuance stake, current and previous attesting totals, core totals, base
-rates and tables from upgraded inputs; and use previous-attesting-set eligibility, including the
-slashed exception. It should state that F−1 ordinary rewards are not paid after the upgrade, F can
-still justify at its own end on the baseline, sync rewards and payload-attestation inclusion are
-absent, and inactivity penalties are not orbit-scaled. Existing cache-guidance findings already own
-the missing-note problem; this record does not open a duplicate.
+Proposed implementer note for adoption of both rules:
+
+> Select reward weights and derived flag-weight lists by the fork of the state being processed,
+> preserving 14/26/14 and sync 2 for historical pre-PQ processing and using 15/26/15 and sync 0 for
+> PQ. At the upgrade, reset both participation lists and invalidate independently cached membership,
+> participation totals, effective balances and reward inputs affected by the upgrade. Rebuild them
+> from the upgraded registry and attesting sets before any block or epoch reader uses them. Keep
+> all-active issuance stake, current and previous attesting stake, and core stake distinct; resetting
+> flags or checking an unchanged epoch or seed is not evidence that a cache is valid.
+>
+> At the end of the upgrade epoch F, apply no flag rewards, flag penalties, inactivity penalties or
+> inactivity-score updates. Weigh justification with zero previous and current target balances,
+> retaining the prescribed bit/checkpoint rotation. This also suppresses the baseline's penalties
+> on eligible slashed validators for this pass and delays justification of F. Other epoch operations,
+> including slashings processing, still execute. Implement the same boundary rule in unrealized
+> checkpoint calculations and reward reporting that bypass the epoch-processing entry point.
+>
+> From F+1 onward, eligibility uses the previous attesting set plus the specified slashed exception.
+> F's blocks already require upgraded issuance inputs, fork-selected weights and the attestation
+> target epoch's orbit scale with the specified integer rounding. The boundary guards do not repair
+> these inputs or permit F−1 attestations in PQ blocks. PQ pays no sync or payload-attestation
+> inclusion rewards, and inactivity penalties are not orbit-scaled. Historical reports retain
+> their processing fork; reports for F−1 must reflect the skipped settlement at F's end.
+
+If the baseline or reset-only alternative is chosen, replace the note's skip paragraph with the
+baseline rule: eligible slashed validators still receive PQ-weighted penalties and inactivity
+updates at F's end, and F's votes may justify F there. For the baseline, also retain the serialized
+flags rather than instructing a reset; membership filtering must make the old flags ineffective.
+The remaining cache and fork-dispatch guidance applies unchanged.
+The [existing cache-guidance finding](../findings/2026-12-11-upgrade-cache-guidance-dropped.md) and
+[weight finding](../findings/2026-12-11-fork-dependent-reward-weights.md) already track these concerns;
+this record adds no duplicate finding and does not change their disposition.
 
 Useful boundary checks for implementers include a participating ordinary validator, an eligible
 slashed validator with positive score, an ineligible slashed validator at the withdrawal boundary,
@@ -357,8 +468,6 @@ reconstruction. These are proposed cases, not tests executed here.
 
 ## Open questions
 
-- Collect and reconcile every case from #216–#221 before marking this record final. In particular,
-  distinguish a hypothetical unmodified port from a demonstrated error and from an unsupported API.
 - Obtain the owners' decision on the reset and skip behavior. Neither recommendation is an adoption.
 - Specify PQ reward-API epoch semantics and the ideal-reward convention; a sync error policy and
   historical-query behavior must be explicit. API compatibility work is outside this task's code scope.
