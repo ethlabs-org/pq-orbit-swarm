@@ -1,0 +1,71 @@
+{"t": 0, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 1, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 2, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 3, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 4, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 5, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 6, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 7, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 8, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 9, "budget": 261.0, "carry": 0.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 10, "budget": 261.0, "carry": 261.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 11, "budget": 522.0, "carry": 221.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 12, "budget": 482.0, "carry": 181.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 13, "budget": 442.0, "carry": 141.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 14, "budget": 402.0, "carry": 101.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 15, "budget": 362.0, "carry": 61.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 16, "budget": 322.0, "carry": 21.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 17, "budget": 282.0, "carry": 282.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 18, "budget": 543.0, "carry": 242.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 19, "budget": 503.0, "carry": 202.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 20, "budget": 463.0, "carry": 162.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 21, "budget": 423.0, "carry": 122.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 22, "budget": 383.0, "carry": 82.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 23, "budget": 343.0, "carry": 42.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 24, "budget": 303.0, "carry": 2.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 25, "budget": 263.0, "carry": 263.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 26, "budget": 524.0, "carry": 223.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 27, "budget": 484.0, "carry": 183.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 28, "budget": 444.0, "carry": 143.0, "churn": 261.0, "entered": {"core_bar": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 29, "budget": 404.0, "carry": 103.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 30, "budget": 364.0, "carry": 63.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 31, "budget": 324.0, "carry": 23.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 32, "budget": 284.0, "carry": 284.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 33, "budget": 545.0, "carry": 244.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 34, "budget": 505.0, "carry": 204.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 35, "budget": 465.0, "carry": 164.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 36, "budget": 425.0, "carry": 124.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 37, "budget": 385.0, "carry": 84.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 38, "budget": 345.0, "carry": 44.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 39, "budget": 305.0, "carry": 4.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 40, "budget": 265.0, "carry": 265.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 41, "budget": 526.0, "carry": 225.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 42, "budget": 486.0, "carry": 185.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 43, "budget": 446.0, "carry": 145.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 44, "budget": 406.0, "carry": 105.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 45, "budget": 366.0, "carry": 65.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 46, "budget": 326.0, "carry": 25.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 47, "budget": 286.0, "carry": 286.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 48, "budget": 547.0, "carry": 246.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 49, "budget": 507.0, "carry": 206.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 50, "budget": 467.0, "carry": 166.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 51, "budget": 427.0, "carry": 126.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 52, "budget": 387.0, "carry": 86.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 53, "budget": 347.0, "carry": 46.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 54, "budget": 307.0, "carry": 6.0, "churn": 261.0, "entered": {"core_bar": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 55, "budget": 267.0, "carry": 267.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 56, "budget": 528.0, "carry": 227.0, "churn": 261.0, "entered": {"core_bar": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 57, "budget": 488.0, "carry": 187.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 58, "budget": 448.0, "carry": 147.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 59, "budget": 408.0, "carry": 107.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 60, "budget": 368.0, "carry": 67.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 61, "budget": 328.0, "carry": 27.0, "churn": 261.0, "entered": {"core_bar": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 62, "budget": 288.0, "carry": 288.0, "churn": 261.0, "entered": {}, "entered_eth": 0.0, "left": {}}
+{"t": 63, "budget": 549.0, "carry": 248.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 64, "budget": 509.0, "carry": 208.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 65, "budget": 469.0, "carry": 168.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"core_bar": 1}}
+{"t": 66, "budget": 429.0, "carry": 128.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 67, "budget": 389.0, "carry": 88.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 68, "budget": 349.0, "carry": 48.0, "churn": 261.0, "entered": {"core_bar": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"t": 69, "budget": 309.0, "carry": 8.0, "churn": 261.0, "entered": {"staker_301": 1}, "entered_eth": 301.0, "left": {"staker_301": 1}}
+{"summary": true, "scenario": "displace", "churn": 261.0, "queue_entered": 0, "longest_gap_between_queue_entries": null, "max_queue_entries_in_one_update": 0, "x_entered_at": [], "staker_301_entered": 47, "core_bar_left": 13, "max_entered_eth_in_one_update": 301.0}
