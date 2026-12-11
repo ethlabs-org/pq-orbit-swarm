@@ -5,7 +5,7 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: notes/analysis/2026-12-11-fcr-core-proof-plan.md, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@abc758c06e7b7675a366f160f42692a5a6a8773c, ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1, ethlabs-org/consensus-specs@8044f561268c099f66e5a1c2068cbc721a00da29, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@c7cd5894fb4e2425e8ba03b079c762d4bd75c883, ethlabs-org/consensus-specs@6f5b4e691eb1df8711cd62ee0f10efb0f7e9d52a, ethlabs-org/consensus-specs@bc3da1f9e931ef46b6aa9d6d42970265a7729ad9, ethlabs-org/consensus-specs@7751f961b0d6f975b4f127587d4bf01c702b80f7, ethlabs-org/consensus-specs@2321d061b33b79074dae93f848fcc5c549933107, ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952, ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8, ethlabs-org/consensus-specs@2e6e65eb5aa8ae3c71b7742009f97cc9873ce426, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-11-upgrade-epoch-fork-choice-weights.md, notes/analysis/2026-12-10-spec-rationale-fork-choice.md, ethlabs-org/consensus-specs@cfc4b08e859146f01dfc890190dbc1acfaab2aef, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef, ethlabs-org/consensus-specs@173a4fe6085a277561f0a2cba794b84e023af577
+links: ethlabs-org/consensus-specs@f05e3d03eb7d6f00971f7f5c05ed69373c90c24d, ethlabs-org/consensus-specs@1de0a7d225844bcec3031c256619ac7637542a95, notes/analysis/2026-12-11-fcr-core-proof-plan.md, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@abc758c06e7b7675a366f160f42692a5a6a8773c, ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1, ethlabs-org/consensus-specs@8044f561268c099f66e5a1c2068cbc721a00da29, ethlabs-org/consensus-specs@01c5c89433cd1c4602b5d08104ece6adb996987a, ethlabs-org/consensus-specs@c7cd5894fb4e2425e8ba03b079c762d4bd75c883, ethlabs-org/consensus-specs@6f5b4e691eb1df8711cd62ee0f10efb0f7e9d52a, ethlabs-org/consensus-specs@bc3da1f9e931ef46b6aa9d6d42970265a7729ad9, ethlabs-org/consensus-specs@7751f961b0d6f975b4f127587d4bf01c702b80f7, ethlabs-org/consensus-specs@2321d061b33b79074dae93f848fcc5c549933107, ethlabs-org/consensus-specs@d05f24e2e344c54473b48b24816dd76e32cc8952, ethlabs-org/consensus-specs@6348a63442c063bf2d9da4d4975cc463e0ebceb8, ethlabs-org/consensus-specs@2e6e65eb5aa8ae3c71b7742009f97cc9873ce426, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-11-upgrade-epoch-fork-choice-weights.md, notes/analysis/2026-12-10-spec-rationale-fork-choice.md, ethlabs-org/consensus-specs@cfc4b08e859146f01dfc890190dbc1acfaab2aef, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef, ethlabs-org/consensus-specs@173a4fe6085a277561f0a2cba794b84e023af577
 updated: 2026-12-11
 ---
 
@@ -196,6 +196,15 @@ that confirms only the finalized block while J < F) is dropped. The spec keeps t
 fast confirmation runs through the upgrade epoch and reads the real Heze committees of the slots before it. The basis
 is the run at f7dcb5cba below. The core drift while J < F, which that run did not cover, stays open (below and in Open
 questions).
+
+The drop is on the public trial branches as
+[`f05e3d03e`](https://github.com/ethlabs-org/consensus-specs/commit/f05e3d03eb7d6f00971f7f5c05ed69373c90c24d) ("drop the fast-confirmation guard across the
+upgrade") on `pq-fast/gloas-min-ring-v3-combined-trial`, merged up all eleven layers to the tip
+`pq-fast/gloas-min-ring-v3-ptc-equivocation-trial` at [`1de0a7d22`](https://github.com/ethlabs-org/consensus-specs/commit/1de0a7d225844bcec3031c256619ac7637542a95).
+It removes `on_fast_confirmation` and the empty pre-upgrade return in `get_slot_committee`, and deletes the two tests
+that only pinned the guard. The pq minimal tests pass (242 at the combined layer, 259 at the tip) and lint is clean.
+The combined layer keeps its `is_head_weak` rule, which counts no committees for a head from before the upgrade; that
+is a separate fork-choice question with the owners.
 
 **Run at f7dcb5cba (minimal preset): the known wrong confirmation does not reproduce without a guard.** The
 construction is the one that gave a real wrong confirmation before: a block of F confirmed while J = F−1, then reorged.
