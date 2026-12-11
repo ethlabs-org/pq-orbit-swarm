@@ -65,7 +65,7 @@ T0  confirmedWalk_end_on_honest_heads_pq                      skeleton (#134)
 ├─ L4  NearWindowCounts / ShufflingSourcesAdvance at PQ       after the skeleton
 ├─ L5  CheckpointVoterTotalsRead at PQ                        after the skeleton
 ├─ L6  CheckpointHeadWeightCeiling 2·10^17 at PQ              after the skeleton
-├─ L7  CheckpointStakeCeiling 2·10^17 at PQ                   after the skeleton
+├─ L7  CheckpointStakeCeiling 2·10^17 at PQ (effective stake)  after the skeleton
 ├─ L9  RunCore{Opening,Churn,Departed}Within producers        after the core-update port lands
 ├─ L8  JustifiedPinned at PQ (optional)                       after L9
 ├─ L11 QuorumDriftWithin producer at PQ                       after the skeleton
@@ -74,7 +74,7 @@ T0  confirmedWalk_end_on_honest_heads_pq                      skeleton (#134)
 
 **The headline's run premises.** As in the pre-Gloas theorem, T0 keeps these as premises:
 - `ByzantineCountedStake`, the safety assumption itself, now on core stake;
-- `TargetIncluded`, `StaleHeadVotersInWindow`, `HeldRunStakeFloor` and `HeldTerminalStakeFloor`;
+- `TargetIncluded`, `HeldRunStakeFloor` and `HeldTerminalStakeFloor`. `StaleHeadVotersInWindow` is not a premise of T0: only the pre-PQ proof uses it, so the skeleton gates it on `fork < .pq`;
 - `AnchorRegistryRoom`;
 - each call's `CallObligations`.
 
@@ -116,11 +116,11 @@ statement is at PQ, that is under `.pq ≤ fork`.
 | --- | --- | --- | --- |
 | L1 | `4 * preset.ATTESTING_SET_LIMIT.toNat * preset.MAX_EFFECTIVE_BALANCE_PQ.toNat < 2 ^ 64` for `.mainnet` and `.minimal` (mainnet ≈ 5.4·10^17) | XS | **done before the plan:** `windowVoterStakeFits_mainnet` and `windowVoterStakeFits_minimal`, `FC/ReceiverExits.lean:1061–1071` at c64d57ac7, by `decide`, with no axioms. The skeleton cites them |
 | L2 | `CallerEpochWindowsRead (e := e) limit` (`FC/RootViability.lean:188`) from T0's run premises: every active validator of the window's epoch is among the participants that `getCommitteesBetweenSlots` reads from the head, for windows from the anchor slot on. The form without the anchor guard is false | L | proved, or a counterexample with the guard |
-| L3 | `∀ parentRoot parent n, ReceiverCommitteeWindowsRead (e := e) parentRoot parent n limit` (`FC/HistoricalCoverage.lean:535`): the receiver's window from `parent.slot + 1` reads, within two epochs of the parent | L | proved, or a counterexample |
-| L4 | `∀ parentRoot parent n callerHead, NearWindowCounts (e := e) parentRoot parent u n callerHead limit` (`FC/HistoricalCoverage.lean:559`): `ShufflingSourcesAdvance` for the caller's head over the receiver's window | M–L | proved, or a counterexample |
+| L3 | `∀ parentRoot parent n, anchorBlock.slot ≤ parent.slot → ReceiverCommitteeWindowsRead (e := e) parentRoot parent n limit` (`FC/HistoricalCoverage.lean:535`): for a parent at or after the anchor (or bound to the held parent, as the skeleton states it), the receiver's window from `parent.slot + 1` reads, within two epochs of the parent | L | proved, or a counterexample |
+| L4 | `∀ parentRoot parent n callerHead, anchorBlock.slot ≤ parent.slot → NearWindowCounts (e := e) parentRoot parent u n callerHead limit` (`FC/HistoricalCoverage.lean:559`), with the same parent scope as L3: `ShufflingSourcesAdvance` for the caller's head over the receiver's window | M–L | proved, or a counterexample |
 | L5 | `CheckpointVoterTotalsRead (e := e) limit` (`FC/HistoricalTransport.lean:2731`). It is derivable from premises SourceWindowMargin already has. The route: read the core at HeadTotality:729–743; take the range from Checkpoints:1588 and AttestingSetsHold:192 and :216; get no overflow from core inclusion (HeadTotality:757–769) under the 2·10^17 ceiling, matching FfgStake:102–109. Line numbers at 9b565e7c0 | M | proved, and the premise is **removed from SourceWindowMargin itself**, not only discharged at T0. The PR updates PQ-FORK's SourceWindowMargin entry |
 | L6 | `CheckpointHeadWeightCeiling (e := e) (2 * 10 ^ 17) limit` (`FC/HonestHeads.lean:810`): the head weight at the justified checkpoint state is at most the core's stake | M | proved from runs, or the premise it needs is reported |
-| L7 | `CheckpointStakeCeiling (e := e) (2 * 10 ^ 17) limit` (`FC/HistoricalStatements.lean:318`). `ActiveStakeAtMost` sums balances, not effective balances, over core and orbit (at most 8,192 members), so it needs a run bound on balances above `MAX_EFFECTIVE_BALANCE_PQ`. The pre-PQ producer doesn't apply | M–L | proved from runs, or a counterexample: a balance above about 24,414 ETH in the set |
+| L7 | `CheckpointStakeCeiling (e := e) (2 * 10 ^ 17) limit` (`FC/HistoricalStatements.lean:318`). `ActiveStakeAtMost` sums `balanceAt`, which `FfgStake.lean:35–39` defines as the **effective** balance, over core and orbit (at most 8,192 members). So it bounds the selected effective stake, at most 8,192 · `MAX_EFFECTIVE_BALANCE_PQ` ≈ 6.7·10^16 Gwei, and a raw balance above the cap does not refute it. The pre-PQ producer doesn't apply at PQ | S–M | proved from runs with `AttestingSetsSized` (`Run.attestingSetsSized_of_lt`), which caps the set at `CORE_SIZE + ORBIT_SIZE` = 8,192 members, and the effective-balance cap. Not from `ATTESTING_SET_LIMIT` (2^14, which gives a looser 1.34·10^17) |
 | L9 | producers of `RunCoreOpeningWithin`, `RunCoreChurnWithin` and `RunCoreDepartedWithin` from the core update and its entry churn limit | M each | proved; opens after the core-update port lands |
 | L8 | `JustifiedPinned (e := e) anchorEpoch 0 0 limit` at PQ from a PQ pin setting with the core as the counted set (the analogue of `justifiedPinned_of_setting`, `FC/PinJustified.lean:155`). Optional: T0 keeps it as a premise | XL | opens after L9, with its statement fixed then |
 | L11 | a producer of `QuorumDriftWithin` (`FC/QuorumReserve.lean:1024`) at PQ, with `quorumReserve`'s headroom restated at the fork's own cap: `MAX_EFFECTIVE_BALANCE_PQ` from PQ, Electra's 2,048 ETH before | XL | proved, reporting the mainnet reserve before landing. If the wider headroom leaves the reserve with no useful margin, the leaf stops and reports |

@@ -5,8 +5,8 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1, ethlabs-org/consensus-specs@0067c1d0b230c8ff7331807c8918615a0167fd30, ethlabs-org/consensus-specs@e9682eb092a2eec899c23cfcc6b29febd8443f16, ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc, ethlabs-org/consensus-specs@413a4c0762daefa632f9af453c5b374b7d0954e7, ethlabs-org/consensus-specs@908b1f7b041716519a79eb86b502f2034c4fc8e6, ethlabs-org/consensus-specs@9be8811ecaebf74b28686cd5eb408c1abd255415, ethlabs-org/consensus-specs@ded0319a712e475e2fe21a33473ff10299a91ce5, ethlabs-org/consensus-specs@fb9dcbd93c0e8ef0cc79ff45448fc05afc2089df, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-upgrade-boundary.md
-updated: 2026-12-10
+links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@a8b0e5ed63eca81e03eada2e77130bee3a79f6e1, ethlabs-org/consensus-specs@0067c1d0b230c8ff7331807c8918615a0167fd30, ethlabs-org/consensus-specs@e9682eb092a2eec899c23cfcc6b29febd8443f16, ethlabs-org/consensus-specs@5c920fa96b49ebfc7a82ab1d47891960170ab6fc, ethlabs-org/consensus-specs@413a4c0762daefa632f9af453c5b374b7d0954e7, ethlabs-org/consensus-specs@908b1f7b041716519a79eb86b502f2034c4fc8e6, ethlabs-org/consensus-specs@9be8811ecaebf74b28686cd5eb408c1abd255415, ethlabs-org/consensus-specs@ded0319a712e475e2fe21a33473ff10299a91ce5, ethlabs-org/consensus-specs@fb9dcbd93c0e8ef0cc79ff45448fc05afc2089df, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-upgrade-boundary.md, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
+updated: 2026-12-11
 ---
 
 ## Question
@@ -167,7 +167,15 @@ Refills of slashed seats are not priced by the formula; see open questions.
   is final. Caches keyed by the dependent root stay correct. The spec's note says the same of caches keyed by the
   seed, which [client-traps-at-the-fork](2026-12-10-client-traps-at-the-fork.md) (trap 2) disputes: two equivocating
   blocks share a seed while one can carry a slashing that changes the set.
-- Fork choice before justification reaches the fork epoch uses a justified state upgraded in its own epoch, whose
+- *Changed at [f7dcb5cba](https://github.com/ethlabs-org/consensus-specs/commit/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef),
+  by reading:* fork choice before justification reaches the fork epoch now reads the justified block's state
+  processed to the fork epoch and upgraded there (`get_checkpoint_state`), whose core breaks ties with the fork
+  epoch's seed as that state computes it. The seed reads the RANDAO mix of two epochs before the fork, which the
+  justified block's state holds in final form only when justification is one epoch before the fork. In that case,
+  the common honest one, the mismatch below is gone by reading; a trial run with the same fork-epoch state found the
+  justified core equal to the chain's with 140 candidates tied for 100 seats and no turnover, and nothing was rerun at
+  f7dcb5cba. With an earlier justified epoch the mix can differ from the chain's and the mismatch can remain. See [upgrade-boundary](2026-12-10-upgrade-boundary.md) §4. *As it stood at 30c8fc45e:*
+  Fork choice before justification reaches the fork epoch uses a justified state upgraded in its own epoch, whose
   core breaks ties with that epoch's seed. Where candidates tie at the cut, the core it counts differs from the
   chain's: in the review's runs with every candidate tied, they matched in 0 of 24 at each of three justified epochs.
   `fork-choice.md` states this. See [upgrade-boundary](2026-12-10-upgrade-boundary.md).

@@ -5,7 +5,7 @@ status: final
 authors: fradamt:readability, casparschwa:notes
 task: -
 spec: ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3
-links: ethlabs-org/consensus-specs@d26e203cecbdb36c7430a9c796704e993271130e, ethlabs-org/consensus-specs@a0957e45864dae18799b2e62b34e0b1d1aa95ec4, ethlabs-org/consensus-specs@2d1fdc407237e9737dfcbd4c13a7725b87b65701, ethlabs-org/consensus-specs@c0c327dd19e250d26865a87a21660a200e089773, ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md
+links: ethlabs-org/consensus-specs@d26e203cecbdb36c7430a9c796704e993271130e, ethlabs-org/consensus-specs@a0957e45864dae18799b2e62b34e0b1d1aa95ec4, ethlabs-org/consensus-specs@2d1fdc407237e9737dfcbd4c13a7725b87b65701, ethlabs-org/consensus-specs@c0c327dd19e250d26865a87a21660a200e089773, ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md, ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
 updated: 2026-12-11
 ---
 
@@ -96,7 +96,14 @@ rewarded for it, and only a slashed validator is penalized, since participation 
 ### Duties and caches
 
 The committees of the epoch before the upgrade, the upgrade epoch and the next change at the upgrade, after their seeds
-are fixed. Duties, committees and committee caches for them must therefore be computed from the upgraded state. Fast
+are fixed. Duties, committees and committee caches for them must therefore be computed from the upgraded state.
+
+Since [f7dcb5cba](https://github.com/ethlabs-org/consensus-specs/commit/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef), fork
+choice keeps the Heze states of blocks from before the upgrade, so fast confirmation reads the committees of slots
+before the upgrade from those Heze states, where they are Heze's real committees, and the spec no longer tells it not
+to confirm across the upgrade ([upgrade-boundary](2026-12-10-upgrade-boundary.md) §5).
+
+*Superseded at f7dcb5cba, which keeps Heze block states in fork choice; the reasoning before it:* Fast
 confirmation reads the committees of slots before the upgrade from upgraded states, where they are empty, so it should
 not confirm a block across the upgrade until the justified checkpoint is at or after the upgrade epoch
 ([upgrade-boundary](2026-12-10-upgrade-boundary.md) §5).

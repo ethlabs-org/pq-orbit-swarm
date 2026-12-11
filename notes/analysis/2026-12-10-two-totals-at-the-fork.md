@@ -5,7 +5,7 @@ status: final
 authors: casparschwa:two-totals
 task: -
 spec: ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@494e5e878a111ec12c83681dd68f6deaf589e7df, ethlabs-org/consensus-specs@bda788d4083c74cf06d86acf4c46eed105f319e9, ethlabs-org/consensus-specs@5c48443ea9f3a719d3affd6e0233569c3c89e5fc, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-rewards-and-issuance.md
+links: ethlabs-org/consensus-specs@2bd5af7172e96eff235714486e67532d2408b818, ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@494e5e878a111ec12c83681dd68f6deaf589e7df, ethlabs-org/consensus-specs@bda788d4083c74cf06d86acf4c46eed105f319e9, ethlabs-org/consensus-specs@5c48443ea9f3a719d3affd6e0233569c3c89e5fc, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-rewards-and-issuance.md
 updated: 2026-12-11
 ---
 
@@ -177,7 +177,7 @@ reward and the denominator, so the port splits it.
 The three quantities are not the whole port. The ports also needed these PQ rules, and the run
 exercised each of them:
 
-- PQ's flag weights, 15/27/14.
+- PQ's flag weights: 15/27/14 at the commits run, 15/26/15 since 2bd5af717.
 - Eligibility for rewards by the previous epoch's attesting set (Lighthouse
   [single_pass.rs L264](https://github.com/sigp/lighthouse/blob/2f46963ef22f2847267dda7e6ea431b0918d9ec1/consensus/state_processing/src/per_epoch_processing/single_pass.rs#L264),
   Lodestar

@@ -5,6 +5,21 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: proving the receiver's committee-window read (FCR leaf L3) from the run premises
+
+- Tried: proving `ReceiverCommitteeWindowsRead` (L3, #160) from the run premises of `confirmedWalk_end_on_honest_heads_pq`.
+- Scope: FC/WindowReads.lean, FC/HistoricalCoverage.lean, BlockStates.lean and Totality/RunStep.lean at
+  ethlabs-org/EthLib@6d2fbc5710e43dc4114d9860b638f7dc56574d92.
+- Yield: the read reduces exactly to the receiver-side `ShufflingSourcesAdvance`. When a later block exists on the
+  head's chain, that block's held transition covers the window. When the head itself is older than the window slot's
+  epoch (missed proposals at an epoch start, an ordinary honest case), it needs PQ epoch totality from a held head
+  state, which no premise or theorem at the pin gives. No counterexample either: a concrete signed run is out of reach.
+- Retry of: no
+- Killed by: the missing PQ epoch totality for held honest states.
+- Worth retrying: yes, once held honest states are proved to advance through epoch starts, or under a restated L3
+  with one named run premise (an owner's go under the PQ-FORK rule).
+- Evidence: the blocked status on #160 (comment 7623099301); file and line references there are at the pin.
+
 ## 2026-12-11: builder preregistration tests inside the builder-deposit test file
 
 - Tried: keeping the builder preregistration tests in `test_process_builder_deposit_request.py`, next to the deposit
@@ -388,6 +403,7 @@ here links the record its attempt left, if any.
 - Yield: issuance at 432/448 (about 61.7/64) of the curve; proposers at 54/448 instead of 8/64.
 - Retry of: no
 - Killed by: owners chose 15/27/14/8, ethlabs-org/consensus-specs@cf229747eaf8424d2b26a0a2f5a34e2b04272f9e.
+  Re-decided as 15/26/15/8 on 2026-12-11, ethlabs-org/consensus-specs@2bd5af7172e96eff235714486e67532d2408b818.
 - Worth retrying: no.
 - Evidence: notes/analysis/2026-12-10-rewards-and-issuance.md
 
