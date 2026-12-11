@@ -1,7 +1,7 @@
 ---
 kind: analysis
 title: A client that keeps one total diverges from pq-orbit at the fork; the base reward, churn and flag rewards need three different stake totals
-status: draft
+status: final
 authors: casparschwa:two-totals
 task: -
 spec: ethlabs-org/consensus-specs@2aef45d3df72e8731ab5ae826485d18d6bd78667
