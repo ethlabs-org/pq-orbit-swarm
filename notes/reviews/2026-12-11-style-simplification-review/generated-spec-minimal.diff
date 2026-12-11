@@ -1,0 +1,42 @@
+4193c4193
+<     pubkey = state.validators[block.proposer_index].pubkey
+---
+>     proposer = state.validators[block.proposer_index]
+4196c4196
+<     if not xmss_verify(pubkey, signing_root, signed_beacon_block.signature):
+---
+>     if not xmss_verify(proposer.pubkey, signing_root, signed_beacon_block.signature):
+4290d4289
+<     pubkey = state.validators[proposer_index].pubkey
+4296c4295
+<         if not xmss_verify(pubkey, signing_root, signed_header.signature):
+---
+>         if not xmss_verify(proposer.pubkey, signing_root, signed_header.signature):
+4469c4468
+<     pubkey = state.validators[attester_index].pubkey
+---
+>     attester = state.validators[attester_index]
+4472c4471
+<     if not xmss_verify(pubkey, signing_root, attestation.signature):
+---
+>     if not xmss_verify(attester.pubkey, signing_root, attestation.signature):
+7677c7676
+<     pubkey = state.validators[validator_index].pubkey
+---
+>     validator = state.validators[validator_index]
+7680c7679
+<     if not xmss_verify(pubkey, signing_root, payload_attestation_message.signature):
+---
+>     if not xmss_verify(validator.pubkey, signing_root, payload_attestation_message.signature):
+7890c7889
+<     pubkey = state.validators[preferences.validator_index].pubkey
+---
+>     validator = state.validators[preferences.validator_index]
+7897c7896
+<     if not xmss_verify(pubkey, signing_root, signed_proposer_preferences.signature):
+---
+>     if not xmss_verify(validator.pubkey, signing_root, signed_proposer_preferences.signature):
+8149c8148
+<     Return the root of ``requests`` as the pre-fork ``ExecutionRequests``.
+---
+>     Return the root of ``requests`` as the Heze ``ExecutionRequests``.
