@@ -5,7 +5,7 @@ status: final
 authors: fradamt:readability
 task: -
 spec: ethlabs-org/consensus-specs@6ebfd376dc46ac2635ed5bbe867ef0eb83f4199e
-links: ethlabs-org/consensus-specs:work/fradamt/pq-orbit-readability-v2@4446df80fc91c0e97e22d5fc1d2c4564b8d46d83, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md
+links: ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-core-entry-and-churn.md, notes/analysis/2026-12-10-accountable-safety-under-rotation.md
 updated: 2026-12-11
 ---
 
