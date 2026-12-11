@@ -5,8 +5,8 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@cf229747eaf8424d2b26a0a2f5a34e2b04272f9e, ethlabs-org/consensus-specs@6a1619b433320f25002455f1b5e4faad15f01ecb, ethlabs-org/consensus-specs@1f4db4e4f0aa980ae7137c941da0de3a8d5aaf4b, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@613c2731b1b628b2378683d36da1854f73db39fd, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
-updated: 2026-12-10
+links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@6ece4b7bb46878364564bfba8528c0cb104136f3, ethlabs-org/consensus-specs@cf229747eaf8424d2b26a0a2f5a34e2b04272f9e, ethlabs-org/consensus-specs@6a1619b433320f25002455f1b5e4faad15f01ecb, ethlabs-org/consensus-specs@1f4db4e4f0aa980ae7137c941da0de3a8d5aaf4b, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@613c2731b1b628b2378683d36da1854f73db39fd, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-attesting-set-alternatives.md
+updated: 2026-12-11
 ---
 
 ## Question
@@ -126,6 +126,40 @@ model, a week-long stall with the validator offline from its start, 32 ETH:
 | Flag penalties (scaled) | about 10 mETH | about 10 mETH | about 10 mETH |
 
 The owners kept the leak unscaled. The spec's rewards note states the (K/C)^2 effect.
+
+### Where the orbit scale is applied, and why it stays in two places
+
+At `pq-orbit` 6ece4b7bb an orbit validator's flag rewards and penalties are multiplied by C / K, where C is
+`orbit_candidate_count` and K is `len(orbit)` = min(`ORBIT_SIZE`, C), in two places:
+
+- `get_flag_index_deltas` scales after the inherited Altair division: its final loop does
+  `rewards[index] * count // len(orbit)`, and the same for penalties ([L1862–1898](https://github.com/ethlabs-org/consensus-specs/blob/6ece4b7bb46878364564bfba8528c0cb104136f3/specs/_features/pq/beacon-chain.md#L1862-L1898)).
+- `get_attester_base_reward` scales the base reward used for the proposer's reward, where the product stays small
+  ([L1523–1532](https://github.com/ethlabs-org/consensus-specs/blob/6ece4b7bb46878364564bfba8528c0cb104136f3/specs/_features/pq/beacon-chain.md#L1523-L1532)).
+
+**Rejected: one place.** `get_flag_index_deltas` could take its base reward from `get_attester_base_reward` and drop the
+final loop: about 6 lines shorter, and only rounding changes, by at most about C / K gwei per orbit validator per epoch.
+But the scale would then sit inside the inherited uint64 product `base_reward * weight * unslashed_participating_increments`.
+Worst case: the whole supply staked (about 120M ETH), the orbit validator at 8,192 ETH, `TIMELY_TARGET_WEIGHT` 27,
+`ORBIT_SIZE` 2,048, every other candidate at a minimum balance m, and participating increments capped by the attesting
+set's stake, (`CORE_SIZE` + `ORBIT_SIZE`) × 8,192 ETH:
+
+| Minimum candidate balance m | Numerator with the scale inside | Against 2^64 |
+| --- | --- | --- |
+| 32 ETH | 5.0e18 | 3.7× headroom |
+| 16 ETH (ejection balance) | 1.0e19 | 1.8× headroom; overflows from about 408M ETH staked |
+| 8 ETH or less | 2.0e19 and up | overflows |
+
+With the scale after the division, as specified, the same numerator is about 2.7e15, roughly 6,750× under 2^64, and the
+scaled final value `reward * C` about 4.8e12. At today's scale (36M ETH in 32-ETH validators) the one-place version's
+numerator would be about 1.5e18, only 13× headroom. Balances below 16 ETH are reachable: a validator ejected during an
+inactivity leak stays active, and so a candidate, while it waits in the exit queue, and its balance keeps falling. An
+overflow raises in the spec's uint64 arithmetic and wraps in clients.
+
+Dividing by `WEIGHT_DENOMINATOR` before multiplying by the increments would gain 64× (about 115× headroom at 16 ETH in the
+worst case), but it rewrites the inherited Altair formula and still overflows for candidates near 1 ETH.
+
+**Decision (fradamt, 2026-12-11):** keep the two-place scaling; no spec change.
 
 ### Alternatives and why they lost
 
