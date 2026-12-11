@@ -5,6 +5,22 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: deriving the PQ pin's membership half (FCR leaf L8) on the ruled route
+
+- Tried: deriving the membership half of the PQ pin (L8, #181) on the ruled route, through `setting_runs_of_call`,
+  the CoreWindow core-chain bounds, the L9 producers and the ExitReserveBound envelope.
+- Scope: FC/PinJustified.lean, QuorumReserve.lean, QuorumDrift.lean, CoreWindow.lean, CoreReserves.lean,
+  ExitReserveBound.lean and ReceiverExits.lean at ethlabs-org/EthLib@d4a2fe3215e0e99a9e7315d7bbdd7f41a1a75ccc.
+- Yield: the cross-branch split exists at PQ. The core term is 73,728 + 10,752·d ETH on mainnet: below the vote
+  margin for realistic cores at d = 4 and d = 256, above it for a 6,144 × 32 ETH core (where the theorem is vacuous).
+  The core-chain laws stop at `c + 4` from one source on one branch, so the pin's depth needs new per-branch laws, and
+  the ruled term charges only the counted branch's admissions. Not checked as a run.
+- Retry of: yes, a deliberate retry of the earlier L8 entry on the restated route.
+- Killed by: missing depth-`d` per-branch core-chain laws and the cross-branch PQ exit envelope.
+- Worth retrying: yes, split into leaves: the per-branch core-chain law, `coreTurnoverNext`, the cross-branch exit
+  envelope, and the restatement with its assembly.
+- Evidence: the blocked status and the usefulness check on #181 (comments 7626007960 and 7625837906).
+
 ## 2026-12-11: deriving the justified pin at PQ (FCR leaf L8) from the headline's premises
 
 - Tried: deriving `JustifiedPinned` at PQ (L8, #181) from the headline's premises, through the PQ signer lemma, the
