@@ -1,0 +1,140 @@
+---
+kind: analysis
+title: Plan for proving fast confirmation safety in EthLib under core-only fork choice, as a tree of a skeleton and twelve leaves; the existing proof chain is fork-generic except for one cut
+status: final
+authors: fradamt:pq-lead
+task: -
+spec: ethlabs-org/consensus-specs@fcf6be6872e91266d3b3d73228f8ffb652668c17
+links: ethlabs-org/EthLib@c64d57ac7a02a2cb4b0f7fb300a7078445f45b0b, #119, #134, #135, notes/analysis/2026-12-10-committee-security.md, notes/analysis/2026-12-10-core-only-finality.md
+updated: 2026-12-11
+---
+
+## Question
+
+How can fast confirmation safety, as stated in the FCR paper with the Byzantine bound taken on core stake, be proved in
+EthLib for pq-orbit's core-only fork choice? The answer must be split up front into leaves that participants can prove
+independently, each with its statement fixed.
+
+## Method
+
+- Read EthLib `work/fradamt/pq-ring` at c64d57ac7; its fast confirmation files are unchanged since 9aaba7e92.
+- Inventoried every file under `EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/`: which theorems restrict the fork, the import graph, and the run hypotheses of the top theorem.
+- Checked the tree against the code with the EthLib maintainers, who agreed it with the changes below (2026-12-11).
+- Paths below are relative to `EthLib/Consensus/Proofs/ForkChoice/`, with `FC/` standing for `FastConfirmation/`. Line numbers are at c64d57ac7.
+
+## Result
+
+### The existing chain is fork-generic except for one cut
+
+The only top statement is `Execution.confirmedWalk_end_on_honest_heads` (`FastConfirmationSafety.lean:44`), which
+assumes `before : fork < .glamsterdam`. That restriction only switches off premises that are vacuous before Gloas or PQ.
+Underneath it, the chain is fork-generic except for **`early : fork < .pq`**, which appears at four binders in
+`FC/ConfirmedCallStep.lean`:
+- `callInvariant_step`, at :888;
+- `callInvariant_of_run`, at :1156;
+- `confirmedRoot_covers`, at :1259;
+- the theorem after `confirmedRoot_covers`, at :1346, reached at :1417.
+
+It is used three times:
+1. `pqFits`, at :930;
+2. the producer of `QuorumDriftWithin`, at :964;
+3. `walk_inputs`, at :1015, which needs only `.pq ≤ fork → RingWindow preset` and gets it from `ctx.ringWindow`.
+
+Already modeled at this pin:
+- `computeHonestFfgSupportForCurrentTarget` against the core total (`ForkChoice/FastConfirmation.lean:508–552`, under `EthLib/Consensus/`);
+- the core-total arm of `ByzantineCountedStake` (`FC/HistoricalStatements.lean:590–599`);
+- `getSlotCommittee`, `computeCommitteeWeightBetweenSlots` and `getForkChoiceIndices`;
+- the attestation-target check in `validateOnAttestation`.
+
+On the PQ branch, `HistoricalTransport` (:772–778) already uses
+`committeesKept_of_slotShufflingSource_of_voteOrigin`, so the narrowed `committeesKept_of_voteOrigin` is pre-PQ only.
+The main chain uses the generic `_with`, `_gated` and `_checked_call` forms of HistoricalAnchor, SourceWindowMargin,
+HistoricalCoverage and HonestHeads. Only their convenience wrappers keep `preGloas`, so lifting the files cut at Gloas
+is not on the critical path.
+
+**Not modeled:** the spec's guard against fast confirmation across the upgrade. EthLib's store is single-fork.
+
+### The tree
+
+```text
+T0  confirmedWalk_end_on_honest_heads_pq                      skeleton (#134)
+├─ T1  the call invariant without `early`                     skeleton (#134)
+├─ L1  pqFits on mainnet and minimal                          open now (#135)
+├─ L2  CallerEpochWindowsRead at PQ                           after the skeleton
+├─ L3  ReceiverCommitteeWindowsRead at PQ                     after the skeleton
+├─ L4  NearWindowCounts / ShufflingSourcesAdvance at PQ       after the skeleton
+├─ L5  CheckpointVoterTotalsRead at PQ                        after the skeleton
+├─ L6  CheckpointHeadWeightCeiling 2·10^17 at PQ              after the skeleton
+├─ L7  CheckpointStakeCeiling 2·10^17 at PQ                   after the skeleton
+├─ L9  RunCore{Opening,Churn,Departed}Within producers        after the core-update port lands
+├─ L8  JustifiedPinned at PQ (optional)                       after L9
+├─ L11 QuorumDriftWithin producer at PQ                       after the skeleton
+└─ T2  the cross-upgrade guard theorem                        not stateable yet
+```
+
+**The headline's run premises.** As in the pre-Gloas theorem, T0 keeps these as premises:
+- `ByzantineCountedStake`, the safety assumption itself, now on core stake;
+- `TargetIncluded`, `StaleHeadVotersInWindow`, `HeldRunStakeFloor` and `HeldTerminalStakeFloor`;
+- `AnchorRegistryRoom`;
+- each call's `CallObligations`.
+
+`QuorumDriftWithin` and `JustifiedPinned` are premises at PQ, recorded as open gaps in PQ-FORK, until L11 and L8 land.
+
+**The upgrade.** T0 takes `upgraded : config.PQ_FORK_EPOCH ≤ anchor.justifiedCheckpoint.epoch` only if its proof
+reads it. The store is single-fork, so a PQ-anchored execution can't cross the upgrade, and the known way fast
+confirmation goes wrong across the upgrade may not even be expressible. If the proof doesn't use it, T0 is stated
+without it, and PQ-FORK says that the single-fork store excludes the cross-upgrade case, which belongs to T2.
+
+### Statements
+
+T0 and T1 are one skeleton PR, #134.
+
+**T0, the headline:**
+- A new theorem `Execution.confirmedWalk_end_on_honest_heads_pq` in `FastConfirmationSafety.lean`.
+- Its conclusion is word for word the pre-Gloas theorem's: the stored root is an ancestor of every up-to-date honest head from the following slot through `limit`, or `HonestCollision` or one of the four evidence predicates holds.
+- Its hypotheses are the pre-Gloas theorem's, with these changes:
+  - `pq : .pq ≤ fork` replaces `before`;
+  - `QuorumDriftWithin` and `JustifiedPinned` are unconditional premises;
+  - `upgraded` is included as above, only if the proof reads it;
+  - every PQ-gated hypothesis of T1 is a named premise: `room`, `weights`, `supply`, `ringWindow`, `windowsRead`, `callerWindows`, `voterTotals`, `counts` and `pqFits`.
+- Corollaries `_mainnet` and `_minimal` discharge `RingWindow`, `HeadWeightsFit` and L1.
+
+**T1:** the four `early` binders are removed. `pqFits` becomes the hypothesis
+`.pq ≤ fork → 4 * preset.ATTESTING_SET_LIMIT.toNat * preset.MAX_EFFECTIVE_BALANCE_PQ.toNat < 2 ^ 64`. The
+`QuorumDriftWithin` producer stays on the `fork < .pq` branch. `walk_inputs` takes `ctx.ringWindow`. The pre-Gloas
+headline keeps its statement.
+
+The skeleton PR also updates PQ-FORK:
+- closes the narrowed-`committeesKept_of_voteOrigin` item, which is moot at this pin;
+- corrects the entry that calls the attestation-target check missing;
+- records the L8 and L11 gaps.
+
+**Leaves.** Each leaf discharges one hypothesis of T0 with a theorem, in one PR, and adds a PQ-FORK entry. Every
+statement is at PQ, that is under `.pq ≤ fork`.
+
+| Leaf | Statement to prove | Size | Done when |
+| --- | --- | --- | --- |
+| L1 | `4 * preset.ATTESTING_SET_LIMIT.toNat * preset.MAX_EFFECTIVE_BALANCE_PQ.toNat < 2 ^ 64` for `.mainnet` and `.minimal` (mainnet ≈ 5.4·10^17) | XS | both by a kernel-checked proof |
+| L2 | `CallerEpochWindowsRead (e := e) limit` (`FC/RootViability.lean:188`) from T0's run premises: every active validator of the window's epoch is among the participants that `getCommitteesBetweenSlots` reads from the head, for windows from the anchor slot on. The form without the anchor guard is false | L | proved, or a counterexample with the guard |
+| L3 | `∀ parentRoot parent n, ReceiverCommitteeWindowsRead (e := e) parentRoot parent n limit` (`FC/HistoricalCoverage.lean:535`): the receiver's window from `parent.slot + 1` reads, within two epochs of the parent | L | proved, or a counterexample |
+| L4 | `∀ parentRoot parent n callerHead, NearWindowCounts (e := e) parentRoot parent u n callerHead limit` (`FC/HistoricalCoverage.lean:559`): `ShufflingSourcesAdvance` for the caller's head over the receiver's window | M–L | proved, or a counterexample |
+| L5 | `CheckpointVoterTotalsRead (e := e) limit` (`FC/HistoricalTransport.lean:2731`) | M | proved |
+| L6 | `CheckpointHeadWeightCeiling (e := e) (2 * 10 ^ 17) limit` (`FC/HonestHeads.lean:810`): the head weight at the justified checkpoint state is at most the core's stake | M | proved from runs, or the premise it needs is reported |
+| L7 | `CheckpointStakeCeiling (e := e) (2 * 10 ^ 17) limit` (`FC/HistoricalStatements.lean:318`). `ActiveStakeAtMost` sums balances, not effective balances, over core and orbit (at most 8,192 members), so it needs a run bound on balances above `MAX_EFFECTIVE_BALANCE_PQ`. The pre-PQ producer doesn't apply | M–L | proved from runs, or a counterexample: a balance above about 24,414 ETH in the set |
+| L9 | producers of `RunCoreOpeningWithin`, `RunCoreChurnWithin` and `RunCoreDepartedWithin` from the core update and its entry churn limit | M each | proved; opens after the core-update port lands |
+| L8 | `JustifiedPinned (e := e) anchorEpoch 0 0 limit` at PQ from a PQ pin setting with the core as the counted set (the analogue of `justifiedPinned_of_setting`, `FC/PinJustified.lean:155`). Optional: T0 keeps it as a premise | XL | opens after L9, with its statement fixed then |
+| L11 | a producer of `QuorumDriftWithin` (`FC/QuorumReserve.lean:1024`) at PQ, with `quorumReserve`'s headroom restated at the fork's own cap: `MAX_EFFECTIVE_BALANCE_PQ` from PQ, Electra's 2,048 ETH before | XL | proved, reporting the mainnet reserve before landing. If the wider headroom leaves the reserve with no useful margin, the leaf stops and reports |
+| T2 | discharge the cross-upgrade case from the spec's guard | — | not stateable: the guard is a note on `pq-orbit`, not code, and EthLib's store is single-fork |
+
+The wrappers that keep `preGloas` can be lifted as optional cleanups; T0 doesn't need them.
+
+## What it means for the spec
+
+Nothing changes in the spec. T2 can be stated only once the cross-upgrade guard is code in `pq-orbit` and EthLib's
+store spans the upgrade. Until then the proof covers executions anchored at or after the upgrade.
+
+## Open questions
+
+- Whether T0 reads `upgraded`. The skeleton settles it.
+- L11's mainnet reserve with headroom at 8,192 ETH. If it leaves no useful margin, `QuorumDriftWithin` stays an open premise.
+- How strong the Byzantine bound on core stake must be for the theorem to be useful. The companion analysis #119 computes the per-slot committee tail for the core.
