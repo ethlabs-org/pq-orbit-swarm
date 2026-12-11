@@ -103,6 +103,19 @@ today.
   lookahead. Not prototyped; PQ has no `beacon_block` gossip test.
 - **`get_head_state` stays** under every design. The head state at the first slot of F is a Heze state with BLS keys
   and the Heze fork version.
+- **Reading the registration from the Heze head instead.** While the head is a Heze block, gossip could look up the
+  proposer's or slashed validator's registration in the head state rather than advancing it to F. Finality gating
+  makes this possible only with the cutoff. The head state sits before the last pre-upgrade epoch processing, which
+  can still advance finality (F−3 in the head, F−2 at the upgrade, by run), so under the plain filter the head cannot
+  tell which registrations count. With the cutoff, once the head has finalized C the rule is fixed and every counting
+  registration is in the head. It is still not simpler. The domain is easy (`compute_domain` with `PQ_FORK_VERSION`),
+  and reading Heze types is not new, since `fork.md` already does. But the read must copy part of the upgrade:
+  the filter, consolidation entries, the legacy-key filter, and the last pre-upgrade epoch's ejections. Heze's
+  `initiate_validator_exit` deletes an ejected validator's registration, so the upgrade gives it the legacy key while
+  the head still holds the registration (by run on minimal). For slashing gossip it must also copy slashability after
+  the merge. Any mismatch with `compute_validators` becomes a gossip rejection or slashing evidence that block
+  processing refuses. It saves no state work for blocks either: the first PQ block's parent is the head, and the
+  proposer check already advances that parent across the upgrade. Keep `get_head_state`.
 - **consensus-specs #5987.** Filter first, then match targets. A target that changes its key or threshold after the
   cutoff is exited, and every source that consolidates into it is stranded and exited. Today the sources are
   stranded but the target keeps its new key.
