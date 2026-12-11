@@ -1,10 +1,10 @@
 ---
 kind: analysis
-title: consensus-specs#5987 (consolidations and sweep thresholds in Heze's PQ registrations) ports onto pq-orbit in about 50 fork lines, but the fork must take the threshold as the stored cap from 32 ETH, settle every effective balance at the upgrade, and decide whether a threshold below the balance sweeps stake out at F
+title: Registration chains can survive until the upgrade, but only exact one-hop matches transfer balances and the recipient need not be active
 status: final
 authors: fradamt:pq-5987
 task: -
-spec: ethlabs-org/consensus-specs@f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef
+spec: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3
 links: ethereum/consensus-specs#5987, ethereum/consensus-specs#5976, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/findings/2026-12-11-low-registration-ptc-at-the-upgrade.md
 updated: 2026-12-11
 ---
@@ -39,13 +39,28 @@ What would porting it change in pq-orbit's merge, stored cap, core, upgrade draw
 - Nothing checks that source and target share a withdrawal address, the target's credential type, or the threshold's unit or range. The spec stores the threshold "without validating".
 - The PQ fork is expected to apply a consolidation only if its target still holds that matching registration, and otherwise to treat the source as unregistered.
 
-**Chains, loops and order.**
+**Draft behaviour: stored chains, applied stars.**
 
-- A target must hold its own registration, and a validator holds one registration. So no chain or loop can reach the fork; A→B followed by B→C leaves A→B stale.
-- Order matters only inside one payload, where the target must register before its sources.
-- The prototype's fork does not depend on order: thresholds apply per validator, targets come from a map, and effective balances settle after every merge.
+I compared [#5987](https://github.com/potuz/consensus-specs/blob/f787d1dd07fa63fec58191e849143a62370c101d/specs/heze/beacon-chain.md),
+[#5989](https://github.com/potuz/consensus-specs/blob/b9bcbcc1829e2e674492847542f7e61049f62678/specs/_features/pq/fork.md)
+and the [combined draft](https://github.com/ethlabs-org/consensus-specs/tree/05eaf56ecde3e42010e1331a101acd3481f97f50/specs).
+The [fork design](2026-12-11-registration-consolidations-fork-design.md) proposes different rules.
 
-**Stake above the cap.**
+1. Register B and C for themselves, then A→B and B→C. Both arrows persist until F. Only B→C applies. In reverse order A→B fails and A keeps any earlier record. Order matters within and across payloads.
+2. Each outgoing row required a self target when written. A surviving outgoing row on that target must have been written strictly later. Write order increases along any stored chain, including within one slot. A cycle cannot close. Swap-and-pop changes list positions, not that argument.
+3. A valid self request or redirect by A replaces A→B. An invalid replacement leaves it intact. If B changes only its VRF root, or changes 0 to 2,048 even with the same decoded cap, A→B goes stale. Restoring B's original tuple revives A→B without another request from A.
+4. The integration drops validator rows last written after the first slot of the finalized checkpoint epoch. It does not roll back overwrites. With B self one slot before the cutoff and A→B at it, an identical A retry one slot later drops A alone. An identical B retry instead leaves neither registered at F. Raw #5989 has no such filter.
+5. Match against surviving self rows excluding keys derived from any validator's legacy key. Require the exact target index, all 72 bytes and the raw threshold. Sources and recipients are disjoint. Each source contributes its entire balance exactly once and ends at zero with exit and withdrawability at F. Recipient sums are independent of list order and conserve validator balances assuming representable sums.
+
+**Accounting checks on both drafts.** I ran the Markdown functions on plain records with stub keys and integer arithmetic. Starting empty, close three indices under every source/target request with a distinct fixed tuple per target and under row removal. This abstracts away exit eligibility. Across 50 graph shapes and 154 row permutations, balances agreed with grouping original balances by direct surviving self target, retaining unmatched balances in place. These are bounded checks, not full transitions.
+
+- Two active sources with 33 and 50 ETH entering an inactive 1 ETH target leave 84 ETH there and no active candidate in that group. If these are the only validators, `get_attesting_candidates` returns an empty list and the proposer sampler rejects it. A registered key alone is insufficient.
+- A with 33 joining B with 40 and 7 pending for A leaves 73 at B. The pending credit later goes to A under its derived key. A's pending partial lapses when reached. An ordinary pending consolidation is different: two due rows X→Y, Y→Z with balances and effective balances 33/40/50 leave 0/33/90. Y can forward only 40 before the effective balance update. Do not flatten the queue.
+- At threshold 73, 74 ETH keeps cap 73, while 74 ETH plus one Gwei raises it to 74. At 100,000 the ceiling is 8,192. The draft recomputes target weight, clamps self-only weight and leaves unregistered weight unchanged. A stale cap of 64 on an unregistered validator with balance and effective balance 2,048 does not immediately release 1,984: automatic partial withdrawal requires equality. A later balance change that triggers hysteresis can restore equality.
+
+**Recommendations.** Check active survivors after filtering and merging. Distinguish stale from cancelled requests in operator tools. Following a changed target as proposed in the fork design relaxes the source's exact authorization, particularly across withdrawal addresses.
+
+**Stake above the cap in the original prototype, not #5989.**
 
 - A target's effective balance stops at its threshold, at most 8,192, and the sweep withdraws the rest in one withdrawal. 100k merged into one validator sends 91.8k ETH out within a sweep cycle, with no exit churn, no withdrawability delay and no `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY`.
 - pq-orbit already does this above 8,192. With thresholds it reaches everything above 32.
@@ -53,8 +68,8 @@ What would porting it change in pq-orbit's merge, stored cap, core, upgrade draw
 
 **Stranding.**
 
-- A target that changes its key or threshold, consolidates away, exits or is slashed leaves every source into it unregistered at F. Those sources are exited, with 2^14 epochs to withdraw.
-- The target's owner can do this at any time, the last payload included. So can anyone with the target's BLS key, while signed voluntary exits remain.
+- Sources still stale at F exit as unregistered. A target that exits, is slashed or consolidates away loses its own row.
+- A last Heze block can still remove a registration through an exit. A Heze payload first processed by a PQ child cannot change registrations.
 - Cross-address merges hand the source's balance to the target's withdrawal address, as EIP-7251 does.
 
 **Core share at full merging.**
