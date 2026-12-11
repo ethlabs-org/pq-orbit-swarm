@@ -5,6 +5,26 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-11: searching Grandine for new spec problems
+
+- Tried: reading Grandine's Gloas code against pq-orbit for spec gaps, beyond the client issues the review records.
+- Scope: specs/_features/pq/ at 7122a2a9d, grandinetech/grandine@51e86ee4d (develop).
+- Yield: no new spec problem. The open findings on the epoch before the upgrade and on the signature-cache wording cover what Grandine meets. Naming PTC assignments in the restored cache rule would close one more reading.
+- Retry of: no
+- Killed by: nothing dropped; a zero over this scope.
+- Worth retrying: once Grandine has Heze.
+- Evidence: notes/reviews/2026-12-11-grandine-client-review.md
+
+## 2026-12-11: labelling validator entities without an API key
+
+- Tried: labelling validator entities by withdrawal address from public sources without an API key.
+- Scope: Dune Spellbook's entity lists (withdrawal credentials and depositor addresses), and the MigaLabs and beaconcha.in entity APIs.
+- Yield: Spellbook's lists label about 4% of active stake by withdrawal address. The MigaLabs and beaconcha.in entity APIs need keys. Public execution RPCs refuse historical (archive) state and rate-limit large batches, so code classes were read at `latest`.
+- Retry of: no
+- Killed by: coverage.
+- Worth retrying: yes, with a keyed label source, to split Lido by operator and join multi-address entities (Coinbase, Binance, BitMine).
+- Evidence: notes/analysis/2026-12-11-low-registration-fork.md (Method, "Entities").
+
 ## 2026-12-11: checking stake-proportional proposer selection on a small registry
 
 - Tried: testing `get_beacon_proposer_indices` against stake shares on a registry of 40 candidates.
