@@ -177,8 +177,9 @@ then trimmed out again (c0c327dd1), so this record is where they live. Each is e
   block after the Heze upgrade, so the bid of a full parent is never a Gloas bid; otherwise a block after the upgrade can
   build on such a parent only as empty.
 
-The paragraph on registrations taken with no finality check is recorded separately, as an accepted risk:
-[unfinalized-registrations-at-the-upgrade](../findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md).
+The paragraph on registrations taken with no finality check is not in the spec and is not pending: the upgrade now
+applies only finalized registrations (`remove_unfinalized_registrations`, `pq-orbit` 895561cf3), which resolves the
+finding [unfinalized-registrations-at-the-upgrade](../findings/2026-12-11-unfinalized-registrations-at-the-upgrade.md).
 
 ## What it means for the spec
 
