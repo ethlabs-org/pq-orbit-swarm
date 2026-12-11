@@ -1,0 +1,274 @@
+Snapshot: slot 15844256, epoch 495133, 2,422,113 records
+Active, not exiting: 685,969 validators, 42,580,979 ETH
+  of which 0x00 (cannot register): 272,007 ETH
+Exiting: 41,926 validators, 1,761,436 ETH; exit queue tail epoch 500887 = 25.6 days
+By prefix: {0: (8508, '0.27M'), 1: (650300, '20.81M'), 2: (27161, '21.50M')}
+Largest entities: [('Lido', '9.14M'), ('0x8e609ac8', '2.89M'), ('Kraken', '1.53M'), ('0x7e2a2fa2', '0.68M'), ('0xd5f8c864', '0.63M'), ('0x6be457e0', '0.55M'), ('0x08ec37e2', '0.29M'), ('bls-credentials', '0.27M'), ('0x8696e84a', '0.27M'), ('0xd7894117', '0.26M')]
+
+## Scenarios (no key merge at the fork)
+
+| Scenario | Registered | Validators | Core | Cut (ETH) | Core stake | Core / registered | A third of the core | Nakamoto 1/3 / 1/2 / 2/3 | Largest in core | Orbit candidates | Orbit | Drawn every (epochs) | Attesting stake T | Exit / consolidation / core-entry churn (ETH/epoch) | PTC seats able to vote (F, F+1) | P(slot < 17 of 32) | Expected such slots in F, F+1 | P(at least one) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Everyone who can | 99.4% | 677,461 | 6,144 | 1,892 | 12.26M | 29% | 4.09M | 1 / 5 / 35 | Lido 36% | 671,317 | 2,048 | 328 (1.46 d) | 12.36M | 377 / 188 / 94 | 95% | 1.1e-13 | 7.3e-12 | 7.3e-12 |
+| Everyone but Lido's vault | 77.9% | 531,500 | 6,144 | 1,683 | 11.83M | 36% | 3.94M | 16 / 65 / 141 | Kraken 11% | 525,356 | 2,048 | 257 (1.14 d) | 11.91M | 363 / 181 / 90 | 75% | 0.0022 | 0.14 | 0.13 |
+| large first, 30% | 30.0% | 202,427 | 6,144 | 32 | 6.49M | 51% | 2.16M | 1 / 1 / 1 | Lido 71% | 196,283 | 2,048 | 96 (0.43 d) | 6.56M | 200 / 100 / 50 | 29% | 1 | 64 | 1 |
+| large first, 50% | 50.0% | 354,866 | 6,144 | 32 | 10.13M | 48% | 3.38M | 1 / 2 / 3 | Lido 45% | 348,722 | 2,048 | 170 (0.76 d) | 10.20M | 311 / 155 / 77 | 48% | 0.66 | 42 | 1 |
+| large first, 70% | 70.0% | 429,887 | 6,144 | 1,857 | 12.21M | 41% | 4.07M | 1 / 3 / 22 | Lido 37% | 423,743 | 2,048 | 207 (0.92 d) | 12.30M | 375 / 187 / 93 | 67% | 0.032 | 2.1 | 0.88 |
+| small first, 30% | 30.0% | 249,373 | 6,144 | 98 | 4.93M | 39% | 1.64M | 186 / 424 / 676 | 0xf6265e20 0% | 243,229 | 2,048 | 119 (0.53 d) | 5.00M | 152 / 76 / 38 | 29% | 1 | 64 | 1 |
+| small first, 50% | 50.0% | 325,797 | 6,144 | 761 | 10.04M | 47% | 3.35M | 106 / 181 / 281 | 0xc457e678 1% | 319,653 | 2,048 | 156 (0.69 d) | 10.11M | 308 / 154 / 77 | 48% | 0.66 | 42 | 1 |
+| small first, 70% | 70.0% | 476,581 | 6,144 | 1,444 | 11.49M | 39% | 3.83M | 35 / 96 / 176 | Kraken 8% | 470,437 | 2,048 | 230 (1.02 d) | 11.57M | 352 / 176 / 88 | 67% | 0.032 | 2.1 | 0.88 |
+| consolidated first, 30% | 30.0% | 6,415 | 6,144 | 1,892 | 12.26M | 96% | 4.09M | 1 / 5 / 35 | Lido 36% | 271 | 271 | 1 (0.00 d) | 12.78M | 389 / 194 / 97 | 29% | 1 | 64 | 1 |
+| consolidated first, 50% | 50.0% | 20,617 | 6,144 | 1,892 | 12.26M | 58% | 4.09M | 1 / 5 / 35 | Lido 36% | 14,473 | 2,048 | 7 (0.03 d) | 13.54M | 413 / 206 / 103 | 48% | 0.66 | 42 | 1 |
+| consolidated first, 70% | 70.0% | 286,748 | 6,144 | 1,892 | 12.26M | 41% | 4.09M | 1 / 5 / 35 | Lido 36% | 280,604 | 2,048 | 137 (0.61 d) | 12.39M | 378 / 189 / 94 | 67% | 0.032 | 2.1 | 0.88 |
+| random order (seed 1), 30% | 30.0% | 261,286 | 6,144 | 32 | 4.61M | 36% | 1.54M | 11 / 34 / 70 | 0xd5f8c864 14% | 255,142 | 2,048 | 125 (0.55 d) | 4.68M | 142 / 71 / 35 | 29% | 1 | 64 | 1 |
+| random order (seed 1), 50% | 50.0% | 339,955 | 6,144 | 302 | 10.49M | 49% | 3.50M | 1 / 2 / 12 | Lido 43% | 333,811 | 2,048 | 163 (0.72 d) | 10.55M | 322 / 161 / 80 | 48% | 0.66 | 42 | 1 |
+| random order (seed 1), 70% | 70.0% | 494,188 | 6,144 | 1,536 | 11.97M | 40% | 3.99M | 1 / 3 / 33 | Lido 38% | 488,044 | 2,048 | 238 (1.06 d) | 12.05M | 367 / 183 / 91 | 67% | 0.032 | 2.1 | 0.88 |
+| Wallets only (EOAs, Safes, 7702) | 64.8% | 413,624 | 6,144 | 1,365 | 11.46M | 42% | 3.82M | 11 / 58 / 134 | Kraken 12% | 407,480 | 2,048 | 199 (0.88 d) | 11.54M | 352 / 176 / 88 | 62% | 0.11 | 6.8 | 1 |
+| Wallets and EigenPods | 69.6% | 445,957 | 6,144 | 1,543 | 11.69M | 39% | 3.90M | 15 / 62 / 139 | Kraken 12% | 439,813 | 2,048 | 215 (0.95 d) | 11.77M | 359 / 179 / 89 | 67% | 0.036 | 2.3 | 0.91 |
+| Wallets, EigenPods and Rocket Pool | 70.1% | 453,058 | 6,144 | 1,543 | 11.69M | 39% | 3.90M | 15 / 62 / 139 | Kraken 12% | 446,914 | 2,048 | 218 (0.97 d) | 11.77M | 359 / 179 / 89 | 67% | 0.031 | 2 | 0.87 |
+
+Random order over 20 seeds: median (min-max)
+
+| Share | Largest entity's core share | Nakamoto at 1/3 | Seeds where one entity holds a third | Core stake |
+|---|---|---|---|---|
+| 30% | 21% (3%-75%) | 10 (1-40) | 5 of 20 | 6.20M (4.30M-7.14M) |
+| 50% | 15% (7%-46%) | 7 (1-39) | 8 of 20 | 10.18M (8.24M-11.11M) |
+| 70% | 37% (11%-38%) | 1 (1-25) | 12 of 20 | 11.97M (10.73M-12.13M) |
+
+## Scenarios with key merge at the fork (every registered entity with a 0x02 validator packs into 8,192)
+
+| Scenario | Registered | Validators | Core | Cut (ETH) | Core stake | Core / registered | A third of the core | Nakamoto 1/3 / 1/2 / 2/3 | Largest in core | Orbit candidates | Orbit | Drawn every (epochs) | Attesting stake T | Exit / consolidation / core-entry churn (ETH/epoch) | PTC seats able to vote (F, F+1) | P(slot < 17 of 32) | Expected such slots in F, F+1 | P(at least one) | PTC able to vote with the remap trial | P(slot < 17), remap |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| large first, 30%, merged | 30.0% | 1,575 | 1,575 | 1,871 | 12.78M | 100% | 4.26M | 1 / 1 / 1 | Lido 72% | 0 | 0 | 0 (0.00 d) | 12.78M | 389 / 194 / 97 | 7% | 1 | 64 | 1 | 29% | 1 |
+| large first, 50%, merged | 50.0% | 136,164 | 6,144 | 32 | 17.13M | 80% | 5.71M | 1 / 1 / 2 | Lido 53% | 130,020 | 2,048 | 63 (0.28 d) | 17.20M | 524 / 262 / 131 | 19% | 1 | 64 | 1 | 48% | 0.66 |
+| large first, 70%, merged | 70.0% | 198,118 | 6,144 | 32 | 23.66M | 79% | 7.89M | 1 / 2 / 16 | Lido 39% | 191,974 | 2,048 | 94 (0.42 d) | 23.73M | 724 / 362 / 181 | 28% | 1 | 64 | 1 | 67% | 0.032 |
+| small first, 30%, merged | 30.0% | 233,529 | 6,144 | 34 | 5.50M | 43% | 1.83M | 203 / 468 / 751 | 0xf6265e20 0% | 227,385 | 2,048 | 111 (0.49 d) | 5.56M | 169 / 84 / 42 | 23% | 1 | 64 | 1 | 29% | 1 |
+| small first, 50%, merged | 50.0% | 296,619 | 6,144 | 64 | 11.98M | 56% | 3.99M | 122 / 214 / 378 | 0xc457e678 1% | 290,475 | 2,048 | 142 (0.63 d) | 12.05M | 367 / 183 / 91 | 31% | 0.99 | 63 | 1 | 48% | 0.66 |
+| small first, 70%, merged | 70.0% | 428,410 | 6,144 | 84 | 16.26M | 55% | 5.42M | 51 / 142 / 270 | Kraken 7% | 422,266 | 2,048 | 206 (0.92 d) | 16.33M | 498 / 249 / 124 | 43% | 0.83 | 53 | 1 | 67% | 0.032 |
+| consolidated first, 30%, merged | 30.0% | 1,827 | 1,827 | 1,873 | 12.78M | 100% | 4.26M | 1 / 5 / 39 | Lido 35% | 0 | 0 | 0 (0.00 d) | 12.78M | 389 / 194 / 97 | 8% | 1 | 64 | 1 | 29% | 1 |
+| consolidated first, 50%, merged | 50.0% | 9,319 | 6,144 | 99 | 21.14M | 99% | 7.05M | 3 / 40 / 164 | Lido 22% | 3,175 | 2,048 | 2 (0.01 d) | 21.24M | 648 / 324 / 162 | 16% | 1 | 64 | 1 | 48% | 0.66 |
+| consolidated first, 70%, merged | 70.0% | 179,256 | 6,144 | 138 | 24.17M | 81% | 8.06M | 2 / 19 / 130 | Lido 27% | 173,112 | 2,048 | 85 (0.38 d) | 24.24M | 739 / 369 / 184 | 30% | 1 | 64 | 1 | 67% | 0.032 |
+| random (seed 1), 30%, merged | 30.0% | 214,901 | 6,144 | 32 | 6.10M | 48% | 2.03M | 2 / 16 / 54 | Lido 25% | 208,757 | 2,048 | 102 (0.45 d) | 6.16M | 188 / 94 / 47 | 19% | 1 | 64 | 1 | 29% | 1 |
+| random (seed 1), 50%, merged | 50.0% | 129,283 | 6,144 | 32 | 17.35M | 81% | 5.78M | 1 / 1 / 2 | Lido 53% | 123,139 | 2,048 | 60 (0.27 d) | 17.42M | 531 / 265 / 132 | 20% | 1 | 64 | 1 | 48% | 0.66 |
+| random (seed 1), 70%, merged | 70.0% | 270,727 | 6,144 | 33 | 21.34M | 72% | 7.11M | 1 / 2 / 20 | Lido 43% | 264,583 | 2,048 | 129 (0.57 d) | 21.41M | 653 / 326 / 163 | 33% | 0.98 | 63 | 1 | 67% | 0.032 |
+| Wallets only (EOAs, Safes, 7702), merged | 64.8% | 321,117 | 6,144 | 87 | 17.50M | 63% | 5.83M | 9 / 67 / 186 | 0x8e609ac8 17% | 314,973 | 2,048 | 154 (0.68 d) | 17.56M | 535 / 267 / 133 | 36% | 0.97 | 62 | 1 | 62% | 0.11 |
+| Wallets and EigenPods, merged | 69.6% | 345,953 | 6,144 | 97 | 18.70M | 63% | 6.23M | 11 / 73 / 200 | 0x8e609ac8 15% | 339,809 | 2,048 | 166 (0.74 d) | 18.77M | 572 / 286 / 143 | 38% | 0.93 | 60 | 1 | 67% | 0.036 |
+| Wallets, EigenPods and Rocket Pool, merged | 70.1% | 353,054 | 6,144 | 97 | 18.70M | 63% | 6.23M | 11 / 73 / 200 | 0x8e609ac8 15% | 346,910 | 2,048 | 169 (0.75 d) | 18.77M | 572 / 286 / 143 | 39% | 0.93 | 59 | 1 | 67% | 0.031 |
+| Everyone who can, merged | 99.4% | 429,948 | 6,144 | 231 | 28.54M | 67% | 9.51M | 2 / 5 / 85 | Lido 32% | 423,804 | 2,048 | 207 (0.92 d) | 28.61M | 873 / 436 / 218 | 50% | 0.56 | 36 | 1 | 95% | 1.1e-13 |
+
+## Issuance and pay (consensus layer, full participation)
+
+| Registered | Active stake S | Base reward per increment (Gwei/epoch) | Yield per ETH | x full registration | Issuance a year |
+|---|---|---|---|---|---|
+| 30.0% | 12.77M | 566 | 4.65% | 1.82 | 594k ETH |
+| 50.0% | 21.29M | 438 | 3.60% | 1.41 | 766k ETH |
+| 70.0% | 29.81M | 370 | 3.04% | 1.19 | 906k ETH |
+| 99.4% | 42.31M | 311 | 2.56% | 1.00 | 1,081k ETH |
+
+## Exits at the fork and the withdrawal sweep
+
+Sweep pass today (snapshot skims): 43,743 payloads = 6.1 days
+| Scenario | Exited at F (ETH) | of which 0x00, locked | Validators withdrawn in full at F + 72.8 d | Sweep pass before (days) | Pass that withdraws them (days) | Re-entry of the exited stake at the activation churn (days) |
+|---|---|---|---|---|---|---|
+| large first, 30% | 29.81M | 0.27M | 475,034 | 1.7 | 5.8 | 662 |
+| large first, 50% | 21.29M | 0.27M | 322,595 | 3.0 | 5.8 | 370 |
+| large first, 70% | 12.77M | 0.27M | 247,574 | 3.6 | 5.8 | 222 |
+| small first, 30% | 29.81M | 0.27M | 428,088 | 2.0 | 5.7 | 872 |
+| small first, 50% | 21.29M | 0.27M | 351,664 | 2.6 | 5.7 | 370 |
+| small first, 70% | 12.77M | 0.27M | 200,880 | 3.9 | 5.7 | 222 |
+| consolidated first, 30% | 29.81M | 0.27M | 671,046 | 0.0 | 5.8 | 517 |
+| consolidated first, 50% | 21.29M | 0.27M | 656,844 | 0.0 | 5.7 | 370 |
+| consolidated first, 70% | 12.77M | 0.27M | 390,713 | 2.3 | 5.7 | 222 |
+| random first, 30% | 29.81M | 0.27M | 416,175 | 2.2 | 5.8 | 933 |
+| random first, 50% | 21.29M | 0.27M | 337,506 | 2.8 | 5.8 | 370 |
+| random first, 70% | 12.77M | 0.27M | 183,273 | 4.1 | 5.7 | 222 |
+| Wallets only (EOAs, Safes, 7702) | 14.97M | 0.27M | 263,837 | 3.4 | 5.7 | 260 |
+| Wallets and EigenPods | 12.95M | 0.27M | 231,504 | 3.7 | 5.7 | 225 |
+| Wallets, EigenPods and Rocket Pool | 12.72M | 0.27M | 224,403 | 3.7 | 5.7 | 221 |
+
+## Scan over registration (no merge): goals met at each share
+
+Goals: G1 no entity holds a third of the core; G2 no entity holds two thirds; G3 a third of the core >= 4.08M ETH; G4 under one expected slot of F and F+1 without 17 PTC voters.
+
+| Order | Share | Largest in core | A third of the core | Expected PTC slots | G1 | G2 | G3 | G4 |
+|---|---|---|---|---|---|---|---|---|
+| large | 10% | Lido 100% | 0.07M | 64 | no | no | no | no |
+| large | 12% | Lido 100% | 0.31M | 64 | no | no | no | no |
+| large | 14% | Lido 100% | 0.59M | 64 | no | no | no | no |
+| large | 16% | Lido 100% | 0.86M | 64 | no | no | no | no |
+| large | 18% | Lido 100% | 1.14M | 64 | no | no | no | no |
+| large | 20% | Lido 100% | 1.41M | 64 | no | no | no | no |
+| large | 22% | Lido 100% | 1.55M | 64 | no | no | no | no |
+| large | 24% | Lido 99% | 1.55M | 64 | no | no | no | no |
+| large | 26% | Lido 95% | 1.63M | 64 | no | no | no | no |
+| large | 28% | Lido 81% | 1.91M | 64 | no | no | no | no |
+| large | 30% | Lido 71% | 2.16M | 64 | no | no | no | no |
+| large | 32% | Lido 63% | 2.41M | 64 | no | yes | no | no |
+| large | 34% | Lido 61% | 2.49M | 63 | no | yes | no | no |
+| large | 36% | Lido 58% | 2.62M | 62 | no | yes | no | no |
+| large | 38% | Lido 58% | 2.62M | 61 | no | yes | no | no |
+| large | 40% | Lido 56% | 2.70M | 60 | no | yes | no | no |
+| large | 42% | Lido 56% | 2.70M | 58 | no | yes | no | no |
+| large | 44% | Lido 54% | 2.84M | 55 | no | yes | no | no |
+| large | 46% | Lido 51% | 3.00M | 51 | no | yes | no | no |
+| large | 48% | Lido 47% | 3.20M | 47 | no | yes | no | no |
+| large | 50% | Lido 45% | 3.38M | 42 | no | yes | no | no |
+| large | 52% | Lido 44% | 3.45M | 37 | no | yes | no | no |
+| large | 54% | Lido 42% | 3.61M | 31 | no | yes | no | no |
+| large | 56% | Lido 40% | 3.78M | 26 | no | yes | no | no |
+| large | 58% | Lido 39% | 3.89M | 20 | no | yes | no | no |
+| large | 60% | Lido 38% | 3.98M | 16 | no | yes | no | no |
+| large | 62% | Lido 37% | 4.03M | 11 | no | yes | no | no |
+| large | 64% | Lido 37% | 4.04M | 8 | no | yes | no | no |
+| large | 66% | Lido 37% | 4.05M | 5.4 | no | yes | no | no |
+| large | 68% | Lido 37% | 4.06M | 3.4 | no | yes | no | no |
+| large | 70% | Lido 37% | 4.07M | 2.1 | no | yes | no | no |
+| large | 72% | Lido 37% | 4.08M | 1.2 | no | yes | no | no |
+| large | 74% | Lido 37% | 4.08M | 0.62 | no | yes | no | yes |
+| large | 76% | Lido 37% | 4.08M | 0.3 | no | yes | no | yes |
+| large | 78% | Lido 37% | 4.08M | 0.13 | no | yes | no | yes |
+| large | 80% | Lido 37% | 4.08M | 0.054 | no | yes | no | yes |
+| large | 82% | Lido 36% | 4.08M | 0.019 | no | yes | yes | yes |
+| large | 84% | Lido 36% | 4.08M | 0.006 | no | yes | yes | yes |
+| large | 86% | Lido 36% | 4.08M | 0.0016 | no | yes | yes | yes |
+| large | 88% | Lido 36% | 4.08M | 0.00035 | no | yes | yes | yes |
+| large | 90% | Lido 36% | 4.09M | 5.8e-05 | no | yes | yes | yes |
+| large | 92% | Lido 36% | 4.09M | 7e-06 | no | yes | yes | yes |
+| large | 94% | Lido 36% | 4.09M | 5.4e-07 | no | yes | yes | yes |
+| large | 96% | Lido 36% | 4.09M | 2.2e-08 | no | yes | yes | yes |
+| large | 98% | Lido 36% | 4.09M | 3.3e-10 | no | yes | yes | yes |
+| small | 10% | 0x373d5576 0% | 0.56M | 64 | yes | yes | no | no |
+| small | 12% | 0x017153f5 0% | 0.61M | 64 | yes | yes | no | no |
+| small | 14% | 0x705f02eb 0% | 0.88M | 64 | yes | yes | no | no |
+| small | 16% | 0xd0cdcf14 0% | 1.08M | 64 | yes | yes | no | no |
+| small | 18% | 0xbbc5f8c1 0% | 1.22M | 64 | yes | yes | no | no |
+| small | 20% | 0x9973d1bf 0% | 1.33M | 64 | yes | yes | no | no |
+| small | 22% | 0x2dd6b8b6 0% | 1.40M | 64 | yes | yes | no | no |
+| small | 24% | 0x749141f0 0% | 1.41M | 64 | yes | yes | no | no |
+| small | 26% | 0xa3723b19 0% | 1.43M | 64 | yes | yes | no | no |
+| small | 28% | 0xcd066078 0% | 1.46M | 64 | yes | yes | no | no |
+| small | 30% | 0xf6265e20 0% | 1.64M | 64 | yes | yes | no | no |
+| small | 32% | 0x2cc890cb 0% | 1.86M | 64 | yes | yes | no | no |
+| small | 34% | 0xc8af2927 0% | 2.09M | 63 | yes | yes | no | no |
+| small | 36% | 0x79303257 0% | 2.29M | 62 | yes | yes | no | no |
+| small | 38% | 0x4e6524e7 0% | 2.52M | 61 | yes | yes | no | no |
+| small | 40% | 0xcb61d145 0% | 2.73M | 60 | yes | yes | no | no |
+| small | 42% | 0xbc2dd7c3 0% | 2.91M | 58 | yes | yes | no | no |
+| small | 44% | 0xb6a8c47f 0% | 3.07M | 55 | yes | yes | no | no |
+| small | 46% | 0x2f49b073 0% | 3.23M | 51 | yes | yes | no | no |
+| small | 48% | 0xfbc6f442 1% | 3.32M | 47 | yes | yes | no | no |
+| small | 50% | 0xc457e678 1% | 3.35M | 42 | yes | yes | no | no |
+| small | 52% | 0xd007058e 1% | 3.44M | 37 | yes | yes | no | no |
+| small | 54% | 0x8ee57a09 1% | 3.54M | 31 | yes | yes | no | no |
+| small | 56% | 0x08eee92b 1% | 3.61M | 26 | yes | yes | no | no |
+| small | 58% | 0xac0f906e 1% | 3.65M | 20 | yes | yes | no | no |
+| small | 60% | 0xac0f906e 1% | 3.65M | 16 | yes | yes | no | no |
+| small | 62% | 0xfc1dc93c 2% | 3.70M | 11 | yes | yes | no | no |
+| small | 64% | 0xfc1dc93c 2% | 3.70M | 8 | yes | yes | no | no |
+| small | 66% | 0xd5f8c864 4% | 3.74M | 5.4 | yes | yes | no | no |
+| small | 68% | 0xd5f8c864 4% | 3.75M | 3.4 | yes | yes | no | no |
+| small | 70% | Kraken 8% | 3.83M | 2.1 | yes | yes | no | no |
+| small | 72% | Kraken 12% | 3.86M | 1.2 | yes | yes | no | no |
+| small | 74% | Kraken 12% | 3.86M | 0.62 | yes | yes | no | yes |
+| small | 76% | Kraken 12% | 3.89M | 0.3 | yes | yes | no | yes |
+| small | 78% | Kraken 11% | 3.94M | 0.13 | yes | yes | no | yes |
+| small | 80% | Kraken 11% | 3.94M | 0.054 | yes | yes | no | yes |
+| small | 82% | Kraken 11% | 3.94M | 0.019 | yes | yes | no | yes |
+| small | 84% | Kraken 11% | 3.94M | 0.006 | yes | yes | no | yes |
+| small | 86% | Kraken 11% | 3.94M | 0.0016 | yes | yes | no | yes |
+| small | 88% | Kraken 11% | 3.94M | 0.00035 | yes | yes | no | yes |
+| small | 90% | Kraken 11% | 3.97M | 5.8e-05 | yes | yes | no | yes |
+| small | 92% | Lido 13% | 4.00M | 7e-06 | yes | yes | no | yes |
+| small | 94% | Lido 20% | 4.03M | 5.4e-07 | yes | yes | no | yes |
+| small | 96% | Lido 27% | 4.06M | 2.2e-08 | yes | yes | no | yes |
+| small | 98% | Lido 33% | 4.08M | 3.3e-10 | no | yes | no | yes |
+| consolidated | 10% | Lido 67% | 1.42M | 64 | no | no | no | no |
+| consolidated | 12% | Lido 61% | 1.70M | 64 | no | yes | no | no |
+| consolidated | 14% | Lido 64% | 1.99M | 64 | no | yes | no | no |
+| consolidated | 16% | Lido 61% | 2.27M | 64 | no | yes | no | no |
+| consolidated | 18% | Lido 55% | 2.56M | 64 | no | yes | no | no |
+| consolidated | 20% | Lido 49% | 2.84M | 64 | no | yes | no | no |
+| consolidated | 22% | Lido 47% | 3.12M | 64 | no | yes | no | no |
+| consolidated | 24% | Lido 43% | 3.41M | 64 | no | yes | no | no |
+| consolidated | 26% | Lido 40% | 3.69M | 64 | no | yes | no | no |
+| consolidated | 28% | Lido 37% | 3.97M | 64 | no | yes | no | no |
+| consolidated | 30% | Lido 36% | 4.09M | 64 | no | yes | yes | no |
+| consolidated | 32% | Lido 36% | 4.09M | 64 | no | yes | yes | no |
+| consolidated | 34% | Lido 36% | 4.09M | 63 | no | yes | yes | no |
+| consolidated | 36% | Lido 36% | 4.09M | 62 | no | yes | yes | no |
+| consolidated | 38% | Lido 36% | 4.09M | 61 | no | yes | yes | no |
+| consolidated | 40% | Lido 36% | 4.09M | 60 | no | yes | yes | no |
+| consolidated | 42% | Lido 36% | 4.09M | 58 | no | yes | yes | no |
+| consolidated | 44% | Lido 36% | 4.09M | 55 | no | yes | yes | no |
+| consolidated | 46% | Lido 36% | 4.09M | 51 | no | yes | yes | no |
+| consolidated | 48% | Lido 36% | 4.09M | 47 | no | yes | yes | no |
+| consolidated | 50% | Lido 36% | 4.09M | 42 | no | yes | yes | no |
+| consolidated | 52% | Lido 36% | 4.09M | 37 | no | yes | yes | no |
+| consolidated | 54% | Lido 36% | 4.09M | 31 | no | yes | yes | no |
+| consolidated | 56% | Lido 36% | 4.09M | 26 | no | yes | yes | no |
+| consolidated | 58% | Lido 36% | 4.09M | 20 | no | yes | yes | no |
+| consolidated | 60% | Lido 36% | 4.09M | 16 | no | yes | yes | no |
+| consolidated | 62% | Lido 36% | 4.09M | 11 | no | yes | yes | no |
+| consolidated | 64% | Lido 36% | 4.09M | 8 | no | yes | yes | no |
+| consolidated | 66% | Lido 36% | 4.09M | 5.4 | no | yes | yes | no |
+| consolidated | 68% | Lido 36% | 4.09M | 3.4 | no | yes | yes | no |
+| consolidated | 70% | Lido 36% | 4.09M | 2.1 | no | yes | yes | no |
+| consolidated | 72% | Lido 36% | 4.09M | 1.2 | no | yes | yes | no |
+| consolidated | 74% | Lido 36% | 4.09M | 0.62 | no | yes | yes | yes |
+| consolidated | 76% | Lido 36% | 4.09M | 0.3 | no | yes | yes | yes |
+| consolidated | 78% | Lido 36% | 4.09M | 0.13 | no | yes | yes | yes |
+| consolidated | 80% | Lido 36% | 4.09M | 0.054 | no | yes | yes | yes |
+| consolidated | 82% | Lido 36% | 4.09M | 0.019 | no | yes | yes | yes |
+| consolidated | 84% | Lido 36% | 4.09M | 0.006 | no | yes | yes | yes |
+| consolidated | 86% | Lido 36% | 4.09M | 0.0016 | no | yes | yes | yes |
+| consolidated | 88% | Lido 36% | 4.09M | 0.00035 | no | yes | yes | yes |
+| consolidated | 90% | Lido 36% | 4.09M | 5.8e-05 | no | yes | yes | yes |
+| consolidated | 92% | Lido 36% | 4.09M | 7e-06 | no | yes | yes | yes |
+| consolidated | 94% | Lido 36% | 4.09M | 5.4e-07 | no | yes | yes | yes |
+| consolidated | 96% | Lido 36% | 4.09M | 2.2e-08 | no | yes | yes | yes |
+| consolidated | 98% | Lido 36% | 4.09M | 3.3e-10 | no | yes | yes | yes |
+| random | 10% | 0xd5f8c864 25% | 0.85M | 64 | yes | yes | no | no |
+| random | 12% | 0xd5f8c864 20% | 1.03M | 64 | yes | yes | no | no |
+| random | 14% | 0xd5f8c864 18% | 1.18M | 64 | yes | yes | no | no |
+| random | 16% | 0xd5f8c864 16% | 1.31M | 64 | yes | yes | no | no |
+| random | 18% | 0xd5f8c864 15% | 1.37M | 64 | yes | yes | no | no |
+| random | 20% | 0xd5f8c864 15% | 1.45M | 64 | yes | yes | no | no |
+| random | 22% | 0xd5f8c864 15% | 1.45M | 64 | yes | yes | no | no |
+| random | 24% | 0xd5f8c864 15% | 1.45M | 64 | yes | yes | no | no |
+| random | 26% | 0xd5f8c864 15% | 1.45M | 64 | yes | yes | no | no |
+| random | 28% | 0xd5f8c864 15% | 1.45M | 64 | yes | yes | no | no |
+| random | 30% | 0xd5f8c864 14% | 1.54M | 64 | yes | yes | no | no |
+| random | 32% | Lido 21% | 1.81M | 64 | yes | yes | no | no |
+| random | 34% | Lido 31% | 2.09M | 63 | yes | yes | no | no |
+| random | 36% | Lido 40% | 2.36M | 62 | no | yes | no | no |
+| random | 38% | Lido 46% | 2.64M | 61 | no | yes | no | no |
+| random | 40% | Lido 51% | 2.88M | 60 | no | yes | no | no |
+| random | 42% | Lido 50% | 3.06M | 58 | no | yes | no | no |
+| random | 44% | Lido 49% | 3.09M | 55 | no | yes | no | no |
+| random | 46% | Lido 49% | 3.09M | 51 | no | yes | no | no |
+| random | 48% | Lido 46% | 3.28M | 47 | no | yes | no | no |
+| random | 50% | Lido 43% | 3.50M | 42 | no | yes | no | no |
+| random | 52% | Lido 42% | 3.60M | 37 | no | yes | no | no |
+| random | 54% | Lido 41% | 3.68M | 31 | no | yes | no | no |
+| random | 56% | Lido 40% | 3.73M | 26 | no | yes | no | no |
+| random | 58% | Lido 39% | 3.82M | 20 | no | yes | no | no |
+| random | 60% | Lido 39% | 3.88M | 16 | no | yes | no | no |
+| random | 62% | Lido 38% | 3.93M | 11 | no | yes | no | no |
+| random | 64% | Lido 38% | 3.95M | 8 | no | yes | no | no |
+| random | 66% | Lido 38% | 3.97M | 5.4 | no | yes | no | no |
+| random | 68% | Lido 38% | 3.98M | 3.4 | no | yes | no | no |
+| random | 70% | Lido 38% | 3.99M | 2.1 | no | yes | no | no |
+| random | 72% | Lido 37% | 4.01M | 1.2 | no | yes | no | no |
+| random | 74% | Lido 37% | 4.03M | 0.62 | no | yes | no | yes |
+| random | 76% | Lido 37% | 4.04M | 0.3 | no | yes | no | yes |
+| random | 78% | Lido 37% | 4.05M | 0.13 | no | yes | no | yes |
+| random | 80% | Lido 37% | 4.06M | 0.054 | no | yes | no | yes |
+| random | 82% | Lido 37% | 4.06M | 0.019 | no | yes | no | yes |
+| random | 84% | Lido 37% | 4.07M | 0.006 | no | yes | no | yes |
+| random | 86% | Lido 37% | 4.07M | 0.0016 | no | yes | no | yes |
+| random | 88% | Lido 37% | 4.07M | 0.00035 | no | yes | no | yes |
+| random | 90% | Lido 37% | 4.07M | 5.8e-05 | no | yes | no | yes |
+| random | 92% | Lido 37% | 4.08M | 7e-06 | no | yes | no | yes |
+| random | 94% | Lido 37% | 4.08M | 5.4e-07 | no | yes | no | yes |
+| random | 96% | Lido 36% | 4.08M | 2.2e-08 | no | yes | yes | yes |
+| random | 98% | Lido 36% | 4.09M | 3.3e-10 | no | yes | yes | yes |

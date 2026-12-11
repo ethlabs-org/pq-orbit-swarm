@@ -1,0 +1,26 @@
+large        0.3 merge=0 r=0.307 keys=121 core=48 cut=32 core_stake=21696 orbit=16/73 T=22208 brpi=13055 exit_churn=1388 ptc_present=39/128 model_q=0.306 largest_core_share=1.000 J(F)=1 Fin(F)=1 sweep=99
+large        0.3 merge=1 r=0.307 keys=3 core=3 orbit=0: end of F fails (attesting set below SLOTS_PER_EPOCH)
+large        0.5 merge=0 r=0.510 keys=178 core=48 cut=32 core_stake=35776 orbit=16/130 T=36288 brpi=10127 exit_churn=2268 ptc_present=65/128 model_q=0.508 largest_core_share=0.594 J(F)=1 Fin(F)=1 sweep=87
+large        0.5 merge=1 r=0.510 keys=6 core=6 orbit=0: end of F fails (attesting set below SLOTS_PER_EPOCH)
+large        0.7 merge=0 r=0.707 keys=219 core=48 cut=32 core_stake=49920 orbit=16/171 T=50432 brpi=8599 exit_churn=3152 ptc_present=92/128 model_q=0.705 largest_core_share=0.417 J(F)=1 Fin(F)=1 sweep=78
+large        0.7 merge=1 r=0.707 keys=14 core=14 cut=1200 core_stake=55392 orbit=0/0 T=55392 brpi=8599 exit_churn=3462 ptc_present=39/128 model_q=0.289 largest_core_share=0.439 J(F)=1 Fin(F)=1 sweep=72
+small        0.3 merge=0 r=0.305 keys=280 core=48 cut=32 core_stake=16476 orbit=16/232 T=16988 brpi=13091 exit_churn=1061 ptc_present=34/128 model_q=0.304 largest_core_share=0.073 J(F)=1 Fin(F)=1 sweep=65
+small        0.3 merge=1 r=0.305 keys=250 core=48 cut=32 core_stake=17436 orbit=16/202 T=17948 brpi=13091 exit_churn=1121 ptc_present=33/128 model_q=0.292 largest_core_share=0.069 J(F)=1 Fin(F)=1 sweep=65
+small        0.5 merge=0 r=0.501 keys=324 core=48 cut=64 core_stake=30156 orbit=16/276 T=30668 brpi=10212 exit_churn=1916 ptc_present=65/128 model_q=0.500 largest_core_share=0.068 J(F)=1 Fin(F)=1 sweep=56
+small        0.5 merge=1 r=0.501 keys=258 core=48 cut=64 core_stake=32364 orbit=16/210 T=32876 brpi=10212 exit_churn=2054 ptc_present=56/128 model_q=0.435 largest_core_share=0.073 J(F)=1 Fin(F)=1 sweep=54
+small        0.7 merge=0 r=0.720 keys=387 core=48 cut=96 core_stake=44876 orbit=16/339 T=45388 brpi=8522 exit_churn=2836 ptc_present=94/128 model_q=0.718 largest_core_share=0.274 J(F)=1 Fin(F)=1 sweep=45
+small        0.7 merge=1 r=0.720 keys=261 core=48 cut=64 core_stake=49292 orbit=16/213 T=49868 brpi=8522 exit_churn=3116 ptc_present=66/128 model_q=0.514 largest_core_share=0.269 J(F)=1 Fin(F)=1 sweep=43
+consolidated 0.3 merge=0 r=0.314 keys=12 core=12 cut=2048 core_stake=24576 orbit=0/0 T=24576 brpi=12909 exit_churn=1536 ptc_present=43/128 model_q=0.313 largest_core_share=0.667 J(F)=1 Fin(F)=1 sweep=124
+consolidated 0.3 merge=1 r=0.314 keys=3 core=3 orbit=0: end of F fails (attesting set below SLOTS_PER_EPOCH)
+consolidated 0.5 merge=0 r=0.510 keys=20 core=20 cut=1200 core_stake=39920 orbit=0/0 T=39920 brpi=10129 exit_churn=2495 ptc_present=66/128 model_q=0.508 largest_core_share=0.513 J(F)=1 Fin(F)=1 sweep=122
+consolidated 0.5 merge=1 r=0.510 keys=9 core=9 cut=1200 core_stake=39920 orbit=0/0 T=39920 brpi=10129 exit_churn=2495 ptc_present=28/128 model_q=0.221 largest_core_share=0.513 J(F)=1 Fin(F)=1 sweep=122
+consolidated 0.7 merge=0 r=0.702 keys=37 core=37 cut=640 core_stake=54992 orbit=0/0 T=54992 brpi=8630 exit_churn=3437 ptc_present=94/128 model_q=0.700 largest_core_share=0.372 J(F)=1 Fin(F)=1 sweep=117
+consolidated 0.7 merge=1 r=0.702 keys=22 core=22 cut=640 core_stake=54992 orbit=0/0 T=54992 brpi=8630 exit_churn=3437 ptc_present=48/128 model_q=0.361 largest_core_share=0.372 J(F)=1 Fin(F)=1 sweep=118
+random       0.3 merge=0 r=0.304 keys=124 core=48 cut=32 core_stake=21352 orbit=16/76 T=21864 brpi=13123 exit_churn=1366 ptc_present=32/128 model_q=0.303 largest_core_share=0.583 J(F)=1 Fin(F)=1 sweep=101
+random       0.3 merge=1 r=0.304 keys=78 core=48 cut=32 core_stake=22824 orbit=16/30 T=23336 brpi=13123 exit_churn=1458 ptc_present=17/128 model_q=0.181 largest_core_share=0.580 J(F)=1 Fin(F)=1 sweep=99
+random       0.5 merge=0 r=0.507 keys=256 core=48 cut=32 core_stake=33096 orbit=16/208 T=33608 brpi=10150 exit_churn=2100 ptc_present=62/128 model_q=0.506 largest_core_share=0.373 J(F)=1 Fin(F)=1 sweep=72
+random       0.5 merge=1 r=0.507 keys=128 core=48 cut=32 core_stake=37192 orbit=16/80 T=37704 brpi=10150 exit_churn=2356 ptc_present=31/128 model_q=0.275 largest_core_share=0.356 J(F)=1 Fin(F)=1 sweep=68
+random       0.7 merge=0 r=0.714 keys=322 core=48 cut=32 core_stake=47208 orbit=16/274 T=47720 brpi=8554 exit_churn=2982 ptc_present=87/128 model_q=0.713 largest_core_share=0.435 J(F)=1 Fin(F)=1 sweep=57
+random       0.7 merge=1 r=0.714 keys=130 core=48 cut=32 core_stake=53352 orbit=16/82 T=53864 brpi=8554 exit_churn=3366 ptc_present=38/128 model_q=0.327 largest_core_share=0.450 J(F)=1 Fin(F)=1 sweep=53
+PTC seats of F and F+1 able to vote, all runs: 1170 of 3072; model expects 1187.9
+mismatches: 0
