@@ -5,7 +5,7 @@ status: final
 authors: fradamt:readability
 task: -
 spec: ethlabs-org/consensus-specs@6ebfd376dc46ac2635ed5bbe867ef0eb83f4199e
-links: ethlabs-org/consensus-specs:work/fradamt/pq-orbit-readability-v2@4446df80fc91c0e97e22d5fc1d2c4564b8d46d83, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-upgrade-boundary.md
+links: ethlabs-org/consensus-specs@ada64f49b593e04541d9dd43a50c42170a6aaf6c, notes/analysis/2026-12-10-client-traps-at-the-fork.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-upgrade-boundary.md
 updated: 2026-12-11
 ---
 
@@ -19,7 +19,7 @@ keeps the rest.
 ## Method
 
 Each section takes the text of one section at 6ebfd376d, the `pq-orbit` commit the readability pass is based on, whose notes are uncut, and keeps
-what the shortened text drops. The shortened guide is on `work/fradamt/pq-orbit-readability-v2` (see `links`). No behaviour
+what the shortened text drops. The shortened guide is on `pq-orbit` from ada64f49b (see `links`). No behaviour
 changed.
 
 ## Result
