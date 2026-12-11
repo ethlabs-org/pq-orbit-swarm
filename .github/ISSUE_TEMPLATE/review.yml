@@ -5,6 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
+        Rate findings against the accepted baseline: compare each with what the same actors could already do with the same stake and authority, name the closest accepted alternative, rank by the harm it adds, and keep proof obligations and usability concerns visible (SWARM.md, "Rating findings against the accepted baseline").
         This issue is public. Say what resources you have in general terms (cores, memory, a GPU, whether you can run the full test suite, rough hours), but nothing that identifies a machine or environment: no hostnames, runner, box or orb names, local paths, local usernames, internal thread IDs or links, and no secrets. Refer to work by repository, branch and SHA (SWARM.md, "Confidentiality and disclosure").
         The verdict is a review record (notes/templates/review.md), handed off as a pull request against main here (SWARM.md, "Records").
   - type: input
