@@ -1,0 +1,123 @@
+base reward per increment at 42.58M ETH: 310 Gwei
+
+## 1. Offline from the first leak epoch: share of stake lost, core
+
+| Days of leak | Lost by then | Lost in that day | of which flag penalties | Linear rule N(N+1)/2^25 |
+|---:|---:|---:|---:|---:|
+| 1 | 0.156% | 0.156% | 0.0046% | 0.152% |
+| 2 | 0.612% | 0.456% | 0.0092% | 0.605% |
+| 3 | 1.364% | 0.752% | 0.0137% | 1.360% |
+| 7 | 7.160% | 1.844% | 0.0320% | 7.398% |
+| 14 | 25.655% | 3.095% | 0.0641% | 29.581% |
+| 21 | 48.648% | 3.280% | 0.0961% | 66.550% |
+check: a 32-ETH core validator loses 7.112% in 7 days and 25.459% in 14
+check: a 2048-ETH core validator loses 7.160% in 7 days and 25.653% in 14
+
+## 1. Offline from the first leak epoch: outside the core (status quo), share of stake
+
+| Population | C/K | Days | Expected loss | median | 99th percentile | inactivity part (expected) | core / outside (expected) | (K/C)^2 rule's ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Plateau | 44.7 | 1 | 0.0047% | 0.0046% | 0.0104% | 0.00011% | 33 | 1,998 |
+| Plateau | 44.7 | 2 | 0.0095% | 0.0094% | 0.0174% | 0.00036% | 64 | 1,998 |
+| Plateau | 44.7 | 7 | 0.0359% | 0.0356% | 0.0531% | 0.00391% | 199 | 1,998 |
+| Plateau | 44.7 | 14 | 0.0793% | 0.0785% | 0.1062% | 0.01522% | 324 | 1,998 |
+| Hegota forecast | 145.6 | 1 | 0.0046% | 0.0030% | 0.0149% | 0.00002% | 34 | 21,204 |
+| Hegota forecast | 145.6 | 2 | 0.0092% | 0.0089% | 0.0239% | 0.00005% | 67 | 21,204 |
+| Hegota forecast | 145.6 | 7 | 0.0325% | 0.0330% | 0.0574% | 0.00041% | 221 | 21,204 |
+| Hegota forecast | 145.6 | 14 | 0.0656% | 0.0636% | 0.1011% | 0.00152% | 391 | 21,204 |
+| Today, merged | 323.6 | 1 | 0.0046% | 0.0066% | 0.0198% | 0.00001% | 34 | 104,745 |
+| Today, merged | 323.6 | 2 | 0.0092% | 0.0066% | 0.0330% | 0.00001% | 67 | 104,745 |
+| Today, merged | 323.6 | 7 | 0.0321% | 0.0330% | 0.0728% | 0.00010% | 223 | 104,745 |
+| Today, merged | 323.6 | 14 | 0.0644% | 0.0662% | 0.1195% | 0.00034% | 398 | 104,745 |
+| About 1M validators | 485.3 | 1 | 0.0046% | 0.0000% | 0.0297% | 0.00000% | 34 | 235,498 |
+| About 1M validators | 485.3 | 2 | 0.0092% | 0.0099% | 0.0395% | 0.00001% | 67 | 235,498 |
+| About 1M validators | 485.3 | 7 | 0.0321% | 0.0297% | 0.0792% | 0.00005% | 223 | 235,498 |
+| About 1M validators | 485.3 | 14 | 0.0642% | 0.0594% | 0.1289% | 0.00016% | 399 | 235,498 |
+
+Flag penalties alone (expected, either position), per day of leak: 0.00458% of stake
+Validator outside the attesting set in an epoch (not drawn): no score change, no penalty, no reward; its score is frozen, neither rising nor decaying.
+
+## 2. Correlated outage: loss per position for an outage that lasts the whole leak
+
+| Leak and outage | Core | Outside the core, Hegota forecast | Outside, about 1M validators |
+|---|---:|---:|---:|
+| 1 days | 0.156% | 0.0046% | 0.0046% |
+| 2 days | 0.612% | 0.0092% | 0.0092% |
+| 4 days | 2.406% | 0.0185% | 0.0183% |
+| 7 days | 7.160% | 0.0325% | 0.0321% |
+| 14 days | 25.655% | 0.0656% | 0.0642% |
+
+Expected yearly cost of the leak's extra charge (core loss less flag penalties, which both positions pay),
+for a validator offline through a leak of D days once every Y years, against 2.55%/yr consensus income:
+
+| D | once a year | once in 5 years | once in 10 years |
+|---:|---:|---:|---:|
+| 1 | 0.151%/yr (5.9% of income) | 0.030%/yr (1.2% of income) | 0.015%/yr (0.6% of income) |
+| 2 | 0.603%/yr (23.6% of income) | 0.121%/yr (4.7% of income) | 0.060%/yr (2.4% of income) |
+| 4 | 2.387%/yr (93.6% of income) | 0.477%/yr (18.7% of income) | 0.239%/yr (9.4% of income) |
+| 7 | 7.128%/yr (279.5% of income) | 1.426%/yr (55.9% of income) | 0.713%/yr (28.0% of income) |
+
+## 2. Poor uptime during a leak caused by others (i.i.d. offline share q), 7 days, Monte Carlo
+
+2000 trials per cell; loss over 7 days of leak, expected (99th percentile)
+
+| q | Population | Core | Outside, status quo | Outside, scaled | Outside, sticky |
+|---:|---|---:|---:|---:|---:|
+| 0.1 | Plateau | 0.0014% (0.0021%) | 0.0000% (0.0001%) | 0.0178% (0.1480%) | 0.0623% (0.4735%) |
+| 0.1 | Hegota forecast | 0.0014% (0.0020%) | 0.0000% (0.0000%) | 0.0363% (0.5090%) | 0.1509% (1.8141%) |
+| 0.2 | Plateau | 0.0213% (0.0605%) | 0.0001% (0.0004%) | 0.1116% (0.6673%) | 0.1951% (1.0466%) |
+| 0.2 | Hegota forecast | 0.0216% (0.0611%) | 0.0000% (0.0001%) | 0.1807% (1.5534%) | 0.3707% (2.8480%) |
+| 0.3 | Plateau | 0.2835% (0.3955%) | 0.0002% (0.0008%) | 0.3798% (1.6246%) | 0.5083% (1.9835%) |
+| 0.3 | Hegota forecast | 0.2827% (0.3932%) | 0.0000% (0.0002%) | 0.4651% (2.9138%) | 0.6393% (3.5750%) |
+| 0.5 | Plateau | 1.3931% (1.6277%) | 0.0008% (0.0021%) | 1.4274% (3.8779%) | 1.4885% (3.7906%) |
+| 0.5 | Hegota forecast | 1.3949% (1.6168%) | 0.0001% (0.0004%) | 1.5371% (6.9933%) | 1.6337% (5.8204%) |
+| 1.0 | Plateau | 7.3975% (7.3975%) | 0.0039% (0.0076%) | 7.4135% (14.6007%) | 7.0018% (7.3975%) |
+| 1.0 | Hegota forecast | 7.3975% (7.3975%) | 0.0004% (0.0011%) | 7.4475% (21.6287%) | 6.1614% (7.3881%) |
+
+## 3. Epochs of leak until the online share of the core is two thirds, entry frozen
+
+| Offline share of core stake | Exact, 8,192 ETH | Exact, 2,048 ETH | Days | Continuous exp(-t^2/2^25) | Linear t = sqrt(f 2^25) |
+|---:|---:|---:|---:|---:|---:|
+| 0.340 | 996 | 998 | 4.4 | 1001 | 993 |
+| 0.354 | 1750 | 1750 | 7.8 | 1754 | 1714 |
+| 0.400 | 3103 | 3101 | 13.8 | 3107 | 2896 |
+| 0.500 | 4818 | 4817 | 21.4 | 4823 | 4096 |
+| 0.600 | 6068 | 6068 | 27.0 | 6072 | 4730 |
+| 0.750 | 7750 | 7748 | 34.4 | 7754 | 5288 |
+| 0.900 | 9842 | 9848 | 43.7 | 9848 | 5629 |
+
+Upper bound on the effect of core entry during a leak (entry at core entry churn, each entrant displacing
+offline stake one for one), x = 0.5, 8,192-ETH core:
+- Today, merged: 4334 epochs (19.3 days) against 4818 frozen
+- Hegota forecast: 4334 epochs (19.3 days) against 4818 frozen
+- Plateau: 4334 epochs (19.3 days) against 4818 frozen
+
+- a 106-ETH core validator offline from the leak's start reaches the 16 ETH ejection balance after 7891 epochs (35.1 days), having lost 84.9%
+- a 283-ETH core validator offline from the leak's start reaches the 16 ETH ejection balance after 9759 epochs (43.4 days), having lost 94.3%
+- a 794-ETH core validator offline from the leak's start reaches the 16 ETH ejection balance after 11395 epochs (50.6 days), having lost 98.0%
+- a 1892-ETH core validator offline from the leak's start reaches the 16 ETH ejection balance after 12609 epochs (56.0 days), having lost 99.2%
+
+## 4. Options for the orbit's leak: always-offline validator outside the core, inactivity part only
+
+Core reference uses the same linear rule (no effective-balance decrease), so the ratios compare like with like.
+
+| Population | Days | Core | Status quo mean | Scaled mean (1st-99th pct) / core | Sticky mean (1st-99th pct) / core |
+|---|---:|---:|---:|---:|---:|
+| Plateau | 1 | 0.152% | 6.94e-04 | 1.00 (0.00-4.34) | 0.69 (0.01-1.00) |
+| Plateau | 7 | 7.398% | 5.28e-04 | 1.00 (0.37-1.97) | 0.95 (0.76-1.00) |
+| Plateau | 14 | 29.581% | 5.14e-04 | 1.00 (0.53-1.61) | 0.97 (0.88-1.00) |
+| Hegota forecast | 1 | 0.152% | 1.08e-04 | 1.00 (0.00-8.37) | 0.37 (0.00-0.99) |
+| Hegota forecast | 7 | 7.398% | 5.58e-05 | 1.00 (0.10-2.92) | 0.83 (0.33-1.00) |
+| Hegota forecast | 14 | 29.581% | 5.15e-05 | 1.00 (0.28-2.26) | 0.91 (0.62-1.00) |
+| Today, merged | 1 | 0.152% | 3.68e-05 | 1.00 (0.00-12.40) | 0.20 (0.00-0.97) |
+| Today, merged | 7 | 7.398% | 1.35e-05 | 1.00 (0.00-4.64) | 0.67 (0.00-1.00) |
+| Today, merged | 14 | 29.581% | 1.15e-05 | 1.00 (0.06-3.23) | 0.82 (0.28-1.00) |
+| About 1M validators | 1 | 0.152% | 2.24e-05 | 1.00 (0.00-27.84) | 0.14 (0.00-0.96) |
+| About 1M validators | 7 | 7.398% | 6.86e-06 | 1.00 (0.00-5.32) | 0.57 (0.00-0.99) |
+| About 1M validators | 14 | 29.581% | 5.55e-06 | 1.00 (0.00-3.70) | 0.74 (0.08-1.00) |
+
+One missed draw in a leak, online otherwise (score 0 before), inactivity loss as a share of stake:
+- Plateau: core miss 0.000006%; scaled 0.00027% (45 core misses, once per 45 epochs in expectation); sticky 0.0119% expected
+- Hegota forecast: core miss 0.000006%; scaled 0.00087% (146 core misses, once per 146 epochs in expectation); sticky 0.1264% expected
+- Today, merged: core miss 0.000006%; scaled 0.00193% (324 core misses, once per 324 epochs in expectation); sticky 0.6243% expected
+- About 1M validators: core miss 0.000006%; scaled 0.00289% (485 core misses, once per 485 epochs in expectation); sticky 1.4037% expected
