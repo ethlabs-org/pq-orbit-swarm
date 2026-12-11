@@ -1,0 +1,6 @@
+part,C_over_K,core_votes,orbit_votes,flags_set,proposer_reward_gwei,expected_8_of_64_of_attester_base_gwei,core_base_sum_gwei,orbit_base_sum_gwei,orbit_attester_base_sum_gwei,orbit_scale_measured,class_eth,validators,slots,proposals,expected_by_stake,z,per_eth_ratio
+inclusion,145.62,188,68,"[True, True, True]",54165904,54165904,335100080,674560,98227156,145.6166,,,,,,,
+proposer_draw,,,,,,,,,,,32,20,25600,471,505.9,-1.57,0.9310
+proposer_draw,,,,,,,,,,,256,12,25600,2048,2428.5,-8.11,0.8433
+proposer_draw,,,,,,,,,,,2048,6,25600,8642,9713.8,-13.81,0.8897
+proposer_draw,,,,,,,,,,,8192,2,25600,14439,12951.8,18.59,1.1148
