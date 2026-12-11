@@ -39,7 +39,7 @@ the spec at 30c8fc45e, on a trial branch, or still open?
 | 2 | Cores of F and F+1 without an entry budget | Top 6,144 at F, ties by F's seed; F+1 keeps F's core | **In spec** ([5c920fa96](https://github.com/ethlabs-org/consensus-specs/commit/5c920fa96b49ebfc7a82ab1d47891960170ab6fc), [a8b0e5ed6](https://github.com/ethlabs-org/consensus-specs/commit/a8b0e5ed63eca81e03eada2e77130bee3a79f6e1)) |
 | 3 | Fork choice while the justified checkpoint J is before F: stale core, phantom and missing votes | Store upgrade and pre-F target rejection in spec; vote weighting rule | **Gap documented in spec (the note was cut at 2aef45d3d, behaviour unchanged); no weighting rule landed.** Three alternatives on trials, plus no rule on checkpoint states upgraded at F; an owner's choice, open ([comparison](2026-12-11-upgrade-epoch-fork-choice-weights.md)). *Since [f7dcb5cba](https://github.com/ethlabs-org/consensus-specs/commit/f7dcb5cbaa6ceaa4bd306b9b7a73e9f1e05b18ef): the store upgrade is gone; checkpoint states before F are read lazily at F (`get_checkpoint_state`), which by reading is the comparison's "no rule" option; no weighting rule; the phantom and missing votes remain* |
 | 4 | Tie-break mismatch at the core's cut while J < F | None in spec | **Documented, open.** *Since f7dcb5cba, gone by reading for J = F−1, the common honest case and the case the trial run covered (not rerun); can remain for J ≤ F−2, since F's seed reads F−2's RANDAO mix, which J's block state holds in final form only when J = F−1* |
-| 5 | Fast confirmation across the upgrade | Do not confirm until J ≥ F | **Prose in spec** ([c7cd5894f](https://github.com/ethlabs-org/consensus-specs/commit/c7cd5894fb4e2425e8ba03b079c762d4bd75c883)); code guard is a trial. *Since f7dcb5cba: pre-F committees are read from Heze states, no longer empty, and the prose is gone; the code guard is still a trial. Run at f7dcb5cba: the known wrong confirmation does not reproduce without a guard (§5); core drift while J < F untested* |
+| 5 | Fast confirmation across the upgrade | Do not confirm until J ≥ F | **Prose in spec** ([c7cd5894f](https://github.com/ethlabs-org/consensus-specs/commit/c7cd5894fb4e2425e8ba03b079c762d4bd75c883)); code guard is a trial. *Since f7dcb5cba: pre-F committees are read from Heze states, no longer empty, and the prose is gone; the code guard is still a trial. Run at f7dcb5cba: the known wrong confirmation does not reproduce without a guard (§5); core drift while J < F untested.* **Decided (fradamt, 2026-12-11): no guard; the trial guard is dropped.** Core drift while J < F stays open |
 | 6 | Reorg at F's first slot after an equivocating last F−1 proposer | `get_proposer_head` returns the head at F's first slot | **Not needed at 30c8fc45e**; trial, needed only with the trial's at-F dependent root |
 | 7 | PTC across the upgrade, and PTC equivocation | Window cut to 128 in spec; IGNORE guard and equivocation handling | **Cut in spec; both fixes are trials** |
 | 8 | Seed-keyed committee caches | PQ seed domains for committees and proposers | **Client rule in spec; seed domains are a trial** |
@@ -189,7 +189,13 @@ of F−1's slots from them, no longer empty sets. While J < F, the balance sourc
 weighs, still missing what F−1's blocks after J's block change. The spec no longer tells fast confirmation not to
 confirm across the upgrade: fork.md dropped the sentence at
 [62f2da008](https://github.com/ethlabs-org/consensus-specs/commit/62f2da008dda5f64f905434b38e1e90cde5c5ab5) and f7dcb5cba drops it from the
-`get_slot_committee` note. No guard is in the spec; the trial's code guard below is unchanged.
+`get_slot_committee` note. No guard is in the spec.
+
+**Decision (fradamt, 2026-12-11): drop the guard.** The combined trial layer's fast-confirmation guard (the override
+that confirms only the finalized block while J < F) is dropped. The spec keeps the behaviour of the lazy-read redesign:
+fast confirmation runs through the upgrade epoch and reads the real Heze committees of the slots before it. The basis
+is the run at f7dcb5cba below. The core drift while J < F, which that run did not cover, stays open (below and in Open
+questions).
 
 **Run at f7dcb5cba (minimal preset): the known wrong confirmation does not reproduce without a guard.** The
 construction is the one that gave a real wrong confirmation before: a block of F confirmed while J = F−1, then reorged.
@@ -324,7 +330,8 @@ carried; a top-up for an unregistered, exited validator waits until it is withdr
 - Items 7, 8 and 10 have small, tested trial fixes that remove client traps at the source (the PTC IGNORE guard,
   the seed domains and the bid guard), and item 1's end-of-F skip removes one in part; these are the four trials
   [client traps at the fork](2026-12-10-client-traps-at-the-fork.md) lists. Items 5 and 9 also have small, tested
-  trial fixes (the fast-confirmation code guard, and keeping Heze's proposers for F). Item 6 becomes necessary only
+  trial fixes (keeping Heze's proposers for F; the fast-confirmation code guard was dropped by owner decision on
+  2026-12-11, see §5). Item 6 becomes necessary only
   if the at-F dependent root lands.
 - Items 2 and 11 need nothing further in the spec. Item 1 is in the spec, but its flag reset and end-of-F skip await
   a decision. Transition vectors for the end-of-F readers of the active total and for F's justification from its own
@@ -341,11 +348,11 @@ carried; a top-up for an unregistered, exited validator waits until it is withdr
 - Whether the at-F checkpoint states keep the tie-break mismatch away under turnover too; a run without turnover
   showed it gone for J = F−1. Since f7dcb5cba this is a question about the spec itself, and for J ≤ F−2 the mismatch
   can remain by reading (F's seed comes from a non-final F−2 mix).
-- Whether fast confirmation needs a guard across the upgrade at f7dcb5cba. Partly answered by run (§5): the known
-  wrong-confirmation construction does not reproduce without a guard, since core-only FFG justifies (F, B) with the
-  same votes. Open: core drift while J < F (late F−1 registrations, exits, consolidations and balance changes missing
+- Fast confirmation across the upgrade: decided without a guard (fradamt, 2026-12-11), on the run at f7dcb5cba (§5),
+  where the known wrong-confirmation construction does not reproduce since core-only FFG justifies (F, B) with the
+  same votes. Still open: core drift while J < F (late F−1 registrations, exits, consolidations and balance changes missing
   from J's state at F, and consolidations at F moving weight between F−1 committee slots), which is T2 of
   [fcr-core-proof-plan](2026-12-11-fcr-core-proof-plan.md).
 - How much stake can escape slashing through BLS evidence from Heze's last epochs that misses inclusion before F.
-- Whether to take the trials for fast confirmation (code guard), the PTC IGNORE guard, PTC equivocation, seed domains,
-  Heze proposers for F and the bid guard; each needs an owner's decision.
+- Whether to take the trials for the PTC IGNORE guard, PTC equivocation, seed domains, Heze proposers for F and the bid
+  guard; each needs an owner's decision (the fast-confirmation guard was dropped on 2026-12-11).
