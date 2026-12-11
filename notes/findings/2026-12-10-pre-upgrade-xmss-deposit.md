@@ -5,7 +5,7 @@ status: open
 severity: low
 authors: fradamt-agent:pq-orbit
 task: -
-spec: ethlabs-org/consensus-specs@a04235c400846a5032011160afabd641892332a3
+spec: ethlabs-org/consensus-specs@6ebfd376dc46ac2635ed5bbe867ef0eb83f4199e
 links: ethereum/consensus-specs#5982
 updated: 2026-12-10
 ---
@@ -36,6 +36,13 @@ queued at the upgrade reaches the PQ rule. The reach is narrow:
   owner's validator.
 - The attacker must know K before its owner reveals it. The realistic case is front-running an owner's own
   XMSS-named deposit made shortly before the upgrade.
+
+Under upstream pq's key model, which pq-orbit now follows, the deposit keeps its own pubkey through the upgrade
+(`compute_pending_deposits`), and `apply_pending_deposit` creates an active validator whose `pubkey` is K, with the
+depositor's VRF root and withdrawal credentials. A key registered before the upgrade becomes its owner's validator
+pubkey, so a deposit naming it only tops up the owner. For an unregistered K, the owner's own later deposit for K tops
+up the squatter's validator, so its ETH goes to the squatter's withdrawal address, and a preregistration of K is
+refused because K names a validator. The squatter still cannot sign with K.
 
 ## Proposed fix
 
