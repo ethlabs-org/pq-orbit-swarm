@@ -95,7 +95,10 @@ here links the record its attempt left, if any.
   vote.
 - Retry of: no
 - Killed by: pyspec runs on minimal.
-- Worth retrying: kept from F's second slot inside every fork-choice weighting trial.
+- Worth retrying: only as part of an upgrade-epoch weighting rule. The trial rules drop pre-F votes from F's second
+  slot, and that drop is what lets half of slot 40's core move the head to a late sibling. The current
+  recommendation, no special rule, keeps pre-F votes; the owner's choice is still open
+  (notes/analysis/2026-12-11-upgrade-epoch-fork-choice-weights.md).
 - Evidence: notes/analysis/2026-12-10-upgrade-boundary.md
 
 ## 2026-12-10: proposer boost alone during the upgrade epoch
