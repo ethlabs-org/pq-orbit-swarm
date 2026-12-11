@@ -33,23 +33,27 @@ the core; with equal expected pay inside and outside, that part is worth about n
 
 - Spec run, `notes/analysis/2026-12-11-core-orbit-incentive-gaps/randao_orbit_check.py` (minimal preset, CORE_SIZE
   16, ORBIT_SIZE 32, 2,048 candidates outside the core, one holder owning 512): over 300 epochs,
-  `process_attesting_set_update` under two mixes that differ by a value XORed in, as a reveal is, gave the holder a
-  different seat count in 90% of them. The spread of the difference, 3.40 seats, and the average gain from picking the
+  `process_attesting_set_update` under two mixes differing by a random 32-byte value, standing in for the last
+  block's reveal (PQ's `process_randao` hashes the reveal into the mix), gave the holder a different seat count in 90% of them. The spread of the difference, 3.40 seats, and the average gain from picking the
   better mix, 1.36 seats, match two independent hypergeometric draws (3.44 and 1.37).
 - Model, `yield_model.py` in the same folder (output `randao_orbit.csv`), at 42.58M ETH active, a withheld block
   costing its 0.0516 ETH proposer reward plus an EL payment drawn from 30 days of MEV-Boost payments, one tail slot:
 
-| Population (C/K) | Holder's stake share | Kept outside the core | Gain a year | Share of all its income | Today's sync-committee choice, same holder |
-| --- | ---: | --- | ---: | ---: | ---: |
-| Today's credentials (323.6) | 20% | 8.5M ETH in 96-ETH validators | 544 ETH | 0.21% | 65 ETH |
-| Today's credentials (323.6) | 20% | 8.5M ETH in 32-ETH validators | 196 ETH | 0.077% | 65 ETH |
-| Hegotá forecast (145.6) | 20% | 4.9M ETH in 256-ETH validators | 326 ETH | 0.13% | 65 ETH |
-| Hegotá forecast (145.6) | 5% | 2.1M ETH in 256-ETH validators | 57 ETH | 0.089% | 9 ETH |
-| Hegotá forecast (145.6) | 5% | 2.1M ETH in 32-ETH validators | 1.9 ETH | 0.003% | 9 ETH |
-| Plateau (44.7) | 20% | 1.5M ETH in 768-ETH validators | 72 ETH | 0.028% | 65 ETH |
-| Any | 1% | 0.43M ETH in mid-size validators | 1.1–1.6 ETH | about 0.01% | 0.7 ETH |
+| Population | C/K used | Holder's stake share | Kept outside the core | Gain a year | Share of all its income | Today's sync-committee choice, same holder |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| Today's credentials | 237.0 | 20% | 8.5M ETH in 96-ETH validators | 544 ETH | 0.21% | 65 ETH |
+| Today's credentials | 323.6 | 20% | 8.5M ETH in 32-ETH validators | 196 ETH | 0.077% | 65 ETH |
+| Hegotá forecast | 80.5 | 20% | 4.9M ETH in 256-ETH validators | 326 ETH | 0.13% | 65 ETH |
+| Hegotá forecast | 117.2 | 5% | 2.1M ETH in 256-ETH validators | 57 ETH | 0.089% | 9 ETH |
+| Hegotá forecast | 145.6 | 5% | 2.1M ETH in 32-ETH validators | 1.9 ETH | 0.003% | 9 ETH |
+| Plateau | 22.8 | 20% | 1.5M ETH in 768-ETH validators | 72 ETH | 0.028% | 65 ETH |
+| Any | 38.5–319.3 | 1% | 0.43M ETH in mid-size validators | 1.1–1.6 ETH | about 0.01% | 0.7 ETH |
 
-  The sync committee, removed in PQ, gave the same kind of choice once per 256 epochs.
+  C/K is lowered from the population's (323.6, 145.6, 44.7) when the holder's stake sits in validators larger than
+  32 ETH, since the population counts that stake as 32-ETH validators.
+
+  The sync committee, removed in PQ, gave the same kind of choice once per 256 epochs; the orbit's is worth more
+  than it only for holders with millions of ETH outside the core in mid-size validators.
 
 ## Proposed fix
 
