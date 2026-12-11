@@ -5,8 +5,8 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@b9cc5af44ab45b7ab5765ef34f42bac7a51295ad, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-design-overview.md
-updated: 2026-12-10
+links: ethereum/consensus-specs#5982, ethlabs-org/consensus-specs@b9cc5af44ab45b7ab5765ef34f42bac7a51295ad, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-attesting-set-alternatives.md, notes/analysis/2026-12-10-core-only-finality.md, notes/analysis/2026-12-10-networking-and-block-limits.md, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-11-ptc-at-32.md
+updated: 2026-12-11
 ---
 
 ## Question
@@ -179,6 +179,8 @@ decide is how little stake reaches a third of the vote.
 
 ### 5. The PTC: size, walk and margin
 
+*Superseded for PTC size: the spec now uses 32; see [ptc-at-32](2026-12-11-ptc-at-32.md). This section analyses 128.*
+
 **The walk follows the attacker's vote share.** Up to MaxEB 8,192, the 128 seats are close to a stake-weighted
 draw, so the attacker's seats follow Bin(128, v), with v its vote share. The committee's own composition hardly
 enters. The earlier model drew each seat from the committee with probability W, which overstated PTC capture: at
@@ -212,7 +214,8 @@ majority rule needs 64. No margin value both stops the griefing and keeps theft 
 attester cannot tell the two cases apart. The owners (fradamt) chose the 40% margin on 2026-12-06 and later
 confirmed it.
 
-**Accepted risks**, on the core plus orbit at MaxEB 8,192, Hegotá (plateau):
+**Accepted risks**, on the core plus orbit at MaxEB 8,192, Hegotá (plateau), with a PTC of 128. At 32 the theft and
+griefing rows change; [ptc-at-32](2026-12-11-ptc-at-32.md) gives them. The reorg row does not involve the PTC.
 
 | Risk | 25% of stake in the largest validators | 25% spread |
 | --- | --- | --- |
