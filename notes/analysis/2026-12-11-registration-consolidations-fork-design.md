@@ -1,7 +1,7 @@
 ---
 kind: analysis
-title: The upgrade's side of consensus-specs#5987 should apply thresholds as caps written only when they change today's behaviour, merge into the target's registration as it stands at the fork, settle every effective balance before the draws and redraw the PTC of F and F+1; settling the EIP-7251 queue at F is a separable option
-status: draft
+title: The upgrade's side of consensus-specs#5987, reconciled across two independent designs, should write thresholds as caps only when they change, raise a threshold below the effective balance, clear stale credential bytes of unregistered validators, merge into the target's registration as it stands at F, cap effective balances before the draws and redraw the PTC of F and F+1; #5989 needs eight changes, two of them blocking
+status: final
 authors: fradamt:pq-5987, fradamt:pq-5987-second
 task: -
 spec: ethlabs-org/consensus-specs@60cdd0746c5dbd74445d844ad7cb7a36bfa29e7e
@@ -39,77 +39,86 @@ design?
 
 ## Result
 
-**The upgrade, in order.**
+**Reconciled upgrade, in order.** Both designs agree on all of it.
 
-1. **Finality.** Registrations written in an epoch that is not finalized are dropped. This has landed, and it applies to consolidations too.
-2. **Thresholds.** Each key registration's threshold, in ETH, becomes the validator's maximum effective balance, in credential bytes 1–2.
-   - The range is [32, 8,192]. Zero or out of range changes nothing.
-   - 2,048 is written as zero, and a `0x01` validator that keeps 32 stays `0x01`. So a validator that keeps today's behaviour keeps its credentials byte for byte. Several deployed staking contracts and oracles compare all 32 bytes; see the earlier record.
-   - A `0x01` validator that asks for more than 32 switches to `0x02`.
-3. **Merges.** A consolidation merges into its target if the target holds a key registration, whose key is not derived from its BLS key, after step 1.
-   - The source's repeated key and threshold are not compared: the merge follows the target's registration as it stands at the fork. Heze compared them when the source registered, and that is what rules out loops and chains.
-   - Merges take no churn. The whole balance moves, the source exits at F and is withdrawable at F, and the target's effective balance becomes its new balance.
-   - A consolidation whose target holds no key is dropped, so its source is unregistered: exited, keeping its balance, and withdrawable after `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY`. That happens when the target exited, was slashed, consolidated away, registered a consolidation itself, or rewrote its registration after finality.
-4. **Pending operations.**
-   - Deposits to a merged source stay on it and are swept back to the source's own address.
-   - Its pending partial withdrawals lapse, since the source has exited.
-   - Heze keeps pending consolidations apart from registered merges, so nothing is retargeted.
-5. **Effective balances.** Every effective balance is set to at most its maximum before `initialize_attesting_sets`, the proposer lookahead and the PTC. A lowered threshold then can't leave stake-free weight in F's core.
-6. **The PTC of F and F+1** is redrawn with `compute_ptc` from the upgraded state, like the proposers. Merged sources and unregistered validators then hold no seats.
+1. **Finality.** Drop registrations written after the finalized slot: `registration.slot <= compute_start_slot_at_epoch(finalized_checkpoint.epoch)`, as on `pq-orbit`. The filter covers consolidations too.
+2. **Thresholds.** Each key registration's threshold, in ETH, becomes the cap in credential bytes 1–2. The range is [32, 8,192].
+   - Bytes are written only when the cap changes, and 2,048 is stored as zero, so validators keeping today's behaviour keep their credentials byte for byte. Several deployed staking contracts and oracles compare all 32 bytes.
+   - A threshold below the effective balance is raised to it. Merged targets use `floor(balance)`, up to 8,192.
+   - Zero or out of range keeps the stored cap, which is raised the same way if it is below the effective balance.
+   - A `0x01` validator switches to `0x02` only when its own registration asks for more than 32.
+   - Bytes 1–2 of unregistered `0x02` validators are cleared, and so are those of any `0x01` → `0x02` switch after F.
+3. **Merges.** A consolidation merges, in one hop and without churn, into the target's registration as it stands at F, key and threshold included.
+   - Its target must hold a finalized key registration whose key is not derived from its BLS key. Otherwise the source is unregistered: exited, keeping its balance, withdrawable after `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY`.
+   - The result does not depend on order, and no chain or loop can reach F.
+4. **Pending operations.** Deposits to a merged source stay on it and are swept to the source's address. A merged source's partial withdrawals lapse. The EIP-7251 queue is carried.
+5. **Effective balances.** Every effective balance is capped before `initialize_attesting_sets`, the proposer lookahead and the PTC.
+6. **PTC.** The window for F and F+1 is redrawn with `compute_ptc` from the upgraded state.
 
-**Separable option: settle the EIP-7251 queue at F.**
+**Separable option: settle the EIP-7251 queue at F, using the second design's version.** It runs before the merges and moves each unslashed source's `min(balance, effective_balance)`. The source keeps its scheduled withdrawable epoch, the target's effective balance is updated only if the target is active and registered, and the queue and its churn counters reset.
 
-- Move each unslashed source's `min(balance, effective_balance)` to its target, make the source withdrawable at F, recompute the target's effective balance and empty the queue.
-- Churn charged in Heze stays charged, and slashed sources are skipped, as in `process_pending_consolidations`.
-- It treats queued consolidations like registered merges.
-- It costs one helper of about 20 lines.
+**Why raise rather than sweep.**
 
-**A threshold below the balance is still open.**
+- Sweeping a threshold's excess at F would send 1,952 ETH out of a default-threshold (2,048) target that received 4,000 ETH. It would also let registered stake leave faster than unregistered stake.
+- Weak subjectivity is not the reason: stake above a cap never carries PQ weight.
+- The cost of raising is that no request after F can lower a cap it raised.
 
-- Sweeping the excess at F (the prototype) bypasses exit churn and the withdrawability delays. Weak subjectivity is unaffected, because stake above a cap never carries PQ weight.
-- Raising the threshold to the effective balance, as EIP-8148 rules for normal operation, keeps the stake staked and lets the owner withdraw through EIP-7002 with churn. No request after the fork can then lower the cap.
+**Stale bytes bypass the unregistered delay unless cleared.** On the first prototype, an unregistered `0x02` validator with bytes 1–2 = 64 and 2,048 ETH became partially withdrawable at F, so 1,984 ETH would leave despite its delay. No mainnet validator has non-zero bytes 1–11 today (2,422,229 records, finalized state of 2026-12-11), but a deposit before F could create one.
 
-**Comparison.**
+**#5989 (draft, head `b9bcbcc18`).** It agrees on one-hop churn-free merges, the floor at 32, effective balances capped before the draws, deposits staying on the source, and the carried queue. Of the first prototype's nine fork tests, 2 pass on it. It needs eight changes:
 
-| Topic | First design (`763ce29bd`) | #5989 draft (`b9bcbcc18`) | Second design (`c56575bc1`) |
-|---|---|---|---|
-| Merge rule | Follow the target | Exact key and threshold | Exact key only (no threshold match) |
-| Target checks | Self-registered, non-legacy key | Same | Also active and `0x02` compounding |
-| Threshold below balance | Swept at F (open) | Raised to the balance, beyond one increment (bumps to odd caps on unswept rewards) | Raised to `min(max(requested, eb), 8192)` |
-| Credentials | Written only when behaviour changes; 2,048 as zero | Every registered validator: `0x01` → `0x02` with 32; `0x02` gets its cap written (2,048, or 2,049 with unswept rewards) | Written only when the reading changes; dirty bytes 1–2 cleared on unregistered `0x02` at F and on `switch_to_compounding_validator` |
-| `0x01` | Switched only above 32 | All registered switched | Never switched; `0x02` target required for consolidations |
-| Out-of-range threshold | No change (preserves pre-fork deposit cap) | Heze's maximum (overwrites a deposit-chosen cap) | Default 2,048 |
-| Partial withdrawals of a source | Lapse | Lapse | Retargeted up to contributed balance if same address, else dropped |
-| EIP-7251 queue (option S) | After PQ merges; `source.withdrawable_epoch = F`; updates `target.effective_balance` unconditionally; keeps old `earliest_consolidation_epoch` | Carried | Before PQ merges; keeps `source.withdrawable_epoch` (capped at F + 73d); updates EB only for active registered targets; resets `earliest_consolidation_epoch = GENESIS_EPOCH` |
-| Finality filter | Landed `epoch < finalized` (now `slot <= finalized_slot` in `cf754297d`) | Missing (older base) | `epoch <= finalized` + exact re-registration no-op + builder `epoch` |
-| PTC at F, F+1 | Redrawn | Kept: merged sources hold empty seats | Redrawn |
-
-All three agree on one-hop churn-free merges, the cap in bytes 1–2 with the floor at 32, effective balances settled
-before the draws, deposits staying on the source, and carrying the queue by default.
-
-**Additional edge cases identified by the reconciliation:**
-
-1. **Dirty pre-upgrade `0x02` credential bytes 1–2 bypass the 73-day unregistered exit delay.** Pre-PQ forks never constrained bytes 1–2 of `0x02` credentials. Once `[32, 8192]` is enabled, an unregistered `0x02` validator carrying non-zero bytes (e.g. 32 or 64) and 2,048 ETH has its effective balance capped down (immediately under a global settle at F, or after a 1.5 ETH top-up deposit under hysteresis) and sweeps its balance before `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY`. Clearing non-zero bytes 1–2 to `0x0000` on unregistered `0x02` validators at F and in post-PQ `switch_to_compounding_validator` closes this without mutating clean `0x0000` credentials. For registered validators, treating `0`/out-of-range as a no-op preserves intentional pre-fork deposit-chosen caps.
-2. **`0x01` consolidation targets create an accidental sweep trap.** Allowing consolidations into a `0x01` target that registered threshold 0 or 32 (and thus stays `0x01`) sweeps everything above 32 ETH at F. Require `0x02` targets (or require threshold > 32 if `0x01` targets are converted).
-3. **Unactivated consolidation targets.** Without `is_active_validator(target_validator, current_epoch)` in Heze, active stake can consolidate into a pending 1 ETH validator and go offline at F.
-4. **Exact re-registration no-op under the `slot`-based finality filter (`cf754297d`).** Retrying an identical registration in the unfinalized window overwrites `registration.slot = state.slot` and turns a finalized validator into an unregistered one unless identical overwrites return early. Builder registrations also need the `slot` finality filter.
-5. **Option S (`settle_pending_consolidations`) ordering and slashing safety.** Running settlement *before* PQ merges handles pre-Heze `A → B → C` chains cleanly; updating `target.effective_balance` only for active registered targets avoids inflating a slashed target's `process_slashings` penalty; leaving `source.withdrawable_epoch` untouched (capped by `compute_validators`) prevents accelerating large uncompounded excess balances on `source`; and resetting `earliest_consolidation_epoch = GENESIS_EPOCH` / `consolidation_balance_to_consume = 0` clears the phantom pre-fork queue backlog once `pending_consolidations` is empty.
+1. **(blocking) It rewrites every registered validator's credentials.** `0x01` becomes `02 20 00…`, and `0x02` gets `02 00 08…` (or `02 01 08…` with unswept rewards).
+2. **(blocking) It keeps Heze's PTC for F and F+1.** Merged and unregistered validators' seats then go unused: 36 of 64 slots lose the majority when every owner merges.
+3. It predates the finality filter. The record needs `slot`, a field-by-field target match, and no-op re-registrations.
+4. It raises against `balance`, which gives caps like 2,049. Zero overwrites a stored cap.
+5. It leaves stale bytes 1–2 on unregistered validators.
+6. It requires an exact key and threshold match, which strands sources when the target changes either.
+7. Its case table misses:
+   - target changes;
+   - a slashed target;
+   - registrations written after finality;
+   - a target with a key derived from its BLS key;
+   - a pending target;
+   - partial withdrawals;
+   - pending EIP-7251 consolidations into unregistered targets;
+   - stale bytes;
+   - cross-address merges.
+8. It has no tests.
 
 ## What it means for the spec
 
-- #5989 as drafted would change the credentials of every registered validator at F. That trips the deployed exact-match checks listed in the earlier record, Lido's oracle first. Writing only non-default values avoids it.
-- #5989's threshold raise checks `threshold + 1 ETH < balance` instead of `effective_balance`, silently writing odd caps (e.g. 2,049) on validators carrying unswept rewards.
-- Heze-side changes that would simplify and harden the fork:
-  - a same-address check (which also makes following the target's current registration unambiguously safe on key/threshold rotation);
-  - requiring an active `0x02` consolidation target;
-  - the threshold's unit (ETH), endianness (BE in EL calldata to LE `Uint16` in SSZ), range (`[32, MaxEB]`) and zero default;
-  - rejecting a source with pending partial withdrawals;
-  - a `slot` field on both validator and builder registrations, compared field by field (a whole-record `not in` check never matches once the record carries `slot`) with an exact-match no-op on overwrite;
-  - no proof of possession in EIP-8483 when source ≠ target.
+**Heze (#5987):**
+
+- the same withdrawal address for source and target;
+- a `0x02`, active target;
+- no pending partial withdrawals on the source;
+- no threshold match on consolidations;
+- identical re-registrations as no-ops;
+- a field-by-field target match, and a finality field if Heze adopts the filter;
+- a defined threshold unit, range and zero meaning.
+
+**EIP-8483:**
+
+- the 190-byte layout, with the threshold big-endian in calldata and logs and little-endian `Uint16` in SSZ (a missed byte swap turns 32 into 8,192);
+- no proof of possession when source ≠ target (a distinct calldata length);
+- a log of source, target and threshold.
+
+**EIP-8148:** store its default threshold as zero.
+
+**Disagreements, resolved:**
+
+| Issue | First design | Second design | Resolution |
+|---|---|---|---|
+| Merge rule | Follow the target as of F | Exact key match | Follow the target; the second design agrees once Heze checks addresses, and the stake sits under the target's address either way |
+| Threshold below balance | Sweep at F | Raise | Raise |
+| `0x01` | Opt-in switch | Never switch; `0x02` targets | Opt-in switch on self-registration; consolidation targets must be `0x02` |
+| Same address | Required in Heze | Cross-address allowed | Ask for it in Heze. If declined, the fork accepts cross-address merges, so Heze and the fork agree |
+| Zero threshold | Keep the stored cap | Default 2,048 | Keep the stored cap, raised to the effective balance |
+| Partial withdrawals of a source | Lapse | Move to a same-address target | Lapse |
+| Settling the queue (option) | After the merges, source withdrawable at F | Before the merges, scheduled epoch kept, counters reset | The second design's version |
 
 ## Open questions
 
-- Whether the fork follows the target (recommended if same-address is enforced in Heze) or requires an exact key match.
-- Whether a threshold below the balance is raised to effective balance (default in #5989 and second design) or swept at F (first design).
-- Whether to allow cross-address consolidations (matching #5987 / EIP-7251) or enforce same-address in Heze.
-- Whether to settle the EIP-7251 queue at F (Option S).
+- Whether builder registrations also take the finality filter (the second design adds it; `pq-orbit` leaves builders out).
+- Whether to settle the EIP-7251 queue at F.
+- Confirming the raise, which closes the choice between raising and sweeping.
