@@ -5,8 +5,8 @@ status: final
 authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
-links: ethereum/consensus-specs#5982, ethereum/consensus-specs#5975, ethereum/consensus-specs#5976, ethereum/consensus-specs#5956, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@2f7a0fe3575a70c84f05786593cbd05a8f6520b9, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@0696477df0fa66ca49790755971a3f01f0a2165d, ethlabs-org/consensus-specs@cebea6d816fd37c1bed706bfeb32040a8982b38d, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md
-updated: 2026-12-10
+links: ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethlabs-org/consensus-specs@f7f5bf9973d8ff7c9474573d3bf4d8e84238cd39, ethereum/consensus-specs#5982, ethereum/consensus-specs#5975, ethereum/consensus-specs#5976, ethereum/consensus-specs#5956, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@2f7a0fe3575a70c84f05786593cbd05a8f6520b9, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@0696477df0fa66ca49790755971a3f01f0a2165d, ethlabs-org/consensus-specs@cebea6d816fd37c1bed706bfeb32040a8982b38d, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md
+updated: 2026-12-11
 ---
 
 ## Question
@@ -40,16 +40,20 @@ alternatives were dropped on the way?
 
 ### Decision
 
-**Keys come from Heze, names stay BLS.** Validators and builders register their XMSS public keys before the fork
+**Keys come from Heze, and the upgrade puts them in place.** Validators and builders register their XMSS public keys before the fork
 through EIP-8483: a request sent from the validator's withdrawal address, with a proof of possession that the key
 signs at leaf 0. Since ethereum/consensus-specs#5975, `0x01` validators can register as well as `0x02`; `0x00`
 validators cannot, since they have no withdrawal address. A validator's `pq_data` (72 bytes) holds its XMSS public
 key and its VRF root, and Heze lets the holder overwrite it until the fork, including the VRF root alone (#5956).
-At the fork the registrations stay where they are, in `validator_pq_registrations` and `builder_pq_registrations`.
-The `Validator` record keeps its BLS public key as the validator's name, so execution-layer requests (withdrawals,
-consolidations, builder requests) keep their formats. Every signature after the fork is verified against the
-registered key, looked up through `get_validator_xmss_pubkey`; an unregistered index gets the zero key, which
-nothing verifies against.
+Since `pq-orbit` follows upstream PQ's key model
+([`61d4f90e9`](https://github.com/ethlabs-org/consensus-specs/commit/61d4f90e900b4efb9ff7a974cc2b4562dc2caa19), as in EIP-8530), the upgrade puts each
+registered XMSS key in place of its validator's or builder's BLS public key (`Validator.pubkey` becomes an
+`XMSSPubkey`, and validators gain a `vrf_root`), renames pending deposits to the new keys, and removes both registration
+lists from the state. A validator or builder that did not register gets a legacy key derived from its BLS public key
+(`compute_legacy_xmss_pubkey`, a SHAKE256 hash), which no one can sign with, and is exited. Deposits and
+execution-layer requests name validators and builders by `XMSS_DEPOSIT_PREFIX` followed by the XMSS key, and every
+signature after the fork is verified against the key in the record. (The earlier design analysed here kept BLS keys as
+names and looked registered keys up in the registration lists, with an unregistered index getting the zero key.)
 
 **Sizes.** leanXMSS at the 144-bit parameter set (adopted in
 [`f90eeb4c2`](https://github.com/ethlabs-org/consensus-specs/commit/f90eeb4c2df145e83f3a1eba5ed2a069cece2c55)):
@@ -65,10 +69,12 @@ nothing verifies against.
 
 **Leaves.** A key signs once at each leaf. The spec's rule is the narrow one: a key MUST NOT sign two different
 messages at the same leaf, and a client SHOULD use a fresh leaf for every message and record it before releasing
-the signature. The leaves below `XMSS_RESERVED_LEAVES` = 2^15 are reserved for messages that system contracts
-verify, at fixed leaves: 0 for the EIP-8483 proof of possession, 1 for the voluntary exit, 2 for the EIP-8205
-preregistration. `xmss_verify` refuses every signature at a reserved leaf, so a beacon-chain message can never be
-made at a leaf whose message is public. A resubmitted exit or preregistration must be the same bytes.
+the signature. Since [`f7f5bf997`](https://github.com/ethlabs-org/consensus-specs/commit/f7f5bf9973d8ff7c9474573d3bf4d8e84238cd39), as in upstream PQ,
+there are no reserved leaves: `xmss_verify` accepts a signature at any leaf, and validator.md gives a leaf counter
+(`XMSSLeafCounter`, `get_next_xmss_leaf_index`) that starts at leaf 1 for a registered key, since leaf 0 signed the
+EIP-8483 proof of possession. Voluntary exits and preregistrations are signed at a new leaf like any other message.
+(The earlier design reserved the leaves below 2^15 for messages that system contracts verify, at fixed leaves 0, 1
+and 2, and refused beacon-chain signatures there.)
 
 Why the rule matters, from the forgery simulation at 144-bit parameters: one signature per leaf reveals nothing.
 Two different messages at one leaf let an attacker forge any message at that leaf for a median 2^67 hash trials,
@@ -147,9 +153,9 @@ defines it.
 deposit's signature field are its VRF root. When applied, it is registered if the key is not already registered,
 whatever the amount, then activated as before once it holds 32 ETH, and then it is a candidate of the attesting
 set ([`0696477df`](https://github.com/ethlabs-org/consensus-specs/commit/0696477df0fa66ca49790755971a3f01f0a2165d)).
-A new validator named by a BLS key, or by an XMSS key already registered, has no key and is exited at once; the sweep
-returns its balance. Every new builder initiates its exit at once, since no builder registers a key after the fork. A
-registered validator exits by a voluntary exit signed with XMSS at leaf 1, which the system contract verifies before
+A deposit for an XMSS key a validator already holds tops that validator up. A new validator named by a BLS key gets a
+legacy key and is exited at once; the sweep returns its balance. Every new builder initiates its exit at once, since no builder registers a key after the fork. A
+registered validator exits by a voluntary exit signed with XMSS at a new leaf, which the system contract verifies before
 it emits the request (EIP-8531); its withdrawal address can also ask for a full exit with an EIP-7002 request.
 
 **No deposit signature is verified**
@@ -161,7 +167,7 @@ still pending at the fork was dropped with its funds.
 **Front-running is an accepted risk.** A deposit carries no proof that the depositor holds the key. Anyone who sees a
 deposit for a new XMSS key can get a deposit for the same key with its own withdrawal credentials applied first; the
 victim's deposit then tops up the copier's validator. EIP-8205 preregistration is the only protection: the key holder
-binds the key to its withdrawal credentials and VRF root with a signature at leaf 2, checked by the system contract,
+binds the key to its withdrawal credentials and VRF root with a signature at a new leaf, checked by the system contract,
 and while the binding is stored, a deposit for the key that does not match it is discarded, and the matching deposit
 consumes it. What stays open, read from the spec:
 
@@ -190,7 +196,7 @@ an XMSS proof of possession.
 | Keep unregistered validators active in a paid reserve: 9/10 of an attester's attestation pay, frozen effective balance, registration open after the fork (`pq-fast/gloas-min`, the previous design) | Missing the deadline cost income, not stake: 0.27M ETH exited (only `0x00`) instead of 0.32M to 14.04M | Paid duty-free stake needed a frozen effective balance and closed entry, or it became a risk-free staking product (9/10 of the 56/64 that attestation flags carry, 78.75% of an attester's consensus-layer income, with no key and no slashing exposure). Late registration needed a finality gate before a late key could sign, new state and code. It conflicted with the goal that every candidate signs sometimes. EIP-8530 exits unregistered validators. Replaced on 2026-12-09 together with top N ([`d7bf14425`](https://github.com/ethlabs-org/consensus-specs/commit/d7bf14425f2fdc3c8660312a5f0c42647027f1e9)) | Only as a later fork's recovery path if a large class misses the fork; it would bring back the freeze and the gate |
 | Late registration with no deadline, without a reserve | Same protection for slow contracts | Needs the upgrade to keep unregistered validators active, a post-fork registration path, and a finality gate on candidacy and proposing, so that a key is the same on every branch before it signs. Not restored | Yes, as about three self-contained pieces, if the registration window proves too short |
 | Shared-key rule: validators with identical `0x02` credentials register one key and merge at the fork (`pq-fast/heze-shared-pq-key` @ `156660f3c`) | Key merge without an EL contract change | Upstream #5976 consolidation entries do the same with an explicit target; the owners chose upstream on 2026-12-09. See [maxeb-8192](2026-12-10-maxeb-8192.md) | Only as the fallback if #5976 misses the Heze freeze |
-| Any leaf from a counter, no reserved range (the upstream PQ draft in early December 2026) | Fewer constants; no fixed leaves to track | A counter that starts at 0 re-signs the public proof of possession at leaf 0; messages for system contracts are made by other tools than the validator client | Fixed leaves could go if the proof of possession moved off the key's leaves; the shared-key reason for them is already gone |
+| Any leaf from a counter, no reserved range (upstream PQ) | Fewer constants; no fixed leaves to track | First set aside because a counter that starts at 0 re-signs the public proof of possession at leaf 0, and messages for system contracts are made by other tools than the validator client | Adopted later: `pq-orbit` now follows upstream, with the counter starting at leaf 1 |
 | An absolute "never reuse a leaf" MUST | Simplest to state | Needlessly forbids resubmitting identical bytes, which is safe for a deterministic signer; the spec states the narrow rule plus a SHOULD | n/a |
 | Signature-based RANDAO reveal | No VRF tree | XMSS signatures are not unique, so the reveal can be ground | No |
 | Keep verifying BLS deposit signatures | Familiar | Proves nothing against the threat; failed every honest signature after the 36-byte root change | No |
@@ -226,4 +232,5 @@ an XMSS proof of possession.
   head of `pq-orbit` on 2026-12-10); this record does not describe it yet.
 - Should front-running of deposits without a stored preregistration stay accepted, given that a binding can itself be
   front-run in the same payload?
-- Fixed reserved leaves could be dropped if the proof of possession no longer used leaf 0 of the signing key.
+- With no reserved leaves, tools that sign exits or preregistrations outside the validator client must share the
+  validator client's leaf record, or reuse a leaf.
