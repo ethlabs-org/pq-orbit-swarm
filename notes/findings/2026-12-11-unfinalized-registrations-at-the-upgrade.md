@@ -38,8 +38,9 @@ does not count toward the slashable stake of that conflict. The same point appea
 How much stake can be affected depends on how many registrations are rewritten in the last unfinalized epochs before
 the upgrade; it was not measured.
 
-The wording follows the paragraph drafted for fork.md on ethlabs-org/consensus-specs `work/56-guide-and-notes` at
-fa9dadf27: "The registrations are taken from the state the upgrade starts from, with no finality check, so a
+The wording follows a paragraph drafted for fork.md on the closed branch ethlabs-org/consensus-specs
+`work/56-guide-and-notes` at fa9dadf27 (fork.md line 63). It never landed: it is not in `pq-orbit`'s specs at
+895561cf3, and with the finality filter below no such caveat is needed. The draft read: "The registrations are taken from the state the upgrade starts from, with no finality check, so a
 registration rewritten after the last finalized checkpoint before the upgrade can name different keys on two
 branches, and a conflict whose last shared finalized checkpoint is before the upgrade does not hold those validators'
 stake accountable. This is accepted; an upgrade that activates only on a finalized epoch closes it."
@@ -75,13 +76,21 @@ registrations at the upgrade"), [`cf754297d`](https://github.com/ethlabs-org/con
 - Consolidation entries are filtered the same way: they are registrations in the same list, and the filter runs
   before `merge_consolidation_registrations`.
 
-This closes the finding for every conflict whose pre-upgrade finalized checkpoints lie in the shared prefix: such
-branches give each validator index the same key, or the derived key, which no one can sign with, on one of them, and
-never two keys that someone can sign with. What remains is a conflict that straddles the upgrade, where one branch
-lacks the other's pre-upgrade finalized checkpoint. Such a conflict also conflicts with a checkpoint finalized under
-BLS, and no registration rule makes it accountable. The design
+**Resolved by the finality filter, not accepted as a risk.** It closes the finding for every conflict whose
+pre-upgrade finalized checkpoints lie in the shared prefix: such branches never give one validator index two keys
+that someone can sign with. Still open, and outside what a registration rule can reach:
+
+- **Conflicts that straddle the upgrade.** Two branches get different usable keys at one index only if one branch's
+  pre-upgrade finalized checkpoint is missing from the other. Such a conflict also conflicts with a checkpoint
+  finalized under BLS, and no registration rule could make it accountable.
+- **Usable key on one branch, derived key on the other.** An unfinalized registration, overwrite or exit can still
+  leave a validator with a usable key on one branch and the derived key on the other. No one can sign with the derived
+  key, so this does not affect accountability.
+
+The design
 weighed in [index-key consistency at the upgrade](../analysis/2026-12-11-index-key-consistency-at-the-upgrade.md)
 is the plain finality filter, with no cutoff epoch.
 
-The status moves from `accepted-risk` to `fixed` on the owner's approval of the fix. This replaces the earlier accepted-risk ruling (@fradamt, 2026-12-11: "This is fine, we are accepting this at the
+The status is `fixed`, on the owner's approval of the filter (fradamt, 2026-12-11), which also dropped the fork.md
+caveat ("ok then add removing it to what's landing now"). This replaces the earlier accepted-risk ruling (@fradamt, 2026-12-11: "This is fine, we are accepting this at the
 upgrade").
