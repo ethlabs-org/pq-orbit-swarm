@@ -188,6 +188,33 @@ forms disappear, and every client trusts proof soundness, as pq-gasper's consens
 structure, the refresh rule and hop catch-up carry over. At the switch, one handoff update certified by the core hands
 over to the new set. Neither side needs a sync committee.
 
+### Following the head each slot
+
+All figures are modelled. Timing is Gloas's: votes are due at 25% of a 12 s slot, PTC votes at 75%.
+
+**Head votes are the natural source.** About 192 core members a slot sign the head in their attestation. A fake head
+plus a canonical vote is a double vote, so slashable.
+
+| Head source | Forged with 40% of core stake | Raw a slot | Proved a slot | Ready |
+| --- | ---: | ---: | ---: | --- |
+| 2/3 of the slot committee's core stake (about 128 signatures) | 8e-14 | 238 KB | about 205 KiB | about 4–5 s |
+| Private sample of 32 / 64 of those (accept at 60%) | 8e-3 / 6e-4 a slot | 63 / 127 KB | – | about 4–5 s |
+| PTC majority (17 of 32) | holds a majority in 9% of slots; not slashable | 33 KB | about 205 KiB | about 9 s |
+| Today's sync committee | 2e-34 | about 0.3 KB | – | about 12–16 s |
+
+- **Latency is not the problem.** Proving 192 signatures takes well under a second.
+- **Bytes are.** Following every slot costs 0.2–1.6 GB a day, against about 2 MB today. A proof has a floor of about
+  200 KiB, so it helps only when it spans an epoch.
+- **The workable mode is head on demand.** The client follows finality each epoch and checks the head when the user
+  acts (60–130 KB), with finality confirming it about two epochs later.
+
+**Who needs head latency.** Head-following light-client wallets, for seconds-level confirmations. Trust-minimised
+bridges act on finality, and rollups use L1 nodes and EIP-4788 on L1. Upstream `pq` has no head mode either: its votes
+reach a block two slots later, under one STARK and the whole registry.
+
+**Is losing it acceptable here?** For an emergency fork: a finality-paced light client, with an optional head check
+on demand, is an acceptable reduced guarantee.
+
 ## What it means for the spec
 
 Nothing changes in pq-orbit. The light-client document can follow the fork by weeks; light clients pause at the
