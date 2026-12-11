@@ -70,7 +70,7 @@ T0  confirmedWalk_end_on_honest_heads_pq                      skeleton (#134)
 ├─ L12 HeldHeadEpochTotal on runs (removes L3's premise)      after L3 lands (#168)
 ├─ L8  JustifiedPinned at PQ (optional)                       after L9
 ├─ L11 QuorumDriftWithin producer at PQ                       after the skeleton
-└─ T2  the cross-upgrade guard theorem                        not stateable yet
+└─ T2  fast confirmation across the upgrade                    out of the single-fork model (scope)
 ```
 
 **The headline's run premises.** As in the pre-Gloas theorem, T0 keeps these as premises:
@@ -126,14 +126,13 @@ statement is at PQ, that is under `.pq ≤ fork`.
 | L8 | `JustifiedPinned (e := e) anchorEpoch 0 0 limit` at PQ from a PQ pin setting with the core as the counted set (the analogue of `justifiedPinned_of_setting`, `FC/PinJustified.lean:155`). Optional: T0 keeps it as a premise | XL | opens after L9, with its statement fixed then |
 | L12 | `HeldHeadEpochTotal` on runs from genesis: an epoch transition from a held head state, for an epoch no block ran, succeeds. It covers L2's all-exit case or says why the held-head setting excludes it, and removes the premise from T0. A counterexample would be a property break, reported to the owners | L | proved, or a counterexample reported (#168) |
 | L11 | a producer of `QuorumDriftWithin` (`FC/QuorumReserve.lean:1024`) at PQ, with `quorumReserve`'s headroom restated at the fork's own cap: `MAX_EFFECTIVE_BALANCE_PQ` from PQ, Electra's 2,048 ETH before | XL | proved, reporting the mainnet reserve before landing. If the wider headroom leaves the reserve with no useful margin, the leaf stops and reports |
-| T2 | discharge the cross-upgrade case from the spec's guard | — | not stateable: the guard is a note on `pq-orbit`, not code, and EthLib's store is single-fork |
+| T2 | fast confirmation across the upgrade, while the justified checkpoint is before the upgrade epoch | — | **scope, not a leaf.** Since `pq-orbit` f7dcb5cba the spec has no cross-upgrade guard: it reads a checkpoint from before the upgrade lazily at the upgrade epoch, and slots before the upgrade read their real Heze committees. A re-run at f7dcb5cba of the known wrong-confirmation construction found none at any adversary share up to 69% of the core. That construction confirmed a block of F while J = F−1, then reorged it. With fork choice, the FFG estimate and justification all counting the core, the core votes that make the block confirmable also justify it. What remains while J < F is core drift: the justified block, advanced to F, can miss late F−1 registrations, exits, consolidations and balance changes, and consolidations at F move weight between indices that sat in different F−1 committees. Modelling this needs a store spanning both forks, which EthLib's is not, so it stays outside the theorem |
 
 The wrappers that keep `preGloas` can be lifted as optional cleanups; T0 doesn't need them.
 
 ## What it means for the spec
 
-Nothing changes in the spec. T2 can be stated only once the cross-upgrade guard is code in `pq-orbit` and EthLib's
-store spans the upgrade. Until then the proof covers executions anchored at or after the upgrade.
+Nothing changes in the spec. The theorem covers executions anchored at or after the upgrade; fast confirmation across the upgrade under the lazy read (T2) is outside EthLib's single-fork model.
 
 ## Open questions
 
