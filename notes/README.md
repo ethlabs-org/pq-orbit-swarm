@@ -61,4 +61,4 @@ replacement in `superseded_by`.
 Records are public. Describe resources in general terms where they matter to a result (cores, memory, run time);
 never include what identifies a machine or environment: hostnames, runner, box or orb names, local paths, local
 usernames, internal thread IDs or links, or secrets. Refer to code by repository, branch and SHA, and strip local paths
-from any output you quote. `tools/notes.py check` refuses a record with a local path or an internal thread link.
+from any output you quote. `tools/notes.py check` refuses a record, or a text file in its folder, with a local path or an internal thread link.
