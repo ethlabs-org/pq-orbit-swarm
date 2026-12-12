@@ -5,6 +5,23 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-12: deriving the held-advance draws field from the candidate floor (#317)
+
+- Tried: deriving `HeldHeadAdvanceInputs.draws` (`DrawsEndOfCandidates`) from `HeldCandidatesFloor` through
+  `CandidatesFillAtEnds`, `DrawsEnd.of_candidates` and `UpgradeDrawsEnd` (#317).
+- Scope: FC/HeldHeadAdvance.lean, Totality/CandidateDraws.lean, RunHypotheses.lean, ProposerLookahead.lean,
+  RunStep.lean, UpgradePq.lean, DepositPubkey.lean and Bls/Compress.lean at
+  ethlabs-org/EthLib@687f94420a5c69bba3c149fc60342b1375db6bd4.
+- Yield: the floor already feeds the other half of the split. The remainder holds two PQ hash arms (`proposers`,
+  `ptc`) that the library takes as premises, and a `keys` arm that is false at every sync-period end after the
+  upgrade, since PQ key fields start with 12 zero bytes and fail BLS `KeyValidate`. Kernel-checked separators; not
+  checked as a run.
+- Retry of: no.
+- Killed by: `draws` is the complement of the floor, and the `keys` arm is unsatisfiable from PQ.
+- Worth retrying: yes, as a narrowing once the maintainers rule on restricting `keys` to `fork < .pq` and narrowing
+  `draws` to the two hash arms.
+- Evidence: the comment on #317 (7653763667).
+
 ## 2026-12-12: marking generic transition tests by the test's module (#275)
 
 - Tried: telling generic transition tests apart by the decorated test function's `__module__`, so the approved
