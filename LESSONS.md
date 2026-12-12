@@ -5,6 +5,36 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-12: marking generic transition tests by the test's module (#275)
+
+- Tried: telling generic transition tests apart by the decorated test function's `__module__`, so the approved
+  `yield_fork_meta` preparation hook registers XMSS keys only for them (#275).
+- Scope: the `yield_fork_meta` hook in consensus-specs `tests/core/pyspec/eth_consensus_specs/test/context.py` at
+  pq-orbit@21ca930a0599526d6db3088a7ceca726ab2e9909.
+- Yield: decorators hide the original module, so the check also prepared native PQ fixtures that deliberately leave
+  validators unregistered.
+- Retry of: no.
+- Killed by: the native registration scenarios need their own pre-state preparation.
+- Worth retrying: no. The generic tests' multi-pair fork metadata marks the boundary; native PQ tests use one pair.
+- Evidence: the comment on #275 (7649817971); branch `swarm/pq-orbit-transition-vectors` at 6b8fa2e12, where the
+  seven existing PQ transition cases stay enabled.
+
+## 2026-12-12: discharging the pin's core-ledger law from the run-bound ledger at pin prices (#270)
+
+- Tried: discharging `PinCoreLedgerLaw`, restricted to `t ≤ epoch(last)`, from `Run.CoreLedger` (L8(i′), #270).
+- Scope: FastConfirmation/PinJustifiedPq.lean, FastConfirmation/CoreChain.lean, Consensus/AttestingSets.lean,
+  Transition/Requests.lean, Transition/Withdrawals.lean and Transition/EpochUpdates.lean at
+  ethlabs-org/EthLib@cd145dc6550eba04360c36c405e4c8295e30b8d6.
+- Yield: the law priced admissions and displacements at `pinPrice ≥ EB_S`, but a matured partial withdrawal can lower
+  an entrant's EB from 2,048 to 64 ETH between the split and its update. On mainnet at depth 4, eight such entrants
+  cost 512 ETH in the ledger and 16,384 ETH at pin prices, against a 10,240 ETH budget. Traced through the
+  definitions; reachability from genesis is not shown, so it is recorded as a conditional separator for admissions.
+- Retry of: no.
+- Killed by: no term in the law charged EB falls between the split and the update.
+- Worth retrying: done. The integrator ruled route 1 (price at update-input EB, with a net signed balance bridge on
+  the balance side), now EthLib PR #40; the bridge is owed by L11 (#165).
+- Evidence: the comment on #270 (7641855667) and the ruling (7641945510).
+
 ## 2026-12-11: assembling the PQ pin (FCR leaf L8(iv)) from the two-branch term and the sibling laws
 
 - Tried: assembling `JustifiedPinned` at PQ (L8(iv), #181) from the ruled two-branch term and the sibling laws as
