@@ -20,10 +20,11 @@ squat on the key and block every future re-registration of its real owner.
 
 ## Where
 
-- EIP-8483 at the commit the spec pins (03b1c726e1, updated by ethereum/EIPs#12911) — the predeploy
+- EIP-8483 at the commit the spec pins (03b1c726e1f3c8a2a3ad3a9793e7253c110bb811) — the predeploy
   verifies a leanXMSS PoP at leaf 0 over `keccak256(POP_DOMAIN ++ chain_id ++ validator_pubkey ++
   pq_data[0:36])` before storing a registration, and its security section says a key "MUST NOT
-  produce more than one distinct signature at leaf index 0".
+  produce more than one distinct signature at leaf index 0". The open update ethereum/EIPs#12911
+  keeps the PoP message and the leaf-0 rule unchanged while adding the consolidation fields.
 - specs/heze/beacon-chain.md:765-771 — the consensus-layer rule that a consolidation is accepted
   only when the target holds a live self-registration with byte-identical `pq_data` and
   `sweep_threshold`.
