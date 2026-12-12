@@ -99,9 +99,10 @@ A task's "Done when" uses only these commands; question any other.
 - Name upstream PRs as plain text, without a link or owner/repo#N reference. A link from a public repo creates a
   cross-reference on the upstream PR. This applies to issues, comments, pull request bodies and commit messages here,
   in consensus-specs and in EthLib; files in the repository, which create no cross-reference, may link.
-- ethlabs-org/EthLib is a fork of ethereum/EthLib, so a bare `#N` in its PR bodies, comments and commit messages can
-  resolve to ethereum/EthLib item N and create a cross-reference there. In EthLib, write a swarm task as
-  "pq-orbit-swarm task N" or its full URL, and use a bare `#N` only for an existing ethlabs-org/EthLib pull request.
+- ethlabs-org/consensus-specs and ethlabs-org/EthLib are forks of the ethereum repositories, with issues off, so a
+  bare `#N` in their PR bodies, comments and commit messages can resolve to the upstream item N and create a
+  cross-reference there. In those two repositories, write a swarm task as "pq-orbit-swarm task N" or its full URL,
+  and use a bare `#N` only for an existing pull request of the same ethlabs-org repository.
 
 ## Workstreams
 
