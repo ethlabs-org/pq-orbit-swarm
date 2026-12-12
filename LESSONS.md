@@ -5,7 +5,7 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
-## 2026-12-12: a run-level mark for generic transition tests through the test's module (#275)
+## 2026-12-12: marking generic transition tests by the test's module (#275)
 
 - Tried: telling generic transition tests apart by the decorated test function's `__module__`, so the approved
   `yield_fork_meta` preparation hook registers XMSS keys only for them (#275).
