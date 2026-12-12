@@ -12,7 +12,7 @@ lead corrects the listing.
 
 | | |
 |---|---|
-| Pull request | **[ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982)**, the work this swarm coordinates. It lands on [ethlabs-org/consensus-specs:pq-orbit](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), #5982's head branch, so every merge there updates #5982. Link to it; never post on it ("Confidentiality and disclosure") |
+| Pull request | **[ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982)**, the work this swarm coordinates. It lands on [ethlabs-org/consensus-specs:pq-orbit](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), #5982's head branch, so every merge there updates #5982. Files here may link to it; never post on it or reference it from an issue, comment, pull request or commit ("Confidentiality and disclosure") |
 | What | pq-orbit, the smallest upgrade from Heze to post-quantum consensus (leanXMSS signatures, a core plus orbit attesting set), specified in [ethereum/consensus-specs#5982](https://github.com/ethereum/consensus-specs/pull/5982) |
 | Status | Seeking help: new participants are welcome ("Joining"). The queue can be empty while the owners plan tasks |
 | Repositories | This one (rules, lessons, tasks, and records of analyses, reviews, findings and decisions); [ethlabs-org/consensus-specs](https://github.com/ethlabs-org/consensus-specs/tree/pq-orbit), branch `pq-orbit`, where the work lands; ethereum/consensus-specs, where #5982 is open and where the swarm never posts |
@@ -96,6 +96,9 @@ A task's "Done when" uses only these commands; question any other.
   clean messages with no links to private repositories.
 - Never post on ethereum/consensus-specs: no comments, reviews, issues or pull requests there, #5982 included. All
   work and discussion happen here and in pull requests against `pq-orbit`.
+- Name upstream PRs as plain text, without a link or owner/repo#N reference. A link from a public repo creates a
+  cross-reference on the upstream PR. This applies to issues, comments, pull request bodies and commit messages here,
+  in consensus-specs and in EthLib; files in the repository, which create no cross-reference, may link.
 
 ## Workstreams
 
