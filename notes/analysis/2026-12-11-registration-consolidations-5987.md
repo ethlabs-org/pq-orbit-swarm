@@ -6,7 +6,7 @@ authors: fradamt:pq-5987
 task: -
 spec: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3
 links: ethereum/consensus-specs#5987, ethereum/consensus-specs#5976, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-nakamoto-coefficient.md, notes/analysis/2026-12-10-keys-and-registration.md, notes/findings/2026-12-11-low-registration-ptc-at-the-upgrade.md
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Question
@@ -109,6 +109,60 @@ and raising for zero or invalid requests. It keeps matching and queue order unch
   can omit the retained balance even when payout routing is correct. Preserving 0x01 at 32 also keeps a later
   compounding switch valid, whereas converting to 0x02 at 32 rejects that switch. Decide this separately from
   encoding the unchanged 0x02 default as zero. Neither experiment restores arbitrary nonzero padding.
+
+### A self-only 0x01 switch adds 352 ETH of weight in one frozen snapshot
+
+**Observed balances.** Mainnet Fulu [finalized slot 15,851,776](https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/headers/15851776),
+2026-12-12 03:15:35 UTC, reported state root `0xcc6d10d193c44ff748eba1cade2b5952811591d0a37d1c6c4d75b09d1febace3`.
+The checkpoint SSZ SHA-256 was `2c78b9ba2edba6e331817c5fa1516ffef69d25b714d286ab0e11304e900954ff`.
+Join balances by index and keep active, unslashed 0x01 validators with no exit initiated. None of the 3,690
+pending deposits matched their keys. Positive differences only, summed in Gwei:
+
+| Measure | Count | ETH |
+|---|---:|---:|
+| Gross balance above effective balance | 640,457 examined | 4,983.868227282 |
+| Above 32, the Electra switch queue basis | 638,287 | 4,663.157809611 |
+| Of that, immediately skim-eligible at draft default | 638,207 | 4,285.487800300 |
+| Of that queue basis, effective balance below 32 | 28 | 2.291612232 |
+| Of that queue basis, above the upward hysteresis boundary | 52 | 375.378397079 |
+
+**Hypothetical registration choices.** Freeze balances, assume all self-register, no merges, and measure only
+effective balance above 32. The [draft](https://github.com/ethlabs-org/consensus-specs/blob/50179bbb971ab0f6ccce2b183d5e5ce2b137d584/specs/_features/pq/fork.md)
+adds zero at F. Raising the cap takes more than 1 ETH of excess; raising weight requires more than 1.25 ETH
+above effective balance, then rounds down to whole ETH and clamps to the cap. The 52 cases all had 32 effective
+and nonintegral balances above 35. They give 352 ETH at the next update, across nine withdrawal addresses. No
+registrations from those 52 give zero. This is neither a turnout estimate nor an upper bound for other fork dates.
+
+| Request | Draft increase, ETH | [Unapproved alternative](https://github.com/ethlabs-org/consensus-specs/blob/7095b239b8f6e4e241370bf7ea9c24aeb72bfa53/specs/_features/pq/fork.md) | Exact valid threshold with draft fallback |
+|---|---:|---:|---:|
+| 0 | 352 | 0 | 352 |
+| 32 | 352 | 0 | 0 |
+| 33 | 352 | 52 | 52 |
+| 34 | 352 | 104 | 104 |
+| 40 | 352 | 322 | 322 |
+| 64 | 352 | 346 | 346 |
+| 2,048 or 8,192 | 352 | 352 | 352 |
+
+The alternative keeps default 0x01 and raises against effective balance. Merely preserving bytes where the draft
+leaves the cap unchanged does not prevent the bump. Before the update the 52 are ineligible for automatic skimming
+because effective balance is below the draft cap, even if visited. After it, 23.378397079 ETH can skim at default.
+The cursor at 2,193,281 encounters 512 eligible small skims within 1,612 positions, before any of the 52. This
+alone fills 32 payloads at 16 each. A sweep before the fork can change the input. Later deposits are separate.
+
+**Baseline and tradeoff.** The same owners can switch earlier under Electra, but the excess waits in pending
+deposits and consumes activation churn. They can reach the same weight if processed in time. The draft saves that
+wait without creating value or requiring a merge. A churn-free merge can also count excess but gives up an index
+and depends on a suitable target. The measured difference is a churn-accounting exception. Queuing all positive
+balances at F instead would take at least 39,893 epochs (177 days) at 16 deposits per epoch, even without competing
+entries. This is the cost of a simultaneous queue, not a forecast of normal switch traffic. Keeping 0x01 by
+default avoids both the default gain and that queue; explicit higher caps still need a separate policy.
+
+**Replay.** [The 52 pairs](2026-12-11-registration-consolidations-5987/upward.csv) are sorted effective and actual
+balances in Gwei. Run [replay_excess.py](2026-12-11-registration-consolidations-5987/replay_excess.py) with the draft
+environment above. For the alternative, generate its PQ module with `--fork pq --out-dir ../recommended`, put its
+parent on `PYTHONPATH` and pass `recommended`. Both use the same Heze self-registration handler, minimal SSZ
+states, 12 controls and a blockless upgrade epoch. The exact column is calculated separately. The pairs reproduce
+the upward cases, not the population scan.
 
 ### Stake above the cap in the original prototype, not #5989
 
