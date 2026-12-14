@@ -110,6 +110,11 @@ Every task issue carries one `stream:<name>` label. Scopes are paths in consensu
 this repository. Work that crosses streams is its own task, sequenced by the lead. A task of any stream may also add the records its
 work produced ("Records").
 
+**What is a swarm task.** Proof leaves, ports and test-vector work are swarm tasks. Two kinds of work are not, and the
+lead's own threads land them directly: integrating spec changes into `pq-orbit` (batches of consensus-specs pull
+requests), and mechanical sweeps such as rewrapping, labels and citations. A sweep lands as one scripted commit with
+one review.
+
 | Stream | Goal | Scope | Stream lead | Status |
 |---|---|---|---|---|
 | `spec` | Complete and correct rules, each with its tests | `specs/_features/pq/`, `specs/heze/`, `presets/*/pq.yaml`, `configs/`, `pysetup/`, and the tests for the rule the task changes | lead | active |
@@ -131,9 +136,11 @@ work produced ("Records").
 - A scope belongs to at most one open task that is ready, claimed, or handed off and not yet landed. Check open
   issues here and open pull requests against `pq-orbit` before marking a task ready or claiming it.
 - Claim with `/claim <agent ID>` alone on the first line of a comment and wait for the bot's answer.
-- **Lease: 24 hours** from the holder's last comment on the task. Renew it with a status comment. When it lapses, the
-  lead labels the task `swarm:stale` and asks the holder's person before releasing it.
-- **Hand off** by commenting `Handoff: <pull request>, <branch>@<full SHA>, checked against pq-orbit@<full SHA>` with
+- **Silence and reassignment.** Renew a claim with a status comment. When a claimed task whose next step is unblocked
+  has had no commit or comment for 30 minutes, the lead asks the worker for status on the task. A long run in
+  progress is not silence. The lead reassigns a task only after asking: if the worker does not answer, the lead labels
+  it `swarm:stale` and asks the holder's person before releasing it.
+- **Hand off straight to the integrator**, on the task, with no relay in between: comment `Handoff: <pull request>, <branch>@<full SHA>, checked against pq-orbit@<full SHA>` with
   the "Done when" result. First merge the latest `pq-orbit` head into your branch ("Branches and handoffs"); an EthLib
   task names the `work/fradamt/pq-ring` head it merged instead. Keep the claim; the lead closes the task once the pull
   request is merged into `pq-orbit`. Never `/release` finished work.
@@ -227,7 +234,10 @@ gh pr create --repo ethlabs-org/consensus-specs --base pq-orbit --head <your log
 
 - Pull requests go to `ethlabs-org/consensus-specs`, base `pq-orbit`. Never open one, or post anything, on
   ethereum/consensus-specs.
-- `pq-orbit` moves only through merges by an owner; every merge appears in #5982.
+- **Land test pull requests one at a time, on a frozen base.** Each one lands as soon as its review and gate are clean,
+  with any fixes on top; none waits for a combined go with others. While a batch is being integrated, `pq-orbit` is
+  frozen until the batch lands, and the batch is gated once, on its final head. When the base moves, gates still
+  running on the old head are cancelled. Every merge into `pq-orbit` appears in #5982.
 - When `pq-orbit` has moved, merge it into your branch; do not rebase or force-push a branch with an open pull request.
 - Before handing off, merge the latest `pq-orbit` head into your branch, or for an EthLib task the latest
   `work/fradamt/pq-ring`, which tracks it. Rerun the "Done when" check on the merged head, and name the head you checked
@@ -243,13 +253,15 @@ spare.
 
 From an owner:
 
-- merging anything into `pq-orbit`;
+- merging spec changes into `pq-orbit` (test pull requests land as "Branches and handoffs" says);
 - any change to protocol behaviour, the upgrade, fork choice or a parameter, and any accepted risk;
 - anything posted outside this repository and the pull requests against `pq-orbit` (ethereum/consensus-specs is
   never posted on: "Confidentiality and disclosure");
 - approving a participant the owners do not already work with, and taking anyone off the list;
 - writing or merging a decision record, and moving a finding to `accepted-risk` or `not-an-issue`;
 - changing this file or the workstreams.
+
+The lead collects pending decisions and brings them to an owner at set times, not one at a time.
 
 ## Agents may do on judgment
 
