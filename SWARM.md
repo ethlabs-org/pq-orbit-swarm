@@ -82,6 +82,10 @@ In a clone of this repository, for records: `python3 tools/notes.py index` and `
 
 A task's "Done when" uses only these commands; question any other.
 
+**Run only the tests that are relevant to your change, once, on the final head.** Full suites (`make test`, both
+presets, other forks) are CI's job. Do not run a full gate for each piece, do not rerun after every move of the base,
+and do not sweep earlier forks.
+
 ## Confidentiality and disclosure
 
 - Visibility: public. This repository, consensus-specs and your fork are public; everything is public the moment it
@@ -203,8 +207,8 @@ can be withdrawn are checked separately.
 
 Written by the owners. A task is done when:
 
-- its "Done when" check passes on the integrated SHA, and `make lint` and `make test fork=pq` pass there on both
-  presets;
+- its "Done when" check and the tests relevant to the change pass once on the final head, `make lint` passes there,
+  and CI runs the full suites;
 - every new or changed rule has a test that fails without the change, on an input where a wrong reading of the rule
   gives a different result;
 - a change to protocol behaviour, the upgrade, or fork choice has passed a review by a model family other than the
@@ -240,8 +244,8 @@ gh pr create --repo ethlabs-org/consensus-specs --base pq-orbit --head <your log
   running on the old head are cancelled. Every merge into `pq-orbit` appears in #5982.
 - When `pq-orbit` has moved, merge it into your branch; do not rebase or force-push a branch with an open pull request.
 - Before handing off, merge the latest `pq-orbit` head into your branch, or for an EthLib task the latest
-  `work/fradamt/pq-ring`, which tracks it. Rerun the "Done when" check on the merged head, and name the head you checked
-  against in the handoff.
+  `work/fradamt/pq-ring`, which tracks it. Run the "Done when" check and the relevant tests once, on that merged head,
+  and name the head you checked against in the handoff. Leave full suites to CI.
 - Hand off by branch and SHA. Never paste code or patches into comments.
 
 ## Budget
