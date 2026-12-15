@@ -49,8 +49,9 @@ Figures derived from the spec text:
   by core plus orbit, so on time it charges 75% of the third when the orbit is all 2,048 ETH validators and 99.5% when
   it is all 32 ETH.
 - **Justification without votes.** After the genesis skip the test is `3 * max(I, V) >= 2 * max(I, B)`, with `I` one
-  increment, `B` the current core's stake and `V` the voting stake. With no votes it passes exactly when `B < 2 * I`,
-  which includes a non-empty core of drained members. No unconditional bound on how long: every candidate can be
+  increment, `B` the current core's stake and `V` the voting stake. With no votes it passes exactly when
+  `2 * B <= 3 * I`, which for effective balances that are whole increments is `B < 2 * I` (task 412's worker
+  corrected the first form). That includes a non-empty core of drained members. No unconditional bound on how long: every candidate can be
   exiting, and the upgrade writes one core for two epochs.
 - **Churn door.** The churn limits read the attesting set, so exit churn is 386 to 512 ETH an epoch at a full core.
   Consolidation transfers are dropped while attesting stake is below 33 × 65,536 = 2,162,688 ETH, which is every
