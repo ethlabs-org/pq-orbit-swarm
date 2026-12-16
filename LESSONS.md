@@ -5,6 +5,10 @@ nothing: a zero over a known scope is evidence. Newest first. Link evidence (bra
 logs here. Results (analyses, reviews, findings, decisions) are records under [notes/](notes/README.md); an entry
 here links the record its attempt left, if any.
 
+## 2026-12-16: filtering global latest votes by a short window
+
+A later duty unique to one continuation can evict an otherwise eligible vote before filtering. A common parent can fix recent duties, but a tie rule still introduces disagreement on delayed delivery. See [local comparisons](notes/analysis/2026-12-16-orbit-local-comparisons.md) at ethlabs-org/consensus-specs@eda0e51e7ff0411b57e2947a285225c4f5ad059a.
+
 ## 2026-12-12: deriving the held-advance draws field from the candidate floor (#317)
 
 - Tried: deriving `HeldHeadAdvanceInputs.draws` (`DrawsEndOfCandidates`) from `HeldCandidatesFloor` through
