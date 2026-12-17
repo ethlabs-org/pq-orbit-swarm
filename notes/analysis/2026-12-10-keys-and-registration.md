@@ -6,7 +6,7 @@ authors: fradamt:distill
 task: -
 spec: ethlabs-org/consensus-specs@30c8fc45edc4c9e07ed3471fb9f2935dfa9fb8e8
 links: ethlabs-org/consensus-specs@81116d48b8ff0fa50ff4d19b22045c64d5df71d3, ethlabs-org/consensus-specs@61d4f90e900b4efb9ff7a974cc2b4562dc2caa19, ethlabs-org/consensus-specs@f7f5bf9973d8ff7c9474573d3bf4d8e84238cd39, ethereum/consensus-specs#5982, ethereum/consensus-specs#5975, ethereum/consensus-specs#5976, ethereum/consensus-specs#5956, ethlabs-org/consensus-specs@f90eeb4c2df145e83f3a1eba5ed2a069cece2c55, ethlabs-org/consensus-specs@2f7a0fe3575a70c84f05786593cbd05a8f6520b9, ethlabs-org/consensus-specs@d7bf14425f2fdc3c8660312a5f0c42647027f1e9, ethlabs-org/consensus-specs@0696477df0fa66ca49790755971a3f01f0a2165d, ethlabs-org/consensus-specs@cebea6d816fd37c1bed706bfeb32040a8982b38d, notes/analysis/2026-12-10-design-overview.md, notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-10-upgrade-boundary.md, notes/analysis/2026-12-10-rewards-and-issuance.md, notes/analysis/2026-12-10-client-traps-at-the-fork.md
-updated: 2026-12-11
+updated: 2026-12-17
 ---
 
 ## Question
@@ -147,6 +147,24 @@ compressions and one G1 multiplication), with about 45 spec lines and no EL chan
 children would need a zero-knowledge proof instead. The PQ fork needs nothing for this beyond leaving the records,
 credentials and balances untouched, which it does. Owners must never sign a Lamport recovery message before a fork
 defines it.
+
+**An exit does not spend the balance.** The [PQ orbit upgrade in PR 6013](https://github.com/ethereum/consensus-specs/blob/f892a3ec6cc036732042a1ad32001bcd19e70ab7/specs/_features/pq/fork.md#L320-L345)
+keeps the credential. [Both automatic sweep predicates](https://github.com/ethereum/consensus-specs/blob/f892a3ec6cc036732042a1ad32001bcd19e70ab7/specs/electra/beacon-chain.md#L662-L713)
+require `0x01` or `0x02`, even after the withdrawable epoch. A [queued partial withdrawal](https://github.com/ethereum/consensus-specs/blob/f892a3ec6cc036732042a1ad32001bcd19e70ab7/specs/electra/beacon-chain.md#L719-L729)
+requires no exit, so it cannot pay an exited validator either.
+
+To check a replacement validator record, upgrade two unregistered validators with 35 ETH each and 32 ETH effective
+balance. Give one `0x00` credentials with a nonzero hash suffix and the other `0x01` credentials naming address zero.
+Run the sweep over both with a full parent at the fork and again at the withdrawable epoch, without intervening
+balance changes. The first retains 35 ETH. The second pays 3 ETH then 32 ETH to zero. A validator already due for a
+full withdrawal skips the partial step.
+
+The [closed record draft](https://github.com/ethereum/consensus-specs/blob/8c9f9876240e4437160c8f4e9f283c8c651cca6c/specs/_features/pq/fork.md#L253-L257)
+and the [Izar upgrade in PR 6016](https://github.com/ethereum/consensus-specs/blob/af22a1d02e6d32862a413a4455fae01d3333c94b/specs/izar/fork.md#L301-L324)
+map both cases to zero and [allow both payouts](https://github.com/ethereum/consensus-specs/blob/af22a1d02e6d32862a413a4455fae01d3333c94b/specs/izar/beacon-chain.md#L1171-L1198).
+The [nonzero check in PR 6019](https://github.com/ethereum/consensus-specs/blob/e36aa20b659582faced659dd87b79f035a53bc25/specs/izar/beacon-chain.md#L1175-L1206)
+blocks both automatic payouts for both validators. Preserving the PQ orbit distinction requires retaining whether
+the validator had an execution credential. Preserving the proof input for future recovery also requires the hash.
 
 **Deposits after the fork.** Deposits continue, as in EIP-8530. A new validator is named by `XMSS_DEPOSIT_PREFIX`
 (12 zero bytes, which no compressed BLS key starts with) followed by its XMSS key, and the first 36 bytes of the
