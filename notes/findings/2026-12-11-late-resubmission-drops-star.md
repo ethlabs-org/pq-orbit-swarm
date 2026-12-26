@@ -45,15 +45,20 @@ The retry additionally removes the target from active duties and leaves the fund
 ## Baseline
 
 The same withdrawal address could deliberately change the target's threshold at the same slot
-for the same fee. That would give the same cutoff, destinations and withdrawal timing. Every
-affected source chose that target. The retry cannot redirect funds or invalidate unrelated
+for the same fee. That would give the same cutoff, destinations and withdrawal timing.
+Izar explicitly specifies that a late update supersedes a finalized registration for both
+targets and sources (`specs/izar/fork.md:74–76,202–204,543–546`), and Heze's
+`test_process_validator_pq_registration_request__resubmission_updates_slot` confirms that
+even an identical retry updates the slot.
+
+Every affected source chose that target. The retry cannot redirect funds or invalidate unrelated
 targets. There is no fallback to the earlier row at migration. The added risk is **usability**:
 an operator can get the effect of a deliberate change while trying to confirm an existing one.
 
 ## Proposed fix
 
-Warn operators that even an identical retry needs finality again. Preserving the previous slot
-on byte-identical writes would remove the trap but would change Heze's overwrite rule.
+Extend the warning in `specs/izar/fork.md:543–546`: even an identical rewrite after the
+finalized slot counts as a late write and also drops incoming transfers from other owners.
 
 ## Resolution
 

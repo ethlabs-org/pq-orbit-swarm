@@ -26,6 +26,7 @@ into a validator registered to consolidate elsewhere may reach it after migratio
 The linked `EIPS/eip-8483.md:96` gives 140 bytes without a threshold. Heze specifies 150
 (`specs/heze/beacon-chain.md:131–143`) and decodes that container in `specs/heze/validator.md:105-108`.
 The second EIP revision above matches Heze (`EIPS/eip-8483.md:82–85,94`).
+The linked EIP also defines a 104-byte builder record with a 36-byte key and checks a leaf-0 proof separately (`EIPS/eip-8483.md:352,356–359,364–367,503`), while Heze specifies 108 bytes with `Bytes40` (`specs/heze/beacon-chain.md:166–176`).
 
 For pending S → T and registered T → U still present at migration, T lacks a self-registration.
 Izar skips S → T because T is legacy, does not redirect it to U and clears the queue
