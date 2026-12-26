@@ -1,109 +1,98 @@
 ---
 kind: analysis
-title: Heze records the target by index, and Izar applies only finalized entries into eligible self-registrations
+title: Izar checks the latest Heze registrations and processes pending consolidations first
 status: final
 authors: parithosh:worker-4, parithosh:astra-1
 task: #246
-spec: ethlabs-org/consensus-specs@9950691c45feacf496351dd5f2710cb014d21669
-links: consensus-specs PR 5987, ethereum/EIPs@f34250ba80bf6779e66a9784fde3b0782b5b5b31, ethlabs-org/consensus-specs@50179bbb971ab0f6ccce2b183d5e5ce2b137d584, pq-orbit-swarm PR 269
-model: Zhipu GLM-5.3-Flash-Uncensored, served by Ethereum Foundation inference (draft); OpenAI GPT-6.3 Astra, via parithosh's own API account (merged review)
-updated: 2026-12-17
+spec: ethlabs-org/consensus-specs@0df637d5fd58a87d6a21e6c99f728fdc09dc8667
+links: consensus-specs PR 5987, ethereum/EIPs@ab15ef231550cb202792fa99e16e821ba10fbc7b, pq-orbit-swarm PR 269, pq-orbit-swarm PR 267
+model: Zhipu GLM-5.3-Flash-Uncensored (draft); OpenAI GPT-6.3 Astra (recheck)
+updated: 2026-12-26
 ---
 
 ## Question
 
 Who can direct a validator's balance at migration, and which writes survive? Only the source's
-withdrawal address can authorize a consolidation. A finalized change of the target's key or
-threshold no longer breaks the link. A late identical resubmission still can.
+withdrawal address can authorize its registration. The target can prevent the transfer by
+overwriting its own registration, even with identical bytes, too late for finality.
 
 ## Method
 
-Compared the draft reviewed in PR 269 with consensus-specs PR 5987, merged as
-`af30c331f9ce515a4b55092e6e57f7e053ddc823`, at the spec pin above. Traced the handler through
-`upgrade_to_izar` and read the fixtures. The earlier pyspec runs were on the draft only.
-Below, H means `specs/heze/beacon-chain.md`, I means `specs/izar/fork.md`, and E means
-`EIPS/eip-8483.md` at the EIPs PR 12927 revision above. The [old EIP reference](../findings/2026-12-17-heze-registration-references.md)
-in H points to a different format.
+Traced the single Heze → Izar upgrade at `izar-pin-0df637d5f`. H means `specs/heze/beacon-chain.md`,
+I means `specs/izar/fork.md`, and E means `EIPS/eip-8483.md` at the EIPs revision above.
+Ran the [targeted minimal tests](../findings/2026-12-12-pq-fork-tests-stale-at-the-pin.md)
+and five controlled migrations using the generated pyspec. Read the EIP contract rules only.
 
 ## Result
 
-### The request identifies the source, while the stored entry identifies both validators
+### Heze authorizes the source and records the target by index
 
-The contract records `msg.sender` (E:132). Heze requires a known source with execution withdrawal
-credentials, the matching address and no initiated exit (H:628-647). Paying the fee from a
-different address cannot redirect or restamp its registration. Queue traffic can still delay
-others at a fee per request, with a limit of 1,024 per payload (H:129, E:188-201).
+The contract records `msg.sender` (E:133). Heze requires a known source with execution withdrawal
+credentials, the matching address and no initiated exit (H:538–553). Another address cannot
+restamp the row by paying the fee. Each request costs a fixed fee and a payload can carry
+at most 1,024 validator requests (E:103, H:122).
 
-The [150-byte record](../findings/2026-12-12-heze-registration-field-order.md) has no separate target field (H:138-150).
+The [150-byte record](../findings/2026-12-12-heze-registration-field-order.md) has no separate
+target field (H:131–143). The predeploy rejects the consolidation marker on a self-registration
+and checks possession of the key (E:121). Heze interprets the first 32 of 80 data bytes as follows:
 
-| Request | Heze check | Stored result (H:649-707) |
-|---|---|---|
-| At least one nonzero byte in the first 32 | No other validator has the same first 40 bytes. The predeploy checks possession (E:177-186). | Self index, all 80 bytes and the raw threshold. |
-| First 32 bytes zero | Last 48 bytes name a different, active, self-registered validator. Threshold must be zero. No target address check or per-source proof (E:93-98). | Target index, 80 zero bytes and zero threshold. |
+| Prefix | Checks and stored result |
+|---|---|
+| At least one nonzero byte | No other validator has registered the same first 40 bytes. Store the self index, all 80 bytes and the raw threshold (H:556–565). |
+| All zero | The last 48 bytes name a different active, non-exiting, self-registered target. Require zero threshold and store the target index with zero data (H:568–596). No target-address match or per-source proof (E:99). |
 
-The marker is unambiguous: the predeploy rejects it on the self-registration path (E:120).
-With 31 leading zeros and a nonzero 32nd byte, even a target-shaped suffix is self-registration.
-With 80 zeros, Heze looks up the all-zero BLS key and ignores an unknown key. See
-`tests/core/pyspec/eth_consensus_specs/test/heze/block_processing/test_process_validator_pq_registration_request.py:650-677`.
-The marker alone gives no authority. The [leaf reuse finding](../findings/2026-12-12-consolidation-pop-reuses-leaf-zero.md) is fixed.
+Every accepted write stores the processing slot. Overwriting keeps the row's position (H:598–614).
+The child processes its parent's withdrawals and consolidations before registrations (H:423–436).
+An exit blocks new writes but **does not remove an existing registration** or release its key
+(H:520–521). Izar keeps an eligible self-registration even on exit (I:78–80). It rejects an
+exiting target and skips an exiting source's registered transfer, but the latter restriction
+does not apply to a pending consolidation (I:169–172, I:235–246).
 
-### Heze processes withdrawals and EIP-7251 before registrations
+### The last write decides eligibility
 
-H:523-531 fixes the order. A successful full exit removes the source registration and blocks a
-later write. A partial withdrawal alone does neither (`specs/electra/beacon-chain.md:1927-1946`,
-H:340-357). Slashing initiates exit too (`specs/gloas/beacon-chain.md:1590-1605`). An accepted
-EIP-7251 consolidation S → T removes S's registration and sets its exit epoch (H:363-382).
-S cannot then register. T **can** register T → U if otherwise eligible, even as a pending
-target. In that case Izar cannot redirect S to U: T lacks a self-registration. It clears the
-pending entry (I:137-150, 495). Removal swaps in the last entry (H:316-322), so stored order
-need not be chronological.
+`upgrade_to_izar` starts from Heze (I:557–559). Validators start with derived keys and their
+execution address, or a zero address for BLS credentials (I:95–108). Only a self-registration
+written by the start slot of the finalized epoch installs its XMSS key, VRF root and threshold
+(I:117–127). The source's registered transfer has the same inclusive cutoff (I:238–246).
 
-Heze allows a pending source but requires an active consolidation target. Izar skips a source
-whose activation epoch is still in the future or which is slashed (I:146-150). A departing target
-loses its self-registration. Existing references to its index stay stored but cannot transfer
-without an eligible self-registration.
+For A → B, a finalized replacement of B's key or threshold preserves the link because A names
+B's index. If B registers B → C instead, Izar does not forward A's funds. If B's last write
+misses the cutoff, no previous version returns. See the [five-source retry](../findings/2026-12-11-late-resubmission-drops-star.md).
 
-### Finality applies to the last write at Izar
+### Pending transfers have first claim on capacity
 
-Every accepted write replaces all fields and records the current slot, even if identical
-(H:690-707). Izar drops entries written after the start slot of the finalized epoch, excludes
-derived legacy keys from self-registrations, then fixes thresholds before transfers
-(I:55-66, 162-175, 432-448). The later PQ upgrade takes an Izar state
-(`specs/_features/pq/fork.md:100`).
+Izar fixes the threshold before transfers. A request outside 32–8,192 ETH uses the Heze maximum;
+the result cannot fall below the existing effective balance (I:66–69, `specs/electra/beacon-chain.md:301`,
+`specs/izar/beacon-chain.md:432`). A 33 ETH request against 40 effective yields 40. An actual
+balance of 39.9 leaves 0.1 ETH of room.
 
-Suppose B self-registers and A registers A → B. Both finalize. If A restamps too late, only A's
-entry drops. If B restamps too late, B drops and **all** transfers into B fail. No earlier version
-returns. If instead B's new self-registration finalizes, A still names B by index and uses B's
-new threshold, even if the key changed. A switch by B to B → C leaves A without a target.
+Izar considers pending entries in queue order, then registered transfers in registration order
+(I:235–250). It skips slashed sources and those activating after the fork. The target must be
+non-legacy and have no initiated exit (I:165–172). Each transfer moves the lesser of remaining
+room and the source balance **excluding pending partial withdrawals** (I:188–193). Legacy
+sources keep the reserved amount but lose the partial-withdrawal queue entry (I:340–343).
+No pending consolidation survives (I:229–230, I:604).
 
-Izar keeps withdrawal credentials and gives each unregistered validator an exit epoch no later
-than migration. It resets unslashed withdrawability to migration plus 16,384 epochs, even for an
-earlier unswept exit. Slashed validators keep their withdrawable epoch (I:225-268,
-`specs/izar/beacon-chain.md:418`). A skipped source retains its funds at its own address. The
-delay and loss of duties can affect owners other than the one who restamps.
+With B at 32 ETH and a threshold of 80, a 32 ETH donation leaves only 16 for a later 32 ETH
+source. The donor spends 32 ETH plus fees. The later source retains 16. The owner accepted
+unsolicited transfers on these terms (task 246, comment 7705401057). This is a cost of that policy.
 
-### The threshold limits transfers before any balance moves
+### Legacy exit timing depends on the pre-state
 
-For self-registration, Izar converts the threshold to ETH increments. Outside 32–8,192 ETH it
-uses the Heze maximum. It then takes at least the existing effective balance, not the actual
-balance (I:206-218, `specs/electra/beacon-chain.md:301`, `specs/izar/beacon-chain.md:385`).
-For example, 33 requested against 40 effective yields 40. An actual balance of 39.9 leaves
-0.1 ETH of room. The target's threshold never rises because someone sends funds.
-
-Registered transfers run in list order before pending transfers in queue order. Each moves the
-lesser of the source balance and remaining room. The source retains excess and exits even when
-emptied (I:82-115, 129-150). With B at 32 and a threshold of 80, a 32 ETH donation leaves only
-16 for a later 32 ETH source. The donor spends 32 ETH plus fees. The later source keeps 16 ETH
-subject to the delay. The owner accepted unsolicited transfers as under EIP-7251 (task 246,
-comment 7705401057). This is a cost of that policy, not a new theft path.
+At fork epoch F an unslashed legacy validator with no initiated exit exits at F, even if emptied,
+and becomes withdrawable at F + 16,384 on mainnet (`configs/mainnet.yaml:117`). Izar leaves
+slashed validators and those withdrawable strictly before F alone. For other existing exits
+it brings a later exit forward to F and keeps the later of the existing withdrawal date and
+F + 16,384 (I:271–289). Full withdrawal also needs a nonzero execution address and positive
+balance (`specs/izar/beacon-chain.md:1526–1528`).
 
 ## What it means for the spec
 
-Recommendation: update the two stale Heze references described in the linked finding. Tell
-operators to check both latest write slots before migration rather than automatically resubmitting
-finalized requests. The [fixture finding](../findings/2026-12-12-pq-fork-tests-stale-at-the-pin.md) remains fixed.
+Update the [two Heze references](../findings/2026-12-17-heze-registration-references.md).
+Operators should check both latest write slots before retrying finalized requests. The
+[per-source proof issue](../findings/2026-12-12-consolidation-pop-reuses-leaf-zero.md) remains fixed.
 
 ## Open questions
 
-The source review checks the EIP pseudocode and consensus definitions. It does not establish
-which predeploy bytecode a particular network will activate.
+The tests cover consensus processing, not deployed predeploy bytecode, transaction inclusion
+or the likelihood of reaching the cutoff on a live network.
