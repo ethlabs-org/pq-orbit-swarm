@@ -4,9 +4,9 @@ title: A 14-day validator sweep pause can outlast Rocket Pool's withdrawal searc
 status: final
 authors: fradamt:sweep-pause
 task: -
-spec: ethlabs-org/consensus-specs@eda0e51e7ff0411b57e2947a285225c4f5ad059a
+spec: ethlabs-org/consensus-specs@0df637d5fd58a87d6a21e6c99f728fdc09dc8667
 links: notes/analysis/2026-12-10-maxeb-8192.md, notes/analysis/2026-12-12-staking-contract-compatibility.md
-updated: 2026-12-15
+updated: 2026-12-26
 ---
 
 ## Question
@@ -15,7 +15,7 @@ What would liquid staking protocols and their users notice if automatic validato
 
 ## Method
 
-Omit only the [last withdrawal source](https://github.com/ethlabs-org/consensus-specs/blob/eda0e51e7ff0411b57e2947a285225c4f5ad059a/specs/gloas/beacon-chain.md#L1989-L2017). Keep exits, rewards, builder payments and builder sweeps, queued partial withdrawals, finality and reports working. Hold keys, credentials, proofs, caps and exit volumes fixed. Trace public implementations at the revisions below from exit to eligibility, payment, accounting and claim. These are source checks and slot arithmetic, not a deployment inventory or live liquidity forecast.
+Omit only the [last withdrawal source](https://github.com/ethlabs-org/consensus-specs/blob/0df637d5fd58a87d6a21e6c99f728fdc09dc8667/specs/izar/beacon-chain.md#L2778-L2827), the validator sweep. Izar keeps that sweep and its place after builder payments, queued partial withdrawals and builder sweeps. It pays the stored execution address, skims above each validator's own maximum effective balance, and never pays a validator without an execution address. Unregistered validators that exit at the upgrade also become withdrawable only after `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY` (16,384 epochs). None of this changes the trace below, which concerns validators with an execution address that are already eligible. Keep exits, rewards, builder payments and builder sweeps, queued partial withdrawals, finality and reports working. Hold keys, credentials, proofs, caps and exit volumes fixed. Trace public implementations at the revisions below from exit to eligibility, payment, accounting and claim. These are source checks and slot arithmetic, not a deployment inventory or live liquidity forecast.
 
 ## Result
 
@@ -48,7 +48,7 @@ The [exit forecast](https://github.com/lidofinance/lido-oracle/blob/7d772da0c5a0
 
 ## What it means for the spec
 
-Budget the pause **plus** the return of the [index scan](https://github.com/ethlabs-org/consensus-specs/blob/eda0e51e7ff0411b57e2947a285225c4f5ad059a/specs/electra/beacon-chain.md#L1426-L1472). The [16 entries per payload](https://github.com/ethlabs-org/consensus-specs/blob/eda0e51e7ff0411b57e2947a285225c4f5ad059a/presets/mainnet/capella.yaml) are shared. Accumulated excess pays as one balance difference per eligible validator. No new exit is needed. Publish timing, test the search boundary, pre-fund redemptions, adjust forecasts and keep proof and claim services running. Restart restores the scan, not instant settlement.
+Budget the pause **plus** the return of the [index scan](https://github.com/ethlabs-org/consensus-specs/blob/0df637d5fd58a87d6a21e6c99f728fdc09dc8667/specs/electra/beacon-chain.md#L1426-L1472). The [16 entries per payload](https://github.com/ethlabs-org/consensus-specs/blob/0df637d5fd58a87d6a21e6c99f728fdc09dc8667/presets/mainnet/capella.yaml) are shared. Accumulated excess pays as one balance difference per eligible validator. No new exit is needed. Publish timing, test the search boundary, pre-fund redemptions, adjust forecasts and keep proof and claim services running. Restart restores the scan, not instant settlement.
 
 ## Open questions
 
